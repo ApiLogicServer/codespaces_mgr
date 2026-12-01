@@ -17,6 +17,7 @@ demo_vibe: Sample-Basic-Demo-Vibe
 demo_copilot_mcp_discovery: Sample-ai-mcp
 basic_demo: Sample-Basic-Demo
 basic_demo_rfi: Sample-Basic-Demo-RFI
+basic_demo_rule_reuse: Sample-Demo-Reuse
 codespaces_patch: |
   create_codespaces_mgr.py injects a Codespaces-only browser note immediately after
   the "## 🚀 First Time Here?" heading (sentinel: do not rename that heading without
@@ -45,7 +46,7 @@ And it **fits what you already use**: your methodology, standard tools, and shar
 
 **Evaluating this as an architect?** Start with the [Architecture Brief](https://apilogicserver.github.io/Docs/Tech-Architects/).
 
-**Evaluating this for DevOps?** Set up and test your container runtime ([Podman or Docker](#containers-podman-or-docker)), then follow the [DevOps Quick Start](https://apilogicserver.github.io/Docs/DevOps-Quick-Start/).
+**Evaluating this for DevOps?** Set up and test your container runtime ([Podman or Docker](#containers-podman-or-docker)), then follow the [DevOps Quick Start](https://apilogicserver.github.io/Docs/DevOps-Quick-Start/). For dev, pre-prod and prod settings and secrets, see [Environments and Secrets](https://apilogicserver.github.io/Docs/DevOps-Container-Configuration/#environments-and-secrets-dev-pre-prod-prod).
 
 This is the start page for the [GenAI-Logic Manager](https://apilogicserver.github.io/Docs/Manager) — where you manage projects, notes and resources. It's also your learning hub.
 <!-- CODESPACES-ONLY-START
@@ -181,7 +182,7 @@ Key take-aways:
 
 * The save fails — note the dialog.  The **dialog is governance in action.**
 * **First thing to check: read the rules.** The API and Admin App are mechanical; open `logic/logic_discovery/place_order/check_credit.py` in your project — that's where "is it right?" is decided.
-* That's 5 rules — not ~200 lines of code — governing this transaction across four tables. **Not what you'd get if you'd asked AI alone.** Let's explore.
+* That's 5 rules — not ~220 lines of code — governing this transaction across four tables. **Not what you'd get if you'd asked AI alone.** Let's explore.
 
 </details>
 
@@ -196,19 +197,19 @@ Key take-aways:
 Left unguided, any AI assistant — including the one that just built basic_demo for you — generates a running system from this requirement. On inspection, we found three problems:
 
 <details markdown>
-<summary>&emsp;&emsp;<strong>Not readable</strong> — you can't govern what you can't read (5 vs ~200 lines)</summary>
+<summary>&emsp;&emsp;<strong>Not readable</strong> — you can't govern what you can't read (5 vs ~220 lines)</summary>
 
-<br>**~200 lines** of procedural code — ***hard to read, intent unclear*:**
-![~200 lines of procedural credit-check code, for the same 5 requirements 5 declarative rules cover](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/credit_service.png)
+<br>**~220 lines** of procedural code — ***hard to read, intent unclear*:**
+![~220 lines of procedural credit-check code, for the same 5 requirements 5 declarative rules cover](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/credit_service.png)
 
-Same 5 requirements from the Check Credit prompt in "The Ideal" above — handed to AI with no guidance, it generated this: [procedural/credit_service.py](samples/basic_demo_logic_gov/logic/procedural/credit_service.py) — **~200 lines**. Open it and judge for yourself.
+Same 5 requirements from the Check Credit prompt in "The Ideal" above — handed to AI with no guidance, it generated this: [procedural/credit_service.py](samples/basic_demo_logic_gov/logic/procedural/credit_service.py) — **~220 lines**. Open it and judge for yourself.
 
 **5 declarative rules — *readable* at a glance:**
 ![5 declarative rules for check_credit — the same 5 requirements, readable in seconds](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png)
 
 [logic_discovery/place_order/check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py) — same 5 requirements, same AI.
 
-~200 lines is a **demo-scale** number — a real system runs 1-2 orders of magnitude more requirements, and proportionally more procedural code to match. That's why **business logic ends up as roughly half the total effort on a real system**. Nobody can audit that at a glance — not the next developer, not compliance, not you in six months. At that scale, an auditor can't read it all — they can only sample, and hope.
+~220 lines is a **demo-scale** number — a real system runs 1-2 orders of magnitude more requirements, and proportionally more procedural code to match. That's why **business logic ends up as roughly half the total effort on a real system**. Nobody can audit that at a glance — not the next developer, not compliance, not you in six months. At that scale, an auditor can't read it all — they can only sample, and hope.
 
 </details>
 
@@ -253,6 +254,7 @@ Both produced the same shape of code: one function, wired to order creation. **N
 Probed directly: change an item's quantity, delete an item, reassign an order to a different customer, reassign an item to a different product. Every case, both models, left stale data behind. No error. Nothing to catch it.
 
 **Key takeaways:**
+
 - **The logic wasn't buggy so much as absent** — it existed for exactly one path and nowhere else. [Full experiment →](https://apilogicserver.github.io/Docs/Tech-Standard-Reqs)
 - **A similar finding, looking beyond logic:** the hand-written API has no PATCH or DELETE on any resource either — not a bug, just more of what the prompt never asked for. [Full assessment →](samples/native_ai_a_b_tests/bd_claude_native_ai/project-assessment.md)
 
@@ -297,7 +299,7 @@ That's not (only) a capability gap — it's what happens when dependencies are e
 3. **Admin App** — multi-table, with navigations and lookups (`ui/admin/admin.yaml` — simple YAML, not HTML/JS)
 4. **Business logic** — [logic_discovery/place_order/check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py) — 5 rules (~40X less), same requirements, same AI, 0 bugs
 
-**Difference 2: the logic itself is declarative.** 5 lines, intent still clear — not ~200 lines of procedural frankencode. That's what declarative buys — more on that below.
+**Difference 2: the logic itself is declarative.** 5 lines, intent still clear — not ~220 lines of procedural frankencode. That's what declarative buys — more on that below.
 
 It's plain Python — standard tooling applies. Security is opt-in, not default — bootstrap RBAC anytime with `genai-logic add-auth`.
 
@@ -348,7 +350,7 @@ To change a requirement later, edit its `requirements.md` and say "implement req
 <br>The "Change it" example above — like maintenance generally — was remarkably simple, because **rules are declarative:**
 
 - **No need to call the new logic.** Rules are invoked automatically - regardless of the originating path.  You can **trust** that they'll always run.
-- **Order doesn't matter.** Open `check_credit.py` and shuffle the five rules into any order you like. Rerun — still correct. Try that with 200 lines of procedural code.  You can **trust** that they'll run in the right order.
+- **Order doesn't matter.** Open `check_credit.py` and shuffle the five rules into any order you like. Rerun — still correct. Try that with 220 lines of procedural code.  You can **trust** that they'll run in the right order.
 - **You got more than you asked for.** The original requirement said *"On Placing Orders, Check Credit"* — insert time. But the save that failed was an *edit* to an existing order. Nobody wrote an update-time check.
 
 Functions don't behave like that. So why is that? **Traditional logic is procedural** — you own *how*: when it's called, and in what order. **Declarative logic — rules** — is about *what*, not how: you state the fact, and the system takes responsibility for invocation and ordering.
@@ -382,6 +384,7 @@ Full writeup: [declarative/procedural comparison](samples/basic_demo_logic_gov/l
 But that same incompleteness is why **natural language requirements can't be the system of record.** An auditor needs something rigorous and complete to check against.
 
 **Rules *are* a suitable system of record — rigorous, complete — for auditing:**
+
 - **Readable** — ~40x less than the procedural equivalent in this example, critical at enterprise scale
 - **Trustworthy** — the engine guarantees it: an auditor isn't tracing execution paths, complex dependency chains, or worrying code did not get called at all. This is the exact chain AI's procedural code missed earlier — reparenting an Item silently left one side of the balance stale.
 
@@ -933,6 +936,7 @@ genai-logic create --project_name=basic_demo --db_url=sqlite:///samples/dbs/basi
 <br>Same materials, same AI you've been using — it doesn't just write rules, it automates everything above and helps when things break: EAI's 2-message Kafka pattern, the AI/Request Pattern wiring, Executable Requirements' pre-coding schema assessment — all documented training material (`docs/training/*`) the AI reads *before* writing your code, not generic knowledge it's guessing from. Ask "what are rules?" or "how do rules work?" — or, without an AI handy, just read [samples/basic_demo_logic_gov/logic/readme_logic.md](samples/basic_demo_logic_gov/logic/readme_logic.md) — same material.
 
 Ask it your own questions directly:
+
 - Is this really infrastructure, like a database?
 - Is this a black box? How do I debug a rule chain?
 - Can I verify this with tests, not just take it on faith?
@@ -983,6 +987,7 @@ Each of these builds a complete system from a single prompt or command — 💬 
 
 | Use Case | 💬 Say to your AI, or › run | What You'll Learn |
 |----------|---------|-------------------|
+| **[EAI: Enterprise App Integration](samples/basic_demo_eai/readme.md)** <br>demo_eai | 💬 paste [samples/requirements/demo_eai/create_script.txt](samples/requirements/demo_eai/create_script.txt)<br>(each step explained: [annotated version](samples/requirements/demo_eai/create_script_annotated.txt))<br><br>**Skip Docker/Podman?** Paste [create_script_no_container.txt](samples/requirements/demo_eai/create_script_no_container.txt) instead (the main script also falls back to this by itself when none is running)<br><br>Or, 💬 say `run a level 1 diagnostic` | **Study this one** - every idea in the [Architects Brief](https://apilogicserver.github.io/Docs/Tech-Architects/), in one paste:<br>- **Executable requirements:** six Gherkin features in, a running system out<br>- **Governed:** see the guesses (the AI's ad-libs), read and trust the rules (Check Credit), prove it (generated tests and a requirements traceability report); and *is the business flowing?* (daily totals, as rules)<br>- **Enterprise-class:** a B2B Custom API, Kafka subscribe and publish, row-level security<br>- Optional: Keycloak, logic diagrams, live Kafka (Docker or Podman) |
 | **[Allocation with AI Rules](samples/allocate_dept_account_demo/docs/requirements/logic_flow_allocate_dept_account_demo.md)** <br> demo_allo_dept_gl | 💬 create demo_allo_dept_gl from samples/prompts/allocation.prompt.md | - [Cascade Allocation (Costs to Depts/GL)](https://apilogicserver.github.io/Docs/Sample_Allo_Dept_GL_readme) <br> - AI Rules for fuzzy match to project |
 | **[Customs CLVS](samples/requirements/customs_demo_clvs/docs/requirements/customs_demo/requirements.md)** <br> demo_customs_clvs | 💬 paste [samples/requirements/customs_demo_clvs/create_script.txt](samples/requirements/customs_demo_clvs/create_script.txt)<br><br>(no Docker/Podman running? It says so up front and continues, with Kafka simulated) | - Governed Business Systems<br> - EAI (using XML), Gherkin requirements<br> - **Verify:** live Kafka check, tests, and a requirements traceability report<br> - **Review:** the AI's ad-libs list the judgment calls it made |
 | **[Customs Surtax](samples/prompts/customs_cbsa.prompt.md)** <br> demo_customs_surtax | 💬 create project demo_customs_surtax from samples/prompts/customs_cbsa.prompt.md | - New Business System from Regulations |
@@ -1000,7 +1005,6 @@ Each of these builds a complete system from a single prompt or command — 💬 
 
 | Use Case | 💬 Say to your AI, or › run | What You'll Learn |
 |----------|---------|-------------------|
-| **[EAI: Enterprise App Integration](samples/basic_demo_eai/readme.md)** <br>demo_eai | 💬 paste [samples/requirements/demo_eai/create_script.txt](samples/requirements/demo_eai/create_script.txt)<br>(each step explained: [annotated version](samples/requirements/demo_eai/create_script_annotated.txt))<br><br>**Skip Docker/Podman?** Paste [create_script_no_container.txt](samples/requirements/demo_eai/create_script_no_container.txt) instead (the main script also falls back to this by itself when none is running)<br><br>Or, 💬 say `run a level 1 diagnostic` | **Study this one — the full tour, in one paste:** requirements → running system → tests → traceability report.<br>- **Requirements in, system out:** Check Credit rules, a B2B Custom API, Kafka subscribe and publish, row-level security<br>- **Verify:** tests and a requirements traceability report, generated from the rules<br>- **Review:** the AI's ad-libs list the judgment calls it made<br>- Optional: Keycloak, logic diagrams, live Kafka (Docker or Podman) |
 | **[AI Rules](samples/basic_demo_ai_rules-supplier/readme.md)**<br> demo_ai_rules_supplier | 💬 paste [samples/requirements/demo_ai_rules_supplier/create_script.txt](samples/requirements/demo_ai_rules_supplier/create_script.txt) | - Use AI Rules (req pattern) to choose Optimal Supplier, per world conditions |
 | **[Governed MCP Server](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-MCP-Send-Email)** <br>demo_mcp_send_email | 💬 `implement reqs samples/prompts/demo_mcp_send_email` | Executable Requirements (fast path) or manual steps<br>- Bus Users compose new service to send email to overdue customers, subject to email opt-out rules<br>- Create custom API with NL<br>- Create an email service (req pattern) |
 | **[Vibe Dev Backend](https://apilogicserver.github.io/Docs/Sample-Basic-Demo-Vibe)** <br> demo_vibe | › genai-logic create --project_name=demo_vibe --db_url=sqlite:///samples/dbs/basic_demo.sqlite | - UI elements, eg, Cards, Maps, Trees... |

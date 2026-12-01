@@ -5,12 +5,8 @@ from database import models
 class OrderB2BMapper(RowDictMapper):
     def __init__(self):
         """
-        B2B Order API Mapper for external partner integration.
-
-        Maps the partner format (message_formats/order_b2b.json) to Order / Item:
-        - 'Account' maps to a Customer lookup by name
-        - 'Notes' maps directly to Order.notes
-        - 'Items' with 'Name' and 'QuantityOrdered' map to Item rows (Product lookup by name)
+        Order mapper: maps the partner B2B order (Account, Notes, Items) to Order and its Items -
+        Account is looked up as Customer.name; amounts are derived by the Check Credit rules.
         """
         mapper = super(OrderB2BMapper, self).__init__(
             model_class=models.Order,
@@ -30,7 +26,10 @@ class OrderB2BMapper(RowDictMapper):
 
 class ItemB2BMapper(RowDictMapper):
     def __init__(self):
-        """B2B Item Mapper: 'Name' -> Product lookup by name, 'QuantityOrdered' -> Item.quantity."""
+        """
+        Item mapper: maps each partner item - Name is looked up as Product.name, QuantityOrdered is Item.quantity;
+        unit_price and amount are derived by the Check Credit rules.
+        """
         mapper = super(ItemB2BMapper, self).__init__(
             model_class=models.Item,
             alias="Items",

@@ -31,6 +31,42 @@
             ]
         },
         {
+            "name": "DailyFlow",
+            "path": "/DailyFlow",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "day",
+                "order_count",
+                "order_amount",
+                "message_received",
+                "message_processed",
+                "message_rejected",
+                "message_pending",
+                "request_received",
+                "request_processed",
+                "request_rejected",
+                "request_pending"
+            ],
+            "filterable": [
+                "day",
+                "order_count",
+                "order_amount",
+                "message_received",
+                "message_processed",
+                "message_rejected",
+                "message_pending",
+                "request_received",
+                "request_processed",
+                "request_rejected",
+                "request_pending"
+            ]
+        },
+        {
             "name": "Item",
             "path": "/Item",
             "methods": [
@@ -71,7 +107,8 @@
                 "customer_id",
                 "CreatedOn",
                 "date_shipped",
-                "amount_total"
+                "amount_total",
+                "CreatedOnDay"
             ],
             "filterable": [
                 "id",
@@ -79,7 +116,8 @@
                 "customer_id",
                 "CreatedOn",
                 "date_shipped",
-                "amount_total"
+                "amount_total",
+                "CreatedOnDay"
             ]
         },
         {
@@ -115,14 +153,42 @@
             ],
             "fields": [
                 "id",
-                "received_at",
+                "CreatedOn",
+                "CreatedOnDay",
                 "payload",
                 "is_processed",
                 "error_text"
             ],
             "filterable": [
                 "id",
-                "received_at",
+                "CreatedOn",
+                "CreatedOnDay",
+                "payload",
+                "is_processed",
+                "error_text"
+            ]
+        },
+        {
+            "name": "OrderB2bRequest",
+            "path": "/OrderB2bRequest",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "CreatedOn",
+                "CreatedOnDay",
+                "payload",
+                "is_processed",
+                "error_text"
+            ],
+            "filterable": [
+                "id",
+                "CreatedOn",
+                "CreatedOnDay",
                 "payload",
                 "is_processed",
                 "error_text"

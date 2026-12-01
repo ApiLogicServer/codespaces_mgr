@@ -1,4 +1,10 @@
 ---
+version: 3.77 - 11/29/26 - Logic directories get a process level: process > use case > requirement (> rule), the Versata method. A process named in the requirements (process, business process, subsystem, system, module, application area, domain, department: "HR process", "Order to Cash") becomes logic/logic_discovery/<process>/, use cases go beneath it; an unnamed level is left out, never invented. See logic_bank_api.md "Directory Structure".
+version: 3.76 - 11/29/26 - Executable Requirements records time and AI usage: STEP 1 notes the start (`date -u`); STEP 7 runs the Manager's new system/ApiLogicServer-Internal-Dev/ai_usage.py, which reads the AI tool's session record (Claude Code transcripts) and prints Started, Ended, Active Time (wall time minus waiting for the user), User Wait, Model, AI Responses and tokens for the ad-libs Execution Metrics. Measured, never estimated; "not available" where the assistant keeps no record.
+version: 3.75 - 11/29/26 - Executable Requirements STEP 1: when a requirements.md copied in from outside the project is restructured (for example into the numbered Feature sections the traceability report reads), keep the text as received as requirements_as_given.md, point to it from project_creation_prompt.md, and never modify the source outside the project.
+version: 3.74 - 11/29/26 - Vital Signs / Governance Report: the report is now written to docs/requirements/Governance Report.md (overwritten each run) as well as summarized in chat; "governance report" added as a trigger. Before, it existed only in the chat reply and was lost with the session (asked "where is this report?", an ERP modernization, Nov 2026).
+version: 3.73 - 11/21/26 - Rule names and reuse (LogicBank 1.34.06): "implement reqs" names every constraint and event (name=), and checks for an existing rule before writing one; a redundant requirement is linked to it (Uses:, and a placeholder logic file with no rules as its content anchor) and logged as an ad-lib, with the path it names noted as a test to write when tests are created - no duplicate rule, and no tests created unasked. 3.72 - 11/21/26 - B2B APIs log partner values through api_utils.safe_log() (CodeQL log-injection). 3.71 - 11/19/26 - Opt-in B2B request log ("record each request, with its outcome"): request row committed first, failure recorded on the governed session. Verify Message Subscriptions: offsets are now committed (FlaskKafka 1.02), so only the first start reads old messages. Order-flow dashboards: see queries_dashboards.md 1.6 (rule-maintained daily totals, stamping keys, zero days, no cache).
+version: 3.70 - 11/17/26 - Executable Requirements: "implement reqs" now finds the existing logic file by content (the `Feature:` line, or the verbatim requirement text in its docstring), not by name; the naming convention is the fallback. One match: edit it; none: new use case; several: ask. A renamed or moved logic file was otherwise missed, and a second file written beside it: duplicate derivations stop the server, but duplicate constraints and events run twice.
 version: 3.69 - 11/13/26 - Requirements Traceability Report (generator 2.15+): each "Logic diagram" fold now shows the numbered rules beside the diagram (the same list as logic_flow_<req>.md), so the numbers on the diagram arrows can be matched to rules. The list is read from logic_flow_<req>.md, which `logic_diagram_gv.py --each` writes with the SVG; without it the fold shows the diagram alone.
 version: 3.68 - 11/10/26 - "Migrate AI Rules": two gaps found by migrating samples/allocate_dept_account_demo by hand. (1) The sequence assumed `integration/ai/llm_client.py` exists; older projects lack it, so STEP 2b copies it from the installed package first. (2) Detection now also looks for other key variable names (`OPENAI_API_KEY`, `os.environ`/`os.getenv` reads of a key) and STEP 4 / the summary must tell the user that the old variable is no longer read; failures the old handler swallowed are now logged.
 version: 3.67 - 11/10/26 - Vendor-neutral LLM calls. New `integration/ai/llm_client.py` in every project (urllib, no SDK, OpenAI-compatible protocol; OpenAI, Claude, Gemini, Ollama by environment variables). probabilistic_logic.md / probabilistic_template.py now use it instead of `from openai import OpenAI` (3.3 / 3.1), with LLMNotAvailable / LLMError -> deterministic fallback. New section "Migrate AI rules to the LLM client". The retired `genai-*` commands (genai, genai-utils, genai-logic, genai-graphics, genai-add-app, genai-iterate) are no longer referenced; `genai-add-mcp-client` stays. Claude and Gemini are reached through their OpenAI-compatibility endpoints and are UNVERIFIED until run with real keys.
@@ -563,7 +569,7 @@ When user asks "what can I do here", "what can you help me with", "what can you 
 13. **FAQs / Eval info** - Common questions: what is this, why rules matter, 3-legged stool (rules + AI + context engineering)
 14. **EAI Consume** - Consume XML/JSON messages from a Kafka topic and persist to your existing tables.
 15. **Executable Requirements** - Name a requirements set (a path, or a folder already in `docs/requirements/`), say "implement reqs" — I copy it in if needed —, and I execute the spec end-to-end — logic, APIs, Kafka integration — reporting any "ad libs" (decisions I made beyond the spec). Phase 2 of the two-phase workflow: infrastructure first (Phase 1, from Manager), then behavior here.
-16. **Governance Report** - Say "vital signs" or "health check" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization. For each finding I offer to fix it.
+16. **Governance Report** - Say "vital signs", "health check" or "governance report" — I scan your logic files and report rule adoption, dependency tracking correctness, docstring hygiene, and logic organization, written to `docs/requirements/Governance Report.md`. For each finding I offer to fix it.
 17. **Logic Diagram** - Say "create logic diagram" or "create logic diagram from <requirement>" — I generate an SVG showing the rule chain: which tables/columns are involved, how data flows from the trigger event through copy/formula/sum rules. Requires `brew install graphviz` once. See `docs/training/logic_diagrams/logic_diagram.md`.
 18. **Queries and Dashboards** - Ask for a query, report, or a dashboard/chart ("graph sales by category") — I write a custom API endpoint (aggregate SQLAlchemy query), and for dashboards also wire the chart into the Admin App home page. See `docs/training/queries_dashboards.md`.
 
@@ -643,6 +649,7 @@ the new schema even though `admin-merge.yaml` has the correct config.
 - "how's my project doing"
 - "doc, how am I doing"
 - "check my logic"
+- "governance report" / "create the governance report"
 - Any similar phrase requesting project health or quality assessment
 
 **MANDATORY SEQUENCE:**
@@ -650,7 +657,10 @@ the new schema even though `admin-merge.yaml` has the correct config.
 ```
 STEP 1: Read docs/training/health_check.md COMPLETELY (silently)
 STEP 2: Follow the five checks and report format defined there
-STEP 3: Offer to fix each ⚠️ finding
+STEP 3: WRITE the report to docs/requirements/Governance Report.md (overwrite the previous one), then give the
+        summary table and findings in chat with the file's path. The file is the deliverable: a report only in chat
+        is lost with the session and cannot be shared or compared with the next run.
+STEP 4: Offer to fix each ⚠️ finding
 ```
 
 ---
@@ -678,8 +688,8 @@ STEP 2: Is a broker available? If the run is DEGRADED (the user opted out of con
         this). Tell the user you did.
 STEP 3: Stop any running server (restart hygiene), then reset the topics BEFORE the first live start:
         bash integration/kafka/<topic>_reset.sh (creates the topics if missing).
-        Why: offsets are never committed and the consumer starts at the earliest offset, so every start
-        REPLAYS the whole topic; messages left by earlier projects or runs become junk rows (real case,
+        Why: the consumer starts at the earliest offset its group has not committed, so the first start
+        reads everything already on the topic; messages left by earlier projects or runs become junk rows (real case,
         demo_eai Oct 2026: 3 junk orders and 3 failed lookups on the first live start). The script
         deletes and recreates those topics on the broker (other projects using the same names lose their
         messages). With the server already up and Kafka enabled, use the purge instead:
@@ -851,8 +861,10 @@ STEP 3: Tell user where the diagram(s) are (drag into browser, or VSCode SVG Pre
 
 **What "each requirement" means here:** one diagram per **logic file** under `logic/logic_discovery/`
 (files are named for their use case, e.g. `check_credit.py`). `system/` files are skipped. The
-`<requirement>` argument is matched as a case-insensitive **substring of the logic file path** — it
-matches file or directory names (`check_credit`, `place_order`), **not** requirement numbers like §3 or
+`<requirement>` argument is matched, case-insensitively, as a **whole file or folder name** under
+`logic/logic_discovery/` (`check_credit`, `place_order`, or a process folder such as `order_to_cash`, which
+selects all its files); only when no name matches is it taken as a substring of the path. It is **not** a
+requirement number like §3 or
 `Feature:` names. If the user names a requirement by number or title, map it to the logic file that
 implements it (the file's module docstring carries the requirement text) and pass that file's name.
 
@@ -953,13 +965,28 @@ This is Phase 2 of the two-phase Executable Requirements workflow. Phase 1 (infr
 
 **This is not only for adding new use cases — editing an EXISTING `docs/requirements/<name>/requirements.md` and re-running "implement reqs `<name>`" is the supported way to change a requirement already in the system.** A user is unlikely to guess this on their own — "implement reqs" reads naturally as a one-time creation step, not an update mechanism, so proactively point it out when relevant (e.g. right after finishing a use case, or whenever the user asks "how do I change this rule later"). Example: editing `check_credit/requirements.md` from "balance is less than the credit limit" to "balance is less than or equal to the credit limit," then saying "implement reqs check_credit," re-derives the affected rule(s) from the updated text — the same STEP 1–7 sequence below runs again, it is not a special "edit mode." Diff the new requirements.md against the current logic file before writing anything, so only the actually-changed rule(s) are touched — do not regenerate the whole file from scratch and risk silently dropping unrelated rules or ad-lib decisions made earlier.
 
+**Find the existing logic file by content, not by name.** Before writing any logic for `<name>`, find the file(s) that already implement it: search `logic/logic_discovery/` (all subfolders) for the requirement's content anchor in module docstrings. The anchor is its `Feature:` line(s) when `requirements.md` is Gherkin; otherwise, its verbatim requirement text (the use-case heading and first clause), which every logic file's docstring carries. Then:
+- **one file matches:** edit that file, whatever its name or folder. Users rename and move logic files.
+- **none match:** it is a new use case; create it under the conventional name (see logic_bank_api.md, "Directory Structure").
+- **two or more match:** STOP and ask which is current. Never pick one, and never add another.
+
+Use the naming convention (`<name>.py`) to find a file only when no logic file carries a content anchor (for example, rules written by hand without the docstring), and note in ad-libs.md that the match was made by name. Why: a missed match writes a second file beside the renamed one, and both load. Duplicate derivations stop the server (`Duplicate Derivation rule`), but duplicate constraints and events are not detected: they run twice, so a publish event sends every Kafka message twice.
+
 **MANDATORY SEQUENCE:**
 
 ```
-STEP 1: Locate docs/requirements/<name>/ — confirm it exists
+STEP 1: Record the start time FIRST: run `date -u +%Y-%m-%dT%H:%M:%SZ` and keep the value (for ad-libs.md, STEP 7).
+        Locate docs/requirements/<name>/ — confirm it exists
         If the user gave a path OUTSIDE the project (e.g. samples/requirements/<x>/docs/requirements/<name>), copy
         that directory into the project first (docs/requirements/<name>/): the traceability report and every later
         step read the requirements from the project's own docs/requirements/. Say you copied it.
+        KEEP THE AS-GIVEN TEXT: if you restructure that requirements.md (for example into numbered `## N. Title`
+        sections with `Feature:` lines, which the traceability report reads), first save the text as received as
+        docs/requirements/<name>/requirements_as_given.md, verbatim, and point to it from
+        docs/requirements/project_creation_prompt.md. Never modify the source outside the project: it is the
+        provenance record. REAL CASE (an ERP modernization, Nov 2026): requirements written as four use-case headings were
+        restructured into Feature sections mid-build, and the restructured file was also copied over the source,
+        so the requirements as written existed nowhere until rebuilt by hand.
 STEP 2: Read README.md if present (narrative context — do NOT implement)
 STEP 3: Read requirements.md — ALL steps, completely, before doing anything else
 STEP 4: Read message_formats/* if present — Kafka topic shapes / field mappings
@@ -997,6 +1024,31 @@ STEP 5: Read docs/training/implement_requirements.md COMPLETELY (silently)
 STEP 6: Implement all steps in requirements.md in sequence.
          Schema is already correct from the assessment above — no DDL surprises mid-implementation.
          LOGIC FILES: before writing each logic file:
+           [ ] EXISTING RULE FIRST — before writing any rule, look for one that already does the job, in every logic
+               file: the same derived column; a constraint on the same table that reads the same columns; an event on
+               the same table with the same topic or purpose. If one exists, do NOT write another (a second derivation
+               stops the server; a second constraint or event is not detected and runs twice). Instead:
+                 1. link the requirement to it: add `Uses: <Table.name> (<its requirement>)` under the requirement in
+                    docs/requirements/<use_case_name>/requirements.md (rule names: logic_bank_api.md, "RULE NAMES");
+                 1b. still write the requirement's logic file, in its use-case folder as usual
+                    (logic/logic_discovery/<use_case>/<name>.py), as a PLACEHOLDER with no rules: the module docstring is
+                    the verbatim requirement (the content anchor, so a later "implement reqs" finds it and adds nothing),
+                    and declare_logic() holds only a docstring naming what it uses, for example:
+                        def declare_logic():
+                            """No rules of its own: covered by existing rules, which run on every write path.
+                            Uses: Customer.balance (Check Credit), Customer.credit_limit_check (Check Credit)"""
+                    Name the rules, not the files that hold them (names survive renames). The traceability report reads
+                    this Uses: line too, and shows the requirement as "covered by existing rules";
+                 2. if the requirement names a path ("on moving an order to another customer"), note that path in the
+                    ad-lib below as the test to write. Do NOT create tests now: tests are created only when the user
+                    asks ("create tests"), and testing.md ("Requirements with only Uses:") turns the note into a scenario;
+                 3. log it in ad-libs.md: "redundant: <Table.name> already enforces this on every path; no new rule
+                    added; test to write: <the path>" (🟡 FYI if it restates the rule; 🔴 if it seems to want something different - then ask, and
+                    never change the existing rule silently).
+               Do not decide that two different expressions are equivalent: if the target matches but the condition
+               differs, show both and ask. A requirement that names one path for a rule that runs on every path is
+               the common case: rules are not per path.
+           [ ] NAME constraints and events (`name=`, logic_bank_api.md "RULE NAMES"); derivations are named by their column.
            [ ] A clause that names something the data does not define ("authorized courier", "designated
                office", "approved supplier") is IMPLEMENTED, never skipped. Pick the closest column the
                data does carry, put the compared value in a SysConfig column (Step 4a), default it to what the
@@ -1090,6 +1142,14 @@ STEP 6: Implement all steps in requirements.md in sequence.
              `show_when` shipped as 0 entries (11 in the reference) because the old rule read "existing
              project: only on request".
 STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AND summarize in chat
+        TIME AND TOKENS: just before the hand-off, from the project root run
+            python ../system/ApiLogicServer-Internal-Dev/ai_usage.py --since <the STEP 1 start>
+        and paste its rows into the Execution Metrics table (Started, Ended, Active Time, User Wait, Model, AI Responses,
+        tokens). Active Time is the measure of the build: wall time includes the hours a question can wait for an answer.
+        No Manager, or another assistant: tokens "not available", Wall Time from the two `date` values. Never estimate
+        tokens or time: the AI cannot see its own usage (real case, an ERP modernization, Nov 2026: nothing was recorded, and
+        the build had to be reconstructed from the session record: 134 min wall time, of which 123 min waited on one
+        question; 11 min active, 76K output tokens).
         ⛔ ALSO MANDATORY: append a link to it from docs/requirements/project_creation_report.md's
         "Use Cases" section — see implement_requirements.md for the exact line format.
         project_creation_report.md is the project's live index of every use case implemented;
@@ -2487,6 +2547,8 @@ STEP 3: Analyze the prompt for Request Pattern signals:
       ("letter", "alert", "flag"). That's plain domain data + Rule.count + Rule.constraint.
 
 STEP 4: Parse the prompt following logic_bank_api.md instructions:
+   - Identify a process ("HR process", "Order to Cash", "Payroll module", "Subsystem: Procurement"; also system,
+     business process, application area, domain, department) → creates the top directory (see "Directory Structure")
    - Identify context phrase ("When X", "For Y", "On Z") → creates directory
    - Identify colon-terminated use cases → creates files
    - Follow directory structure rules EXACTLY as specified
@@ -3445,6 +3507,22 @@ When creating new B2B APIs, follow this proven pattern:
 - Provide meaningful success messages with key information (ID, customer, item count)
 - Use YAML format in docstrings for clean Swagger documentation
 - Always use actual database data in examples (check with sqlite3 queries)
+- Log partner-supplied values through `api_utils.safe_log()` (`from api.system import api_utils`): it strips line breaks, so a
+  partner cannot forge lines in `logs/als.log` (CWE-117; CodeQL `py/log-injection`, real case: demo_eai, Nov 2026)
+
+**Opt-in: record each request (B2B request log).** Only when the requirement asks for it — phrasing like "record each
+request, with its outcome" — keep a row per call, the same shape as an EAI blob table: `<Api>Request` (id, `CreatedOn`
+DATETIME, `CreatedOnDay` TEXT if a daily-totals table counts it, `payload` TEXT, `is_processed` BOOLEAN default 0,
+`error_text` TEXT) — on the DDL list in Phase 1, created by DDL + rebuild-from-database. In the service:
+1. Insert the request row (`is_processed=False`) and **commit** it first (Tx 1): the call is recorded even if processing fails.
+2. Process as usual (mapper, `session.add`, `session.flush()`); on success set `is_processed=True` on the request row and
+   let the request commit (Tx 2).
+3. On failure: `session.rollback()` (this service owns its transaction), re-read the request row, set `error_text`,
+   `session.commit()` — on the governed session, so rules on the request table (failure counts) see it — then
+   `raise safrs.ValidationError(...)` as before, so the partner still gets HTTP 400.
+Not the default: it costs a write per call, grows without bound (put a retention TODO in the service: never delete
+rows that a totals table counts), and stores partner payloads. Without the clause, a rejected call is rolled back
+and leaves no row — say so in ad-libs.md when a dashboard counts rejections.
 
 **AI Anti-Patterns to Avoid**:
 - **Don't assume CRUD operations**: If user asks for "create order API", only implement POST/insert (ask if they need GET/PUT/DELETE)

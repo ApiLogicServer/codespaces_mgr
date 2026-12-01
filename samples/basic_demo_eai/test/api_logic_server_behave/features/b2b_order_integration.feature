@@ -1,13 +1,20 @@
 Feature: B2B Order Integration
 
-  # Custom API OrderB2B: Account -> Customer by name, Items.Name -> Product by name, Items.QuantityOrdered -> Item.quantity
+  Scenario: Partner order is mapped and the request recorded as processed
+    Given a new customer "Partner Co" with credit limit 5000
+    When a B2B order is placed for "Partner Co" with 3 Widget and 2 Gadget
+    Then the order is accepted
+    And the order belongs to "Partner Co"
+    And the order items are 3 Widget and 2 Gadget
+    And the B2B request is recorded as processed
 
-  Scenario: Partner Order Accepted
-    Given Customer "Erin" with credit limit 5000
-    When Partner order posted via OrderB2B for account "Erin" with 2 Widget and 1 Gadget
-    Then OrderB2B reports an Order with 2 items for the customer
-    And Items are mapped to Products Widget and Gadget with quantities 2 and 1
+  Scenario: Partner order with an unknown product is rejected and the request recorded with its error
+    Given a new customer "Partner Bad" with credit limit 5000
+    When a B2B order is placed for "Partner Bad" with 1 Sprocket
+    Then the order is rejected with "Lookup failed"
+    And the B2B request is recorded with an error
+    And "Partner Bad" has no orders
 
-  Scenario: Unknown Account Rejected
-    When Partner order posted via OrderB2B for unknown account "No Such Customer" with 1 Widget
-    Then OrderB2B answers HTTP 400 and no Order is created
+  Scenario: Partner order for an unknown account is rejected
+    When a B2B order is placed for an unknown account
+    Then the order is rejected with "Lookup failed"

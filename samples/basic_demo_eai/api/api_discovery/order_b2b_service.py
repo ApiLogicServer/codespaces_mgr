@@ -7,14 +7,17 @@ Feature: B2B Order Integration
     Then map Account to Customer by name
     And map Items.Name to Product by name
     And map Items.QuantityOrdered to Item.quantity
+    And record each request, with its outcome, for the order flow dashboard
 """
+import json
 import logging
-from api.system.api_utils import safe_log
 
 import safrs
+from api.system import api_utils
 from flask import request
 from safrs import jsonapi_rpc
 
+from database import models
 from integration.row_dict_maps.OrderB2BMapper import OrderB2BMapper
 
 app_logger = logging.getLogger("api_logic_server_app")
@@ -26,53 +29,59 @@ def add_service(app, api, project_dir, swagger_host: str, PORT: str, method_deco
 
 
 class OrderB2B(safrs.JABase):
-    """API service OrderB2B: accepts an order in partner format and creates Order + Items (rules apply)."""
+    """API service OrderB2B: accepts a partner order, records the request with its outcome, and creates the Order."""
 
     @classmethod
     @jsonapi_rpc(http_methods=["POST"])
-    def OrderB2B(self, *args, **kwargs):
-        """
-        args :
-            data:
-                Account: "Alice"
-                Notes: "Rush order for Q4 promotion"
-                Items :
-                - Name: "Widget"
-                  QuantityOrdered: 5
-                - Name: "Gadget"
-                  QuantityOrdered: 3
-        ---
+    def OrderB2B(self, *args, **kwargs):  # yaml comment => swagger description
+        """ # yaml creates Swagger description
+            args :
+                data:
+                    Account: "Alice"
+                    Notes: "Rush order for Q4 promotion"
+                    Items :
+                    - Name: "Widget"
+                      QuantityOrdered: 5
+                    - Name: "Gadget"
+                      QuantityOrdered: 3
+            ---
 
-        Creates a B2B order from a partner system: Customer and Product are looked up by name, and every rule
-        (unit price copy, amounts, balance, credit limit) applies.
+        API service OrderB2B: creates an Order from a partner's B2B format - Account is looked up as Customer.name,
+        Items.Name as Product.name, Items.QuantityOrdered is Item.quantity; the Check Credit rules price the order
+        and reject it if the customer's balance would exceed the credit limit.  Each request is recorded first
+        (OrderB2bRequest), then marked processed, or given the error text when rejected.
         """
-        db = safrs.DB
-        session = db.session
+        session = safrs.DB.session
+        request_dict_data = request.json["meta"]["args"]["data"]
 
+        # Tx 1: record the request, so it is kept even if processing fails.
+        # TODO retention: never delete OrderB2bRequest rows - DailyFlow counts them (a delete changes history).
+        #      To limit size, clear old payloads but keep the rows.
+        b2b_request = models.OrderB2bRequest(payload=json.dumps(request_dict_data), is_processed=False)
+        session.add(b2b_request)
+        session.commit()
+        request_id = b2b_request.id
+
+        # Tx 2: create the order (rules: price, totals, credit check), and mark the request processed.
         try:
-            mapper_def = OrderB2BMapper()
-            request_dict_data = request.json["meta"]["args"]["data"]
-            app_logger.info(f"OrderB2B: Processing order for account: {safe_log(request_dict_data.get('Account'))}")
-
-            sql_alchemy_row = mapper_def.dict_to_row(row_dict=request_dict_data, session=session)
-
-            session.add(sql_alchemy_row)
-            session.flush()  # ensures the id is generated
-
-            order_id = sql_alchemy_row.id
-            customer_name = sql_alchemy_row.customer.name if sql_alchemy_row.customer else "Unknown"
-            item_count = len(sql_alchemy_row.ItemList)
-
+            app_logger.info(f"OrderB2B: request {request_id}, account {api_utils.safe_log(request_dict_data.get('Account'))}")
+            order = OrderB2BMapper().dict_to_row(row_dict=request_dict_data, session=session)
+            session.add(order)
+            b2b_request.is_processed = True
+            session.flush()  # assigns order.id; the request commits after the response (governed session)
             return {
                 "message": "B2B Order created successfully",
-                "order_id": order_id,
-                "customer": customer_name,
-                "items_count": item_count
+                "order_id": order.id,
+                "request_id": request_id,
+                "customer": order.customer.name if order.customer else "Unknown",
+                "items_count": len(order.ItemList)
             }
-
         except Exception as e:
-            app_logger.error(f"OrderB2B: Error creating order: {str(e)}")
-            session.rollback()
-            # raise, do NOT `return {...}, 400`: under jsonapi_rpc a returned tuple is wrapped in an HTTP 200 response,
-            # so a rejected order would look accepted to the partner. ValidationError is answered with HTTP 400.
+            app_logger.error(f"OrderB2B: request {request_id} rejected: {e}")
+            session.rollback()  # this service owns its transaction
+            failed = session.get(models.OrderB2bRequest, request_id)
+            if failed is not None:
+                failed.error_text = str(e)
+                session.commit()  # governed session: the daily rejected count sees it
+            # raise, do NOT `return {...}, 400`: jsonapi_rpc wraps a returned tuple in an HTTP 200 response
             raise safrs.ValidationError(f"Failed to create B2B order: {e}")

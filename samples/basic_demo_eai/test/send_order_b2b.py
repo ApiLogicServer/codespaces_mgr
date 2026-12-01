@@ -1,38 +1,36 @@
 """
-Kafka test publisher: sends one message to topic order_b2b.
+Kafka test publisher: sends one order_b2b message (a JSON file) to the broker, and reports delivery.
+The debug endpoint's live mode is the usual way to send; this is the standalone tool.
 
-Run from project root (broker up, topics created by integration/kafka/order_b2b_reset.sh):
-    python test/send_order_b2b.py [path/to/payload.json] [topic]
-
-Defaults to docs/requirements/demo_eai/message_formats/order_b2b.json and topic order_b2b.
-Uses confluent_kafka.Producer directly (not kafka-console-producer), so multi-line payloads arrive as ONE message.
+    python test/send_order_b2b.py [file] [topic] [broker]
+    python test/send_order_b2b.py docs/requirements/demo_eai/message_formats/order_b2b.json order_b2b localhost:9092
 """
-import os
 import sys
 from pathlib import Path
 
 from confluent_kafka import Producer
 
-payload_file = Path(sys.argv[1] if len(sys.argv) > 1 else "docs/requirements/demo_eai/message_formats/order_b2b.json")
-topic = sys.argv[2] if len(sys.argv) > 2 else "order_b2b"
-bootstrap = os.getenv("KAFKA_SERVER", "localhost:9092")
 
-payload = payload_file.read_text()
-delivery = {}
+def main():
+    """Kafka test publisher: publishes the file's contents as one message and waits for the broker's acknowledgement."""
+    file = sys.argv[1] if len(sys.argv) > 1 else "docs/requirements/demo_eai/message_formats/order_b2b.json"
+    topic = sys.argv[2] if len(sys.argv) > 2 else "order_b2b"
+    broker = sys.argv[3] if len(sys.argv) > 3 else "localhost:9092"
+    payload = Path(file).read_text(encoding="utf-8")
+    result = {}
+
+    def delivered(err, msg):
+        result["err"] = err
+        result["msg"] = msg
+
+    producer = Producer({"bootstrap.servers": broker})
+    producer.produce(topic=topic, value=payload.encode("utf-8"), callback=delivered)
+    producer.flush(timeout=10)
+    if result.get("err") or "msg" not in result:
+        print(f"NOT delivered to {topic} @ {broker}: {result.get('err', 'no acknowledgement')}")
+        sys.exit(1)
+    print(f"delivered to {topic} partition {result['msg'].partition()} offset {result['msg'].offset()}")
 
 
-def on_delivery(err, msg):
-    """Delivery report: records the outcome of produce()."""
-    delivery["err"] = err
-    delivery["msg"] = msg
-
-
-producer = Producer({"bootstrap.servers": bootstrap})
-producer.produce(topic, value=payload.encode("utf-8"), callback=on_delivery)
-producer.flush(timeout=10)
-
-if delivery.get("err") or "msg" not in delivery:
-    print(f"NOT delivered to {topic} on {bootstrap}: {delivery.get('err') or 'no delivery report within 10 s'}")
-    sys.exit(1)
-m = delivery["msg"]
-print(f"Delivered {payload_file} to {topic} on {bootstrap} (partition {m.partition()}, offset {m.offset()})")
+if __name__ == "__main__":
+    main()
