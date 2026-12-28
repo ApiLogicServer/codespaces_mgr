@@ -155,7 +155,7 @@ def step_impl(context):
     Logic Design ("Cocktail Napkin Design")
 
     * Customer.Balance <= CreditLimit
-    * Customer.Balance = Sum(Order.AmountTotal where unshipped)
+    * Customer.Balance = Sum(Order.AmountTotal where unshipped and ready)
     * Order.AmountTotal = Sum(OrderDetail.Amount)
     * OrderDetail.Amount = Quantity * UnitPrice
     * OrderDetail.UnitPrice = copy from Product
@@ -185,6 +185,7 @@ def step_impl(context):
     * *Before* row logic
     * *After* row logic
     * On *commit,* after all row logic has completed (as here), so that your code "sees" the full logic results
+    * *After flush,* when database-assigned keys exist (eg, sending the Order to shipping, with its Id)
 
     Events are passed the `row` and `old_row`, as well as `logic_row` which enables you to test the actual operation, chaining nest level, etc.
 
@@ -275,7 +276,7 @@ def step_impl(context):
     scenario_name = 'Good Order Custom Svc - cleanup'
     test_utils.prt(f'\n\n\n{scenario_name} - verify credit check response...\n', scenario_name+'dlt')
     # find ALFKI order with freight of 11 and delete it (hmm... cannot get created id)
-    order_uri = "http://localhost:5656/api/Order/?include=Customer&fields%5BOrder%5D=Id%2CCustomerId%2CEmployeeId%2COrderDate%2CRequiredDate%2CShippedDate%2CShipVia%2CFreight%2CShipName%2CShipAddress%2CShipCity%2CShipRegion%2CShipPostalCode%2CShipCountry%2CAmountTotal%2CCountry%2CCity%2CReady%2COrderDetailCount&page%5Boffset%5D=0&page%5Blimit%5D=10&sort=Id%2CCustomerId%2CEmployeeId%2COrderDate%2CRequiredDate%2CShippedDate%2CShipVia%2CFreight%2CShipName%2CShipAddress%2CShipCity%2CShipRegion%2CShipPostalCode%2CShipCountry%2CAmountTotal%2CCountry%2CCity%2CReady%2COrderDetailCount%2Cid&filter%5BCustomerId%5D=ALFKI&filter%5BFreight%5D=11"
+    order_uri = "http://localhost:5656/api/Order/?include=Customer&fields%5BOrder%5D=Id%2CCustomerId%2CEmployeeId%2COrderDate%2CRequiredDate%2CShippedDate%2CShipVia%2CFreight%2CShipName%2CShipAddress%2CShipCity%2CShipRegion%2CShipPostalCode%2CShipCountry%2CAmountTotal%2CCountry%2CCity%2CReady%2COrderDetailCount&page%5Boffset%5D=0&page%5Blimit%5D=10&sort=Id&filter%5BCustomerId%5D=ALFKI&filter%5BFreight%5D=11"
     r = requests.get(url=order_uri, headers= test_utils.login())
     response_text = r.text
     result_data = json.loads(response_text)
@@ -317,7 +318,7 @@ def step_impl(context):
 
     Logic Design ("Cocktail Napkin Design")
 
-    * Constraint: do_not_ship_empty_orders()
+    * Commit constraint: do_not_ship_empty_orders
     * Order.OrderDetailCount = count(OrderDetail)
 
     """

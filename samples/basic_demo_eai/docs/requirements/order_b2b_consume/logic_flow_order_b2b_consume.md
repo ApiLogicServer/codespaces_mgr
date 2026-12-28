@@ -1,4 +1,4 @@
-# Logic Flow — demo_eai [order_b2b_consume]
+# Logic Flow — basic_demo_eai [order_b2b_consume]
 
 > Scoped to requirement: **order_b2b_consume**
 
@@ -13,7 +13,7 @@
 
 ### Rules
 
-1. `OrderB2bMessage` → `_publish_order_b2b` (after_flush) — OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2
+1. `OrderB2bMessage` → `_publish_order_b2b` (after_flush) — OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so Consumer 2 can
 
 </td>
 </tr>
@@ -30,11 +30,7 @@ Feature: Kafka Subscribe Order Integration
     Then map Account to Customer by name
     And map Items.Name to Product by name
     And map Items.QuantityOrdered to Item.quantity
-
-version: 1.0
-created: 2026-11-19T18:58:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
 ```
 
 ---
-_Generated 2026-11-19 18:57_
+_Generated 2026-12-20 16:58_

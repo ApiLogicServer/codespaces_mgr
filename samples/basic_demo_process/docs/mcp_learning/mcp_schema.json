@@ -1,0 +1,434 @@
+{
+    "tool_type": "json-api",
+    "schema_version": "1.0",
+    "base_url": "http://localhost:5656/api",
+    "description": "API Logic Project: basic_demo_process",
+    "resources": [
+        {
+            "name": "Customer",
+            "path": "/Customer",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "balance",
+                "credit_limit",
+                "email",
+                "email_opt_out"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "balance",
+                "credit_limit",
+                "email",
+                "email_opt_out"
+            ]
+        },
+        {
+            "name": "Item",
+            "path": "/Item",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "order_id",
+                "product_id",
+                "quantity",
+                "amount",
+                "unit_price"
+            ],
+            "filterable": [
+                "id",
+                "order_id",
+                "product_id",
+                "quantity",
+                "amount",
+                "unit_price"
+            ]
+        },
+        {
+            "name": "Order",
+            "path": "/Order",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "notes",
+                "customer_id",
+                "CreatedOn",
+                "date_shipped",
+                "amount_total",
+                "order_status",
+                "item_count"
+            ],
+            "filterable": [
+                "id",
+                "notes",
+                "customer_id",
+                "CreatedOn",
+                "date_shipped",
+                "amount_total",
+                "order_status",
+                "item_count"
+            ]
+        },
+        {
+            "name": "Product",
+            "path": "/Product",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "count_suppliers",
+                "unit_price"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "count_suppliers",
+                "unit_price"
+            ]
+        },
+        {
+            "name": "SysOrderState",
+            "path": "/SysOrderState",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "name"
+            ],
+            "filterable": [
+                "name"
+            ]
+        },
+        {
+            "name": "ProductSupplier",
+            "path": "/ProductSupplier",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "product_id",
+                "supplier_id",
+                "supplier_part_number",
+                "unit_cost",
+                "lead_time_days"
+            ],
+            "filterable": [
+                "id",
+                "product_id",
+                "supplier_id",
+                "supplier_part_number",
+                "unit_cost",
+                "lead_time_days"
+            ]
+        },
+        {
+            "name": "Supplier",
+            "path": "/Supplier",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "contact_name",
+                "phone",
+                "email",
+                "region"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "contact_name",
+                "phone",
+                "email",
+                "region"
+            ]
+        },
+        {
+            "name": "SysApprovalTaskState",
+            "path": "/SysApprovalTaskState",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "name"
+            ],
+            "filterable": [
+                "name"
+            ]
+        },
+        {
+            "name": "SysApprovalTaskTransition",
+            "path": "/SysApprovalTaskTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
+            "name": "SysConfig",
+            "path": "/SysConfig",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "name",
+                "approval_threshold",
+                "approval_respond_days",
+                "escalation_respond_days",
+                "approver_role",
+                "escalation_role",
+                "fulfillment_role"
+            ],
+            "filterable": [
+                "id",
+                "name",
+                "approval_threshold",
+                "approval_respond_days",
+                "escalation_respond_days",
+                "approver_role",
+                "escalation_role",
+                "fulfillment_role"
+            ]
+        },
+        {
+            "name": "SysFulfillmentTaskState",
+            "path": "/SysFulfillmentTaskState",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "name"
+            ],
+            "filterable": [
+                "name"
+            ]
+        },
+        {
+            "name": "SysFulfillmentTaskTransition",
+            "path": "/SysFulfillmentTaskTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
+            "name": "SysOrderTransition",
+            "path": "/SysOrderTransition",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ],
+            "filterable": [
+                "id",
+                "from_state",
+                "action",
+                "to_state",
+                "condition"
+            ]
+        },
+        {
+            "name": "SysOutbox",
+            "path": "/SysOutbox",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "topic",
+                "message_key",
+                "payload",
+                "status",
+                "created_on",
+                "claimed_on",
+                "sent_on",
+                "attempts",
+                "last_error"
+            ],
+            "filterable": [
+                "id",
+                "topic",
+                "message_key",
+                "payload",
+                "status",
+                "created_on",
+                "claimed_on",
+                "sent_on",
+                "attempts",
+                "last_error"
+            ]
+        },
+        {
+            "name": "SysTaskOrderApproval",
+            "path": "/SysTaskOrderApproval",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "order_id",
+                "task_status",
+                "assigned_role",
+                "claimed_by",
+                "claimed_on",
+                "respond_by",
+                "escalated_on",
+                "created_by",
+                "created_on",
+                "reason",
+                "created_amount_total",
+                "decided_by",
+                "decided_on",
+                "decided_amount_total",
+                "decision_comment"
+            ],
+            "filterable": [
+                "id",
+                "order_id",
+                "task_status",
+                "assigned_role",
+                "claimed_by",
+                "claimed_on",
+                "respond_by",
+                "escalated_on",
+                "created_by",
+                "created_on",
+                "reason",
+                "created_amount_total",
+                "decided_by",
+                "decided_on",
+                "decided_amount_total",
+                "decision_comment"
+            ]
+        },
+        {
+            "name": "SysTaskOrderFulfillment",
+            "path": "/SysTaskOrderFulfillment",
+            "methods": [
+                "GET",
+                "PATCH",
+                "POST",
+                "DELETE"
+            ],
+            "fields": [
+                "id",
+                "order_id",
+                "task_status",
+                "assigned_role",
+                "claimed_by",
+                "claimed_on",
+                "created_by",
+                "created_on",
+                "reason",
+                "created_amount_total",
+                "decided_by",
+                "decided_on",
+                "decision_comment"
+            ],
+            "filterable": [
+                "id",
+                "order_id",
+                "task_status",
+                "assigned_role",
+                "claimed_by",
+                "claimed_on",
+                "created_by",
+                "created_on",
+                "reason",
+                "created_amount_total",
+                "decided_by",
+                "decided_on",
+                "decision_comment"
+            ]
+        }
+    ]
+}

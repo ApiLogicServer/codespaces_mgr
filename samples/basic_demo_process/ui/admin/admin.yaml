@@ -1,0 +1,505 @@
+about:
+  date: December 27, 2026 22:26:15
+  recent_changes: works with modified safrs-react-admin
+  version: 0.0.0
+api_root: '{http_type}://{swagger_host}:{port}/{api}'
+authentication: '{system-default}'
+info:
+  number_relationships: 16
+  number_tables: 16
+info_toggle_checked: false
+resources:
+  Customer:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: balance
+      type: DECIMAL
+    - name: credit_limit
+      type: DECIMAL
+    - name: email
+    - name: email_opt_out
+      type: Boolean
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - customer_id
+      name: OrderList
+      resource: Order
+    type: Customer
+    user_key: name
+  Item:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: order_id
+    - name: product_id
+      required: true
+    - name: quantity
+      required: true
+    - name: amount
+      type: DECIMAL
+    - name: unit_price
+      type: DECIMAL
+    tab_groups:
+    - direction: toone
+      fks:
+      - order_id
+      name: order
+      resource: Order
+    - direction: toone
+      fks:
+      - product_id
+      name: product
+      resource: Product
+    type: Item
+    user_key: id
+  Order:
+    actions:
+    - name: submit
+      label: Submit
+      show_when: 'record["order_status"] == "Started"'
+    - name: cancel
+      label: Cancel
+      show_when: '["Started", "Awaiting Approval", "Ready to Ship"].includes(record["order_status"])'
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: customer_id
+      required: true
+    - name: order_status
+    - name: notes
+    - name: CreatedOn
+      type: DATE
+    - name: amount_total
+      type: DECIMAL
+    - name: item_count
+    - name: created_by
+    - name: date_shipped
+      type: DATE
+    tab_groups:
+    - direction: tomany
+      fks:
+      - order_id
+      name: ItemList
+      resource: Item
+    - direction: tomany
+      fks:
+      - order_id
+      name: SysTaskOrderApprovalList
+      resource: SysTaskOrderApproval
+    - direction: tomany
+      fks:
+      - order_id
+      name: SysTaskOrderFulfillmentList
+      resource: SysTaskOrderFulfillment
+    - direction: toone
+      fks:
+      - customer_id
+      name: customer
+      resource: Customer
+    - direction: toone
+      fks:
+      - order_status
+      name: sys_order_state
+      resource: SysOrderState
+    type: Order
+    user_key: id
+  Product:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: count_suppliers
+    - name: unit_price
+      type: DECIMAL
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - product_id
+      name: ItemList
+      resource: Item
+    - direction: tomany
+      fks:
+      - product_id
+      name: ProductSupplierList
+      resource: ProductSupplier
+    type: Product
+    user_key: name
+  ProductSupplier:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: product_id
+    - name: supplier_id
+    - name: supplier_part_number
+    - name: unit_cost
+      type: DECIMAL
+    - name: lead_time_days
+    tab_groups:
+    - direction: toone
+      fks:
+      - product_id
+      name: product
+      resource: Product
+    - direction: toone
+      fks:
+      - supplier_id
+      name: supplier
+      resource: Supplier
+    type: ProductSupplier
+    user_key: id
+  Supplier:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: contact_name
+    - name: phone
+    - name: email
+    - name: region
+    - name: id
+    tab_groups:
+    - direction: tomany
+      fks:
+      - supplier_id
+      name: ProductSupplierList
+      resource: ProductSupplier
+    type: Supplier
+    user_key: name
+  SysApprovalTaskState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    tab_groups:
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysApprovalTaskTransitionList
+      resource: SysApprovalTaskTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysApprovalTaskTransitionList1
+      resource: SysApprovalTaskTransition
+    - direction: tomany
+      fks:
+      - task_status
+      name: SysTaskOrderApprovalList
+      resource: SysTaskOrderApproval
+    type: SysApprovalTaskState
+    user_key: name
+  SysApprovalTaskTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_approval_task_state
+      resource: SysApprovalTaskState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_approval_task_state1
+      resource: SysApprovalTaskState
+    type: SysApprovalTaskTransition
+    user_key: id
+  SysConfig:
+    attributes:
+    - label: ' name*'
+      name: name
+      search: true
+      sort: true
+    - name: approval_respond_days
+    - name: escalation_respond_days
+    - name: approver_role
+    - name: escalation_role
+    - name: fulfillment_role
+    - name: id
+    - name: approval_threshold
+    type: SysConfig
+    user_key: name
+  SysFulfillmentTaskState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    tab_groups:
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysFulfillmentTaskTransitionList
+      resource: SysFulfillmentTaskTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysFulfillmentTaskTransitionList1
+      resource: SysFulfillmentTaskTransition
+    - direction: tomany
+      fks:
+      - task_status
+      name: SysTaskOrderFulfillmentList
+      resource: SysTaskOrderFulfillment
+    type: SysFulfillmentTaskState
+    user_key: name
+  SysFulfillmentTaskTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_fulfillment_task_state
+      resource: SysFulfillmentTaskState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_fulfillment_task_state1
+      resource: SysFulfillmentTaskState
+    type: SysFulfillmentTaskTransition
+    user_key: id
+  SysOrderState:
+    attributes:
+    - label: ' name*'
+      name: name
+      required: true
+      search: true
+      sort: true
+    tab_groups:
+    - direction: tomany
+      fks:
+      - order_status
+      name: OrderList
+      resource: Order
+    - direction: tomany
+      fks:
+      - from_state
+      name: SysOrderTransitionList
+      resource: SysOrderTransition
+    - direction: tomany
+      fks:
+      - to_state
+      name: SysOrderTransitionList1
+      resource: SysOrderTransition
+    type: SysOrderState
+    user_key: name
+  SysOrderTransition:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: from_state
+      label: from state
+    - name: to_state
+      label: to state
+      required: true
+    - name: action
+    - name: condition
+    tab_groups:
+    - direction: toone
+      fks:
+      - from_state
+      name: sys_order_state
+      resource: SysOrderState
+    - direction: toone
+      fks:
+      - to_state
+      name: sys_order_state1
+      resource: SysOrderState
+    type: SysOrderTransition
+    user_key: id
+  SysOutbox:
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: topic
+      required: true
+    - name: message_key
+    - name: status
+      required: true
+    - name: created_on
+      required: true
+      type: DATETIME
+    - name: claimed_on
+      type: DATETIME
+    - name: sent_on
+      type: DATETIME
+    - name: attempts
+      required: true
+    - name: last_error
+    - name: payload
+      required: true
+    type: SysOutbox
+    user_key: id
+  SysTaskOrderApproval:
+    actions:
+    - name: claim
+      label: Claim
+      show_when: 'record["task_status"] == "Queued"'
+    - name: release
+      label: Release
+      show_when: 'record["task_status"] == "Claimed"'
+    - name: approve
+      label: Approve
+      show_when: 'record["task_status"] == "Claimed"'
+    - name: reject
+      label: Reject
+      show_when: 'record["task_status"] == "Claimed"'
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: order_id
+      required: true
+    - name: task_status
+    - name: assigned_role
+    - name: claimed_by
+    - name: claimed_on
+      type: DATETIME
+    - name: respond_by
+      type: DATETIME
+    - name: escalated_on
+      type: DATETIME
+    - name: created_by
+    - name: created_on
+      type: DATETIME
+    - name: reason
+    - name: created_amount_total
+    - name: decided_by
+    - name: decided_on
+      type: DATETIME
+    - name: decided_amount_total
+    - name: decision_comment
+    tab_groups:
+    - direction: toone
+      fks:
+      - order_id
+      name: order
+      resource: Order
+    - direction: toone
+      fks:
+      - task_status
+      name: sys_approval_task_state
+      resource: SysApprovalTaskState
+    type: SysTaskOrderApproval
+    user_key: id
+  SysTaskOrderFulfillment:
+    actions:
+    - name: claim
+      label: Claim
+      show_when: 'record["task_status"] == "Queued"'
+    - name: release
+      label: Release
+      show_when: 'record["task_status"] == "Claimed"'
+    - name: ship
+      label: Ship
+      show_when: 'record["task_status"] == "Claimed"'
+    attributes:
+    - label: ' id*'
+      name: id
+      search: true
+      sort: true
+    - name: order_id
+      required: true
+    - name: task_status
+    - name: assigned_role
+    - name: claimed_by
+    - name: claimed_on
+      type: DATETIME
+    - name: created_by
+    - name: created_on
+      type: DATETIME
+    - name: reason
+    - name: created_amount_total
+    - name: decided_by
+    - name: decided_on
+      type: DATETIME
+    - name: decision_comment
+    tab_groups:
+    - direction: toone
+      fks:
+      - order_id
+      name: order
+      resource: Order
+    - direction: toone
+      fks:
+      - task_status
+      name: sys_fulfillment_task_state
+      resource: SysFulfillmentTaskState
+    type: SysTaskOrderFulfillment
+    user_key: id
+settings:
+  HomeJS: /admin-app/home.js
+  max_list_columns: 8
+  style_guide:
+    admin_app: gla
+    admin_theme: violet
+    applicationLocales:
+    - en
+    - es
+    currency_symbol: $
+    currency_symbol_position: left
+    date_format: LL
+    decimal_max: '1000000000'
+    decimal_min: '2'
+    decimal_separator: .
+    detail_mode: tab
+    edit_on_mode: dblclick
+    exclude_listpicker: false
+    include_translation: 'false'
+    keycloak_client_id: alsclient
+    keycloak_realm: kcals
+    keycloak_url: http://localhost:8080
+    locale: en
+    max_decimal_digits: '4'
+    min_decimal_digits: '2'
+    new_mode: dialog
+    pick_style: list
+    row_height: small,
+    serviceType: JSONAPI
+    startSessionPath: /auth/login
+    style: light
+    thousand_separator: ','
+    use_keycloak: 'false'

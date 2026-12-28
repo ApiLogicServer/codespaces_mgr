@@ -23,8 +23,24 @@ Source: ApiLogicServer-src/prototypes/manager/.github/copilot-instructions.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this when user opens Manager workspace
 User Activation: Say "What can I do here?" or "Help me get started"
-version: 2.42
+version: 2.58
 changelog:
+  - 2.58 (Dec 23 2026) - New trigger "guide me through the <project> walkthrough": the AI conducts a project's walkthrough.md from the Manager, one step per turn, checking each step (tasks_and_timers.md 1.6, section 6). The Manager README's process row now names it as the way to try the sample.
+  - 2.57 (Dec 23 2026) - Method 4 STEP 5c3: a build with tasks or timers writes docs/requirements/<process>/walkthrough.md (project CE 3.99, tasks_and_timers.md 1.2, section 5).
+  - 2.56 (Dec 21 2026) - New trigger "review the modernization of <project>": an on-demand check of a modernization build's self-report (Modernization Report, ad-libs.md) against the code, guided by system/modernization/review.md. Writes an appendix to ad-libs.md (missed rules, file:line, questions for the user, guidance gaps) and changes nothing else. Run it in a new conversation. From a customs run whose three missed rules were all listed in ad-libs with reasons that did not hold.
+  - 2.55 (Dec 20 2026) - "create the ontology" runs the project's own generator, <project>/docs/generators/ontology_gv.py (the logic diagram generator moved there too). system/ApiLogicServer-Internal-Dev/ keeps stubs for projects created earlier.
+  - 2.54 (Dec 14 2026) - STEP 5a: project_creation_prompt.md holds the prompt inside a ```text fence, after a line naming its source. A verbatim .prompt copied as plain Markdown rendered as run-together paragraphs (demo_form_validation, basic_demo_states).
+  - 2.53 (Dec 14 2026) - Modernization: the extraction trigger names the package's files exactly (tables.yml, schema_changes.sql, cutover.md, extraction_log.md ...) and stops if system/modernization/extraction.md is missing; this file's one-line summary is not the guide. Running a package (first or later process) checks it first: a package without a relationships table, an "Extracted with:" line or extraction_log.md was not made by extraction.md, so say so before building; and a package or DDL with no foreign keys is not a frozen schema (only the user's words freeze it). From a trial whose package was improvised from that summary (tables.md, schema_additions.sql, "adds no foreign keys"): the build then added no relationships and wrote no rules.
+  - 2.52 (Dec 13 2026) - "add security": if Keycloak is already running (another project's container), use it: check the realm URL first; `docker compose up` would fail on the container name. From the demo_eai level 1 run.
+  - 2.51 (Dec 13 2026) - STEP 5c2: the summary is the readme's TL;DR "What it is" (base readme 3.17; the "📋 Project Summary" section and PROJECT_SUMMARY_PLACEHOLDER are gone). `genai-logic create` fills a first version from the database and marks it TLDR_GENERATED; Method 4 and every "implement reqs" replace it while the marker is there (project CE 3.86), and never touch a TL;DR without it (samples, Docs-fetched demo readmes, user edits). Feeds the Admin App landing page and the report's "About this system".
+  - 2.50 (Dec 11 2026) - STEP 5c: ad-libs.md includes the "Patterns recognized" table (or "None"). A blind basic_demo_states rebuild listed its patterns among the FYIs only.
+  - 2.49 (Dec 8 2026) - "add <package> to project" always ends by writing the Modernization Report (requirements_traceability_report.py modernization, generator 2.19): dates, versions, legacy code read, what was built and the declarative share. The record of every modernization run, whether or not the traceability report is run; extraction.md 1.5's create_script.txt template ends with the same line.
+  - 2.48 (Dec 6 2026) - tldr answer: "spreadsheet-like rules", and the known enterprise architecture is one you "evaluate once, and know what you're getting" (it is evaluated, not approved). Same wording as the Architecture Brief and the project CE (3.81).
+  - 2.47 (Dec 5 2026) - Level 2 STEP 5: also scan the whole tutor.md for every file path it names and check each exists. Two runs that checked only the paths on the steps they walked passed, while a run on another machine found 6 wrong references elsewhere in the text.
+  - 2.46 (Dec 5 2026) - Level 2 diagnostic: "run a level 2 diagnostic" runs the basic_demo guided tour (tutor.md) end to end, with the AI as both guide and student. It creates basic_demo_tour (the name must start with basic_demo, so create overlays the tutor), does every step the tutor gives (UI clicks as API calls, F5 as a terminal start, the breakpoint as a check of the line and the discounted amount), checks each "you'll see" claim, and reports per section. Replaces a ~20 minute manual walk-through for each tutor change; the debugger itself (F5, Locals, stepping) still needs a person.
+  - 2.45 (Dec 5 2026) - New trigger "why this" / "product summary" / "elevator pitch" / "tldr": a panel-sized canned answer (problem, Executable Requirements into rules inside a known enterprise architecture, the three pieces) that links the reader to the Architecture Brief (Docs Tech-Architects.md). The text is an excerpt of that page's tldr box; edit the two together. Bare "what is this" stays with the welcome trigger. Same block in the project CE (3.80).
+  - 2.44 (Dec 3 2026) - Asked for examples of events or customization, point first to samples/nw_sample (events in every phase, custom APIs and security); the file list is in customize_and_extend.md 1.1, section 1. Same in the project CE (3.79).
+  - 2.43 (Dec 2 2026) - Customization vs extensibility, defined. New trigger (how do I customize / extend, extensibility, plug-ins, project templates, my own rule type): customization = adding code to a project; extensibility = extending the automation (new LogicBank rule types, as Allocate is built; --from_git org template; system/project_context_engineering/ overlay; --extended_builder), then offers each. Detail in prototypes/base/docs/training/customize_and_extend.md, read from the installed package only when the user picks. "extensibility" moved out of the events trigger (events are customization). welcome.md gains a bullet and drops the retired "with GenAI"; "how can you help me" added to the activation triggers. Same block in the project CE (3.78).
   - 2.42 (Nov 30 2026) - "extract requirements from <path> as <system>" with no process: survey the legacy source, propose candidate processes in the package README, and ask which to extract (extraction.md STEP 1a). Users do not know process names before anything has read the code.
   - 2.41 (Nov 29 2026) - Adding a modernization package names its path and the project: "add openbravo_modernization/invoice_to_credit to project openbravo" (no need to know the word "process"). "add process ..." and the short form "add process <process> to <system>" still work and mean the same two folders; never search for a process of that name elsewhere.
   - 2.40 (Nov 29 2026) - Modernization by business process: "extract requirements ... as <system>, process <process>" writes the package <system>_modernization/<process>/ at the Manager root (requirements, tables, schema additions, sample data, message formats, create_script.txt); new trigger "add process <process> to <system>" runs that script against the project, including every earlier process's tests as the regression check. <name>_modernization/ folders are packages, never projects. extraction.md 1.1.
@@ -111,6 +127,7 @@ This will trigger the appropriate welcome message based on whether you're new or
 - "load copilot instructions"
 - "help me get started"
 - "what can I do here?"
+- "how can you help me?"
 - "what is this workspace?"
 - "activate copilot"
 - Any similar startup phrase
@@ -209,6 +226,29 @@ logic edit, you MUST know which project directory you're operating in.
 
 ## 📖 Content Organization Protocol
 
+<!-- Source of the next answer: the tldr box of Docs/docs/Tech-Architects.md (Architecture Brief). Same text in the project CE.
+     Edit the page and both CEs together, or they drift. -->
+**WHEN USER ASKS: "why this", "why GenAI-Logic", "why use this", "product summary", "summarize the product", "elevator pitch", "tldr", "what does this do"**
+(Not bare "what is this" or "what is this workspace" - those are the welcome trigger above. "why rules" is the next trigger.)
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+AI generates code fast, but you can't govern it: the guesses are hidden, the code is hard to read, and testing is the new bottleneck.
+
+&nbsp;
+
+GenAI-Logic turns requirements (from interviews, regulations, legacy code, etc.) into **spreadsheet-like rules (not code)** inside a **known enterprise architecture** (logic, security, API, messaging): evaluate it once, and know what you're getting.
+
+- **Rules engine** - think of a DBMS: the rules are the DDL, and the engine applies them at commit to every incoming request, from any app, API, agent or message. Same lineage as Wang PACE and Versata. In an informal A/B test: 5 rules vs ~220 lines of procedural code.
+- **Context Engineering** - steers the AI to rules, and flags the assumptions it made.
+- **Generated proof** - tests and a requirements traceability report.
+
+Full brief: [For Architects](https://apilogicserver.github.io/Docs/Tech-Architects/)
+
+---
+
+**FOLLOW-UP OFFER**: "Want to see what we mean by rules, how the engine works, why rules rather than AI-generated code, or create a project and look at its rules?"
+
 **WHEN USER ASKS: "what are rules", "what is a rule", "explain rules", "why rules"**
 **PRIMARY ANSWER**: Respond with exactly this:
 
@@ -244,11 +284,32 @@ Taken together: 40x less code to write, maintain, and debug — see the [A/B tes
 
 **FOLLOW-UP OFFER**: "Would you like to see how the engine works under the hood, or see the rules for this project?"
 
-**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "extensibility", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**WHEN USER ASKS: "how do I customize", "how do I extend", "customization", "extensibility", "is it extensible", "customize vs extend", "plug-ins", "can I change what gets generated", "project templates", "can I add my own rule type"**
+(Questions about what is possible. A task is not this trigger: "create a project from my database" is Method 1, do it.)
 **PRIMARY ANSWER**: Respond with exactly this:
 
 ---
-Extensibility is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
+There are two ways to add to GenAI-Logic, and the terms are easy to confuse:
+
+| | What it means | Examples |
+|---|---|---|
+| **Customization** | Adding your code to **a project** | Python events in `logic/logic_discovery/`, custom endpoints in `api/api_discovery/`, security grants, Kafka and MCP integration, `admin.yaml`, `database/customize_models.py` |
+| **Extensibility** | Extending **the automation itself**, for every project | **New rule types** (Allocate is built this way), your organization's **project template** (`--from_git`, or `system/config/default_from_git.txt`), **training-file overlays** (`system/project_context_engineering/`), **extra build steps** (`--extended_builder`) |
+
+&nbsp;
+
+Customization changes a system; extensibility changes how systems get built.
+
+---
+
+**FOLLOW-UP OFFER**: "Which would you like to pursue: adding code to a project (events, APIs), a new rule type, a project template for your organization, your own training files, or an extended builder?"
+**THEN**: read `customize_and_extend.md` from the installed package, `prototypes/base/docs/training/` (located as in the NOTE below), and answer from its matching section; for events, give the "can I add code" answer below. Do not read that file before the user picks.
+
+**WHEN USER ASKS: "can I add code", "what if a rule can't express it", "what are events", "how do rules and Python fit together", "declarative vs procedural events"**
+**PRIMARY ANSWER**: Respond with exactly this:
+
+---
+Customization is part of the model. When a requirement does not fit a sum, count, formula, copy or constraint — publish a Kafka message, look up a value, call an AI or an external service — you write a Python **event** (`early_row_event`, `row_event`, `commit_row_event`, `after_flush_row_event`).
 
 &nbsp;
 
@@ -261,6 +322,8 @@ That integration is the part to get right, which is why the context engineering 
 ---
 
 **FOLLOW-UP OFFER**: "Would you like to see how events work in a project, or create one and look at its events?"
+
+**WHEN USER ASKS for examples** ("show me examples of events", "good examples of Python events", "customization examples"): point first to `samples/nw_sample`, which has events in every phase, custom APIs and security. Tell the user that each key example there is marked with an `#als:` comment, so searching the project for `#als` lists them; the file list is in `customize_and_extend.md` (installed package, `prototypes/base/docs/training/`), section 1, "Examples". Read it, never edit it (it is the LogicBank regression test).
 
 **NOTE — Manager context:** No project needs to exist for the deep-dive follow-up (debugging, performance, "how the engine works under the hood") — that content already lives in the installed package, in `prototypes/base/.github/copilot-instructions.md` ("how do rules work" / 3-phase engine block) and `prototypes/base/docs/training/*.md` (logic_bank_api.md, logic_bank_patterns.md, etc.), reachable the moment ApiLogicServer is installed:
 - **Local Manager:** `venv/lib/python<ver>/site-packages/api_logic_server_cli/prototypes/base/...`
@@ -298,8 +361,10 @@ Report the command's output; do not summarize or paraphrase it.
 **ACTION**: Say which project (Active Project rule; ask if it is ambiguous), then run from the Manager root:
 ```bash
 source venv/bin/activate        # local Manager only; skip if there is no venv/
-python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project>      # e.g. demo_emp_types or samples/data_modeling/demo_emp_types
+python <project>/docs/generators/ontology_gv.py      # e.g. demo_emp_types or samples/data_modeling/demo_emp_types
 ```
+The generator is in each project, `docs/generators/` (Dec 2026). A project created earlier has none: then run
+`python system/ApiLogicServer-Internal-Dev/ontology_gv.py <project>`, a stub that uses the installed package's generator.
 It writes `<project>/docs/ontology/`: the OWL ontology, SHACL shapes, column lineage (`lineage.csv`, `lineage.json`) and a
 business-readable page `<project>.html`. Generating needs no packages. If `rdflib` and `pyshacl` are installed it also
 checks the project's data against the shapes; if they are missing it says so and skips only that. Never install them unless the
@@ -310,11 +375,13 @@ user's text says to. Reply in two or three lines: the counts it printed, the val
 ---
 
 **WHEN USER SAYS: "extract requirements from <legacy path> as <system>, process <process>"** (also "modernize <system>", "extract the logic of <system>", "extract the <process> process from <path>")
-**ACTION**: Read `system/modernization/extraction.md` COMPLETELY and follow its MANDATORY SEQUENCE. It is stage 1 of
-modernization, one business process at a time: read the legacy code (blind to its tests and docs) and write the package
-`<system>_modernization/<process>/` at the Manager root: requirements.md (every requirement cited to its source, the legacy
-pattern named), code inventory, tables, schema additions, sample data, message formats, and a create_script.txt for
-stage 2. Agree the system and process names and the process's scope with the user first. Never write into the legacy
+**ACTION**: Read `system/modernization/extraction.md` COMPLETELY and follow its MANDATORY SEQUENCE. If that file is not
+there, STOP and say so (refresh the Manager: `genai-logic start --clean --no-open-manager`); never extract from the summary
+below. It is stage 1 of modernization, one business process at a time: read the legacy code (blind to its tests and docs)
+and write the package `<system>_modernization/<process>/` at the Manager root, with exactly the files extraction.md section 5
+names: `requirements.md` (with its "Extracted with:" line and its relationships table), `code_inventory.md`, `tables.yml`,
+`schema_changes.sql`, `sample_data/`, `message_formats/`, `cutover.md`, `create_script.txt` and `extraction_log.md`. Other
+names (`tables.md`, `schema_additions.sql`) mean extraction.md was not followed. Agree the system and process names and the process's scope with the user first. Never write into the legacy
 source; it stays where the user keeps it.
 **No process named** ("extract requirements from <legacy path> as <system>", "what processes are in <system>?"): the user
 does not know the process names yet, and should not have to. Survey the legacy source and propose candidate processes
@@ -326,15 +393,43 @@ the package path is a folder holding a create_script.txt, usually `<system>_mode
 (same meaning: "add process <package path> to project <project>", and the short form "add process <process> to <system>",
 which means the package `<system>_modernization/<process>/` and the project `<system>/`, both at the Manager root)
 **ACTION**: Use exactly the package folder and the project folder named. Do not search for a process of that name
-elsewhere (a logic folder in a project, samples/): if the package folder has no create_script.txt, STOP and say so. The
+elsewhere (a logic folder in a project, samples/): if the package folder has no create_script.txt, STOP and say so.
+**Check the package first** (also for "run <package>/create_script.txt"): if requirements.md has no relationships table or no
+"Extracted with:" line, or there is no extraction_log.md, the package was not made by extraction.md; tell the user in one
+line and ask whether to re-extract before building. **A package or DDL with no foreign keys is not a frozen schema:** add
+the relationships the requirements need as real foreign keys (project CE, Phase 1), unless the user said the schema is
+frozen. The
 project exists and the package has been extracted. Run the package's `create_script.txt` as a script (one instruction per line, in order): add the process's
 tables to the project's database, apply its schema additions and rebuild the models, implement its requirements, create
 its diagrams and tests, run ALL the project's tests (earlier processes' tests are the regression check: a later process
-adds rules to tables they use), and run the report. If `<system>/` does not exist yet, this is the first process: run the
+adds rules to tables they use), and run the report. ALWAYS end by writing the Modernization Report, even if a step was
+skipped or failed: `cd <system>/test/api_logic_server_behave && python requirements_traceability_report.py modernization`
+(the record of the run: what was read, what was built, the declarative share; extraction.md section 5). If `<system>/` does not exist yet, this is the first process: run the
 script, which creates the project. See extraction.md section 5.
+
+**WHEN USER SAYS: "review the modernization of <project>"** (also "review this modernization", "check the modernization
+build", "diagnose the modernization of <project>")
+**ACTION**: Read `system/modernization/review.md` COMPLETELY and follow its MANDATORY SEQUENCE. If it is not there, STOP
+and say so (refresh the Manager). It checks the build's own account (Modernization Report, `ad-libs.md`) against the
+code: uncalled code, each "Why not rules" reason, events and functions that could be rules. It changes no code; it
+writes an appendix to each process's `ad-libs.md` and prints one verdict line. On demand only, never as part of a
+build. If this conversation built the project, say: "This review is best run in a new conversation" and offer to
+continue anyway.
 
 **`<name>_modernization/` folders are extraction packages, never projects.** Do not run project commands (create, rebuild,
 add-auth, implement reqs) inside one, and do not offer to open one as a project.
+
+---
+
+**WHEN USER SAYS: "guide me through the <project> walkthrough"** (also "guide me through the process", "walk me through
+basic_demo_process"; with no project named, look for `*/docs/requirements/*/walkthrough.md` and `samples/*/docs/requirements/*/walkthrough.md`,
+and ask if there is more than one)
+**ACTION**: Say which project (Active Project rule). Read `<project>/docs/training/tasks_and_timers.md`, section 6, and conduct
+`<project>/docs/requirements/<process>/walkthrough.md` exactly as it says: one step per turn, then stop for questions or
+"next", and check each step in `<project>/database/db.sqlite` (SELECT only) before moving on. The person starts the server
+(Cmd/Ctrl+Shift+P, "Debug: Select and Start Debugging", "API Logic Server Run", then the project name); never start or stop
+it for them. A `samples/` project is read-only reference content, but walking it is reading it: the walkthrough's own reset
+(copy `database/db_seeded.sqlite` over `database/db.sqlite`) is the only change to suggest.
 
 ---
 
@@ -347,6 +442,7 @@ complete system from requirements, test it, and trace it — timed, with every d
 | Level | What it runs |
 |---|---|
 | 1 | The EAI demo, `demo_eai`: paste `samples/requirements/demo_eai/create_script.txt` |
+| 2 | The basic_demo guided tour: follow `tutor.md` in a new `basic_demo_tour` project, as both guide and student (see LEVEL 2 below) |
 
 **LEVEL 1 — MANDATORY SEQUENCE:**
 
@@ -385,6 +481,63 @@ STEP 5: Write the report to demo_eai/docs/requirements/level1_diagnostic.md and 
 Finish by printing exactly one line: `Level 1 diagnostic: <PASS|DEGRADED|FAIL> in <N> min (<FULL|NO-CONTAINER>) - report: demo_eai/docs/requirements/level1_diagnostic.md`
 For DEGRADED or FAIL, put the reason in the line, in a few words, before `in <N> min`: `Level 1 diagnostic: DEGRADED (NO-CONTAINER run; 2 deviations) in 9 min (NO-CONTAINER) - report: ...`. The reason is the first condition from the Verdict rules that applies, plus the number of deviations.
 
+**LEVEL 2 — the basic_demo guided tour.** PURPOSE: check that `tutor.md` still matches the product: every command it gives
+works, and everything it says the user will see is true. You play both parts: the guide (read the tutor's instructions)
+and the student (do what the guide tells the student, and look at the result). This replaces a ~20 minute manual walk.
+
+```
+STEP 0: Guard. If `basic_demo_tour/` exists at the Manager root, STOP and ask: "basic_demo_tour/ exists. Move it aside to
+        basic_demo_tour_<YYYYMMDD-HHMM>/ and continue?" Never delete it. Record the start time (date +%H:%M:%S).
+STEP 1: Create the project (from the Manager root, venv active):
+            genai-logic create --project_name=basic_demo_tour --db_url=basic_demo
+        The name must start with basic_demo (create then overlays prototypes/basic_demo: tutor.md and the add-cust
+        payloads; add-cust also checks the name) and must not contain _sample (add-cust refuses).
+STEP 2: Read basic_demo_tour/tutor.md COMPLETELY. Walk it in order, section by section, from Section 1 through the
+        Readiness Check. Skip nothing: a section with no row in the report is a failure of this diagnostic.
+STEP 3: Run every command the tutor gives, exactly as written, from basic_demo_tour/ (add-cust, add-auth,
+        rebuild-from-database). The tutor's sequence is the test: do not reorder, combine or add commands.
+STEP 4: Do the student's actions with these substitutions (and only these):
+        - "Press F5" / "restart the server": stop any server on 5656, then
+          cd basic_demo_tour && python api_logic_server_run.py > logs/tour_server.log 2>&1 &   and wait until it answers.
+          "Stop the server": stop it, and confirm the port is free.
+        - Admin App clicks: the equivalent API calls (curl), e.g. list Customers, Alice's Orders and Items.
+        - Logging in (admin / s1, password p): POST /api/auth/login, then send the token.
+        - "Change an Item quantity to 100": PATCH that Item; the claim is a credit-limit error.
+        - "Watch the console log": read logs/als.log (the Logic Phase lines and their order).
+        - Swagger "Try it out": POST the endpoint with the example from its docstring.
+        - Setting a breakpoint / Locals / Debug Console: confirm the named line exists in the named file, and check the
+          result the stepping would show (e.g. the Item amount includes the 10% discount). Mark the row ⚠ "debugger not
+          exercised"; it is not a deviation.
+        - Questions the tutor asks the student ("type your guess"): answer briefly as a new user would, then continue.
+        - Links and documents the tutor opens: confirm they exist (files) or answer (URLs, one HEAD request each).
+STEP 5: Check every claim. For each "you'll see", "notice", count, name, file, function, line or number the tutor states,
+        record what actually happened. A claim that is not true is ❌, even if the step itself worked.
+        Also scan the WHOLE of tutor.md (not just the steps you ran) for every file or directory path it names, and check
+        each exists in basic_demo_tour/ (or at the Manager root). Skip only: paths in an example of what the user would
+        type (files the AI would create), the front matter, and files a later add-cust installs (check those after it).
+        A path that is named but missing is ❌. REAL CASE (Dec 2026): two runs that checked only the paths on the steps
+        they walked passed; a third run on another machine found 6 wrong references elsewhere in the text (the welcome
+        pointer, the MCP server's location, a tutor-meta.md that does not exist).
+STEP 6: Do not edit tutor.md, the project or any code to make a step pass. Record it and move on (if a step leaves the
+        project unusable, record that and stop). Stop the server you started.
+STEP 7: Write basic_demo_tour/docs/tutor_diagnostic.md and print the verdict line.
+```
+
+**THE REPORT** (`basic_demo_tour/docs/tutor_diagnostic.md`):
+1. **Run**: date, Manager version, tutor.md `version:`, total wall time.
+2. **Sections**: one row per tutor section and part (Section 1 ... Readiness Check): section, what was done, the claims
+   checked, status (✅ every claim true / ⚠ true, but not checked as written (debugger, browser-only) / ❌ a claim was
+   false, or a command failed).
+3. **Findings**: each ❌, with the tutor's exact words, what actually happened, and where the truth is (file and line, or
+   the API response). This is the section that matters most: it is the fix list for tutor.md.
+4. **Not exercised**: what still needs a person (F5 debugging, Locals, stepping, the Admin App's look).
+5. **Verdict**: **PASS** (no ❌), **FAIL** (any ❌).
+
+Finish by printing exactly one line: `Level 2 diagnostic: <PASS|FAIL> (<N> findings) in <N> min - report: basic_demo_tour/docs/tutor_diagnostic.md`
+
+**Fixing findings:** tutor.md's gold source is `prototypes/basic_demo/tutor.md`; identical copies are committed in five
+`prototypes/manager/samples/*` projects (its front matter lists them). Fix gold, then copy it over them.
+
 ## 🧭 Environment-Aware Steps: degrade, don't stop
 
 Applies to scripts and requests that create and build a project (for example the demo_eai scripts).
@@ -403,6 +556,9 @@ These are DEFAULTS: an explicit instruction in the script or request wins (for e
 **"add security"** (no provider named): with a container runtime running and the user not having opted out of containers, Keycloak: `cd <project>/devops/keycloak && docker compose up -d`,
 then `cd <project> && genai-logic add-auth --provider-type=keycloak --db-url=localhost`. Otherwise SQL:
 `cd <project> && genai-logic add-auth --provider-type=sql` (never pass `--db-url` with `sql`). Say which one you used in one line.
+Keycloak may already be running for another project (a container named `keycloak`; `docker compose up` then fails with a
+name conflict): first check `curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/realms/kcals`. If it answers 200, use
+that Keycloak (skip `docker compose up`) and run `add-auth` as above.
 
 **Never install or download software** (graphviz, Docker, Kafka, a JDK, ...) unless the user's text says to. If a step
 needs something that is missing, skip it with a one-line note ("skip if ... is not available" in a script is that
@@ -670,6 +826,14 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       is the durable record of what was actually requested; the source file (e.g.
       samples/prompts/<name>.prompt.md) may later be edited or deleted, so
       referencing its path alone is not sufficient provenance.
+      FORMAT: one line naming the source, then the text inside a ```text fence:
+          Copied verbatim from samples/prompts/<name>.prompt:
+
+          ```text
+          <the prompt, byte-for-byte>
+          ```
+      The fence keeps it verbatim AND readable: without it, Markdown Preview joins lines that have no blank line
+      between them, and renders indented lines as code. (If the prompt itself contains ``` lines, use a ~~~~ fence.)
       NOTE: `genai-logic create` (STEP 2) already writes this file itself — an
       inferred one-liner if no real prompt exists yet. STEP 5a here OVERWRITES it
       with the real prompt, verbatim — do not skip this step just because the file
@@ -680,33 +844,24 @@ STEP 5: ⛔ MANDATORY PROVENANCE — before telling the user the project is done
       NOTE: `genai-logic create` (STEP 2) already writes a baseline version of this
       file too; STEP 5b here enriches it with the real details listed above.
    c. Write <name>/docs/requirements/ad-libs.md (every assumption or guess made
-      beyond the prompt spec).
+      beyond the prompt spec), in the format of the project's docs/training/implement_requirements.md,
+      INCLUDING its "Patterns recognized" table (each pattern from docs/training/logic_patterns.md the build
+      applied, with the phrase that matched; or "None"). A pattern mentioned only among the FYIs is not enough.
    Do NOT skip (a) even if per-use-case docs/requirements/<use_case>/requirements.md
    excerpts already exist (STEP 4) — those are partial, per-rule-file excerpts;
    project_creation_prompt.md is the complete original text, preserved once at the
    project root.
 
-   c2. Replace the PROJECT_SUMMARY_PLACEHOLDER block in the project's readme —
-      <name>/readme_standard.md if that file exists, otherwise <name>/readme.md (demo-named
-      projects such as basic_demo* get a Docs-fetched demo readme.md and the template
-      carrying the placeholder is renamed readme_standard.md; grep both for the marker) —
-      in its "📋 Project Summary" section (just before "🚀 Quick Start") with a real,
-      2-4 sentence, plain-English description of what THIS project's schema and
-      rules actually do — grounded in the actual tables and Rule.* calls just
-      implemented, not the prompt's wording. End it with a pointer to
-      project_creation_prompt.md/project_creation_report.md for how it was built —
-      do not re-explain provenance mechanics here, that's what those files are for.
-      Example (basic_demo_logic_gov shape):
-        "This is an order-management system for customers, products, and orders.
-        Five declarative rules enforce that a customer's balance never exceeds
-        their credit limit, computed live from unshipped order totals, line-item
-        pricing, and product costs — automatically, on every insert, update, or
-        delete, across all four tables. A sixth rule publishes shipped orders to
-        Kafka for downstream integration.
+   c2. Write the readme's TL;DR (the `<blockquote>` at the top): the landing page and the Requirements
+      Traceability Report both read it. Run the project CE's "README TL;DR" step (in its implement-reqs
+      STEP 7): it replaces "**What it is:**" with 2-4 plain sentences on what THIS system does (grounded
+      in the tables and Rule.* calls just built, not the prompt's wording), adds the key image, and
+      removes the `TLDR_GENERATED` marker. Only a TL;DR that still carries the marker is touched: a
+      sample's or demo's readme fetched from Docs has its own TL;DR and no marker, so leave it as is.
 
-        See [project_creation_report.md](docs/requirements/project_creation_report.md)
-        for how this was built."
-      Creation-time only — do not revisit this section on later "implement reqs" runs.
+   c3. Tasks or timers built (a sys_task_ table, or a timer in timers/)? Run the project CE's "WALKTHROUGH" step
+      (in its implement-reqs STEP 7): docs/requirements/<process>/walkthrough.md, who logs in, what they do and
+      what they see, checked against the running server and linked from the TL;DR.
 
    d. Append a "CE/Training Files Read" list to project_creation_report.md — a
       lightweight self-report of which CE and training files this run actually

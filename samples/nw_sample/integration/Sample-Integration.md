@@ -6,21 +6,25 @@ version: 10.03.02 from docsite, for readme
 ---
 
 
-&nbsp;
-**Key Takeways - TL;DR - Kafka Integration: Async Messaging**
-&nbsp;
+<blockquote>
 
-    APIs are useful to application integration, but do not deal with the reality that the receiving system might be down.
-
-    Message Brokers like Kafka address this with guaranteed ***async delivery*** of messages.  The Broker stores the message, delivering it (possibly later) when the the receiver is up.
-
-    Message Brokers also support multi-cast: you ***publish*** a message to a "topic", and other systems ***subscribe***.  This is often casually described as "pub/sub".
-
-    This sample presumes you are familiar with basic GenAI-Logic services, as illustrated in the Basic Demo tutorial.
-
-    This guide will illustrate how to publish Kafka messages, and subscribe to and process them in another project.  This all runs on your machine, and includes instructions in installing Kafka as a Docker container.
+**TL;DR - Kafka Integration: Async Messaging**
 
 
+APIs are useful to application integration, but do not deal with the reality that the receiving system might be down.
+
+Message Brokers like Kafka address this with guaranteed ***async delivery*** of messages.  The Broker stores the message, delivering it (possibly later) when the the receiver is up.
+
+Message Brokers also support multi-cast: you ***publish*** a message to a "topic", and other systems ***subscribe***.  This is often casually described as "pub/sub".
+
+This sample presumes you are familiar with basic GenAI-Logic services, as illustrated in the Basic Demo tutorial.
+
+This guide will illustrate how to publish Kafka messages, and subscribe to and process them in another project.  This all runs on your machine, and includes instructions in installing Kafka as a Docker container.
+
+
+
+
+</blockquote>
 
 # Purpose
 
@@ -292,11 +296,15 @@ Just as you can customize apis, you can complement rule-based logic using Python
 ![overview](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/integration.png)
 
 
-&nbsp;
-**Key Takeways - Extensible Rules, Kafka Message Produced**
-&nbsp;
+<blockquote>
 
-    Rule-based logic is extensible with Python, here producing a Kafka message with 20 lines of code.
+**Extensible Rules, Kafka Message Produced**
+
+
+Rule-based logic is extensible with Python, here producing a Kafka message with 20 lines of code.
+
+
+</blockquote>
 
 &nbsp;
 

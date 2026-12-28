@@ -1,4 +1,4 @@
-# Logic Flow — demo_eai [check_credit]
+# Logic Flow — basic_demo_eai [check_credit]
 
 > Scoped to requirement: **check_credit**
 
@@ -38,9 +38,9 @@ Feature: Check Credit
     And reject if balance exceeds the credit limit
 
 version: 1.0
-created: 2026-11-19T18:55:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
+created: 2026-12-20T16:35:00
+created_by: claude-opus-5-5
 ```
 
 ---
-_Generated 2026-11-19 18:57_
+_Generated 2026-12-20 16:58_

@@ -1,6 +1,43 @@
 ---
 title: Requirements Extraction from a Legacy System (modernization, stage 1)
-version: 1.3 (Nov 30 2026) - no process named: STEP 1a surveys the legacy source and proposes candidate processes in the
+version: 1.11 (Dec 24 2026) - Checks and reasons: say whether users see every problem at once, and list each reason of an
+  availability on its own. Five form checks were extracted as plain constraints, so they were reported one at a time.
+  1.10 (Dec 24 2026) - Two patterns: Deadline (a scheduled job that times rows out: `DeadlineTimer`) and Task (work
+  waiting for a person or team). Scheduled jobs were read only as "absence of an event".
+  1.9 (Dec 20 2026) - List outside writers: for a state column, list each writer's direct move; the build adds a
+  transition row with no action for each and still uses Rule.state. A customs build skipped Rule.state because other
+  processes set the state column directly.
+  1.8 (Dec 14 2026) - Diagnostics: the extraction writes <process>/extraction_log.md (the extraction.md version
+  it read, genai-logic version, assistant and model, start and end, each STEP done or skipped with its result, the STEP 8
+  checks), and create_script.txt writes a build_log.md (each step's start, end and result). The package file names are
+  fixed (the build and the Modernization Report read them). From a trial whose package used other names (tables.md,
+  schema_additions.sql), had no relationships table and wrote "adds no foreign keys": extraction.md had not been
+  followed, and nothing in the package showed it.
+  1.7 (Dec 10 2026) - An action procedure's status moves become Rule.state with a transition table (LogicBank
+  1.35.00): each action code's from, to and routing condition is a row (the pattern table, "Action procedure").
+  1.6 (Dec 9 2026) - Relationships and derived columns are added by default, without asking: STEP 4b lists every
+  relationship the code relies on (ORM mappings such as JPA first, then SQL joins, then code lookups), cited, and
+  build_dev_db.py declares them as real foreign keys, so rebuild-from-database generates standard relationships (rules,
+  API includes, Admin App and diagrams all read those). Only when the user says the schema is frozen do relationships go in
+  customize_models.py and new derived values in a companion table. requirements.md's Data section carries a
+  relationships table and says where each derived value is stored; STEP 8 checks every one is declared. From a trial on a
+  legacy schema with no foreign keys: the extractor read the DDL literally and added none, nobody had said the schema was
+  frozen, and the build declared relationships by improvisation and missed one. A parent natural key that the code
+  treats as unique (a lookup that expects exactly one row) gets a unique constraint and a real foreign key, as a 🔴
+  decision stating the implications (existing duplicates, other writers, scope of uniqueness).
+  1.5 (Dec 8 2026) - Action procedures: a procedure per user action (or an ordered rule program, however
+  rule-like) that ends in a status is a state machine written as steps. Extract what each step is (transition,
+  transition check, derivation, availability, event, integration, genuinely procedural), not the order; new pattern
+  row, decomposition table, a "Where logic hides" row, and a STEP 4 check. From a customs declaration service extracted as
+  "ordered transaction workflow", which built as a 427-line procedure with no declarative rules.
+  requirements.md carries a provenance line, "**Extracted with:** genai-logic, extraction.md, assistant and model",
+  for the new Modernization Report (generator 2.19). create_script.txt always ends with "write the modernization report"
+  (requirements_traceability_report.py modernization): the record of every run, whether or not the traceability
+  report is run.
+  1.4 (Dec 1 2026) - create_script.txt template: a Docker/Podman check first, `add security` when the process has
+  a security requirement, and `verify message subscriptions (all topics)` when it has message_formats/. The demo_eai run
+  (its first process with Kafka topics) generated a script without the verify step, so the Kafka paths went unchecked live. The inbound and outbound message patterns are now verified (that run).
+  1.3 (Nov 30 2026) - no process named: STEP 1a surveys the legacy source and proposes candidate processes in the
   package README, then asks; client-side scripts (web/**/*.js) added to "Where logic hides" (allocation lives there);
   transition constraints (when_condition, LogicBank 1.34.09) for ready-flag checks. Pattern status from three ERP
   processes: posting, types (type table), lookup on insert and two relationships to one parent verified; running
@@ -56,12 +93,24 @@ organized as **process > use case > requirement > rule**:
   value come before the processes that only read it. Record the order in the package README.
 - **List outside writers.** A value written by several processes (an ERP's credit used: invoices, payments, cash) is
   not finished until every writer is modernized. The code inventory lists the writers still in legacy code.
+  For a state column, list each outside writer's move (from, to): the build adds a transition row with no action for
+  each, so the process still uses Rule.state (logic_bank_api.md, "Work in Progress, then Actions").
 - **Plain maintenance tables need no process**: they come with the API and admin app.
 
 **The database is the legacy database, plus additions.** The modernized project keeps the legacy tables, keys, column
-names and types. A process may add only what rules need: columns for derived values, foreign keys the legacy code assumed
-but did not declare, and indexes. Anything else (a new key, a dropped or retyped column) is a 🔴 decision in
+names and types. A process adds what rules need: columns for derived values, foreign keys the legacy code assumed but did
+not declare, and indexes. **Add them by default, without asking:** rules depend on them. A copy, a parent reference, a sum
+and a count each need a relationship, and a stored derivation needs a column; without them the build falls back to
+queries in events, which is code, not rules. Many legacy databases declare no foreign keys at all (the application
+enforced them), so expect to add many. Anything else (a new key, a dropped or retyped column) is a 🔴 decision in
 requirements.md, made by a person.
+
+**Frozen schema: only when the user says so** ("frozen schema", "no schema changes", "the tables are shared, do not change
+them"). Then nothing is added to the legacy tables: the relationships are declared in the project's
+`database/customize_models.py` (model only), and a derived value the legacy does not store goes in a new companion table,
+one-to-one with its legacy table (a new table changes no legacy table). Prefer real foreign keys otherwise: everything
+generated from the schema (models, API `include=`, Admin App, diagrams, ontology) reads them, and a relationship declared
+only in `customize_models.py` is invisible to the database and to `rebuild-from-database`.
 
 **Develop and test on SQLite; migration is a separate project.** The dev database is a SQLite subset of the legacy schema
 (section 6). Putting a process into production (turning off the legacy logic it replaces, moving every program that writes
@@ -73,7 +122,11 @@ require in `cutover.md`.
 ## 2. MANDATORY SEQUENCE
 
 ```
-STEP 0: Record the start: `date -u +%Y-%m-%dT%H:%M:%SZ` (for the metrics in STEP 9).
+STEP 0: Record the start: `date -u +%Y-%m-%dT%H:%M:%SZ` (for the metrics in STEP 9). Start <process>/extraction_log.md
+        (section 5): this file's version line, `pip show ApiLogicServer` version, the assistant and model, the start.
+        After EVERY step below, append one line to it: the step, done or skipped (and why), and its result in numbers
+        (eg "STEP 4b: done - 15 relationships, 15 to declare as foreign keys, 0 frozen"). The log is how a run is
+        diagnosed later; a step without a line is a step not done.
 STEP 1: Name things. The system (`erp`: the project and the package <system>_modernization/ take its name) and
         the process (`order_to_credit`, snake_case, NO number prefix: the folder is copied into the project under the same
         name, and paths inside requirements.md must stay valid). Agree the process's scope with the user: which business
@@ -98,20 +151,40 @@ STEP 1a: No process named (the user does not know the names yet): SURVEY, then s
 STEP 2: Find where the logic lives (section 3). List every place, not only the triggers.
 STEP 3: Read the process's code: the files from STEP 2 that touch its tables. Note file and line for everything.
 STEP 4: Pattern scan (section 4): for each piece of logic, find its pattern. Name it in the requirement.
+        An action procedure or ordered rule program (one entry point per action, ending in a status) is decomposed
+        step by step (section 4, "Action procedures"). Check before STEP 5: no requirement may read "runs, in order"
+        or carry the pattern "ordered transaction workflow" unless each step is named as a derivation, a transition
+        check, an action event or a genuinely procedural step.
+STEP 4b: Relationship and storage scan. List every relationship the process's code relies on, declared or not, in
+        this order of reliability: ORM mappings (JPA `@ManyToOne` / `@JoinColumn` / `@OneToMany`, Hibernate mapping
+        files, Entity Framework, Django or Rails models), then joins in SQL, views and stored procedures, then lookups in
+        code (a SELECT by a parent's key). Cite each one. Then check: every requirement that copies from a parent, reads a
+        parent, or sums or counts children names a relationship on this list. For each derived value, note whether the
+        legacy already stores it (a column it computes into) or it needs a column. Undeclared relationships become
+        foreign keys in the dev database (section 6) unless the user said the schema is frozen (section 1).
+        A relationship to a parent natural key (a code, not the primary key): if the code treats the key as unique (a
+        lookup that expects exactly one row and fails otherwise, eg `SELECT ... INTO`, `getSingleResult()`), add a
+        unique constraint on it and a real foreign key, and record a 🔴 decision with the implications (existing
+        duplicates, other writers, scope of uniqueness: implement_requirements.md, "Relationships: a Foreign Key for
+        Every Rule Path"). Without that evidence (`.first()`, `LIMIT 1`, a loop), declare it in customize_models.py
+        (logic_bank_api.md, "Application-generated keys", item 2).
 STEP 5: Write <process>/requirements.md (section 5).
 STEP 6: Write <process>/code_inventory.md: the legacy files behind each requirement, with line counts, the outside writers,
         the system totals, and the scope appendix.
 STEP 7: Write the stage-2 files: tables.yml, schema_changes.sql, sample_data/ (and message_formats/ if the process has
         messages), cutover.md, create_script.txt (section 5). Write or extend build_dev_db.py and run it (section 6).
 STEP 8: Check: the dev database builds; PRAGMA foreign_key_check is empty; every table in tables.yml exists in it;
-        schema_changes.sql applies to a copy of it without error.
+        schema_changes.sql applies to a copy of it without error; every relationship in requirements.md's relationships
+        table is a foreign key in the dev database (PRAGMA foreign_key_list <table>), or, with a frozen schema or a
+        non-unique parent key, is listed for customize_models.py.
 STEP 9: Hand-off: tell the user where the package is, the scope percentage, the findings (section 7), every 🔴 decision
         left for the build, and the command for stage 2:
             first process:  run <system>_modernization/<process>/create_script.txt
             later process:  add <system>_modernization/<process> to project <system>
         Record Started / Active Time / tokens with
         `python system/ApiLogicServer-Internal-Dev/ai_usage.py --since <STEP 0 time>` in a short metrics table at the
-        end of requirements.md, and add the process to the README's process order.
+        end of requirements.md, and add the process to the README's process order. Close extraction_log.md with the
+        end time and the STEP 8 results.
 ```
 
 **Never edit the legacy source.** It stays where the user keeps it (outside the Manager, added to the workspace if
@@ -130,10 +203,11 @@ Read all of these for the process's tables. Extractions that read only triggers 
 | Application event handlers | Java `EntityPersistenceEventObserver`, Python doctype controllers (ERPNext `validate`, `on_submit`) | Logic moved out of the database |
 | UI handlers ("callouts") | `callouts/*.java` | Rules that run only in one window: a finding (section 7) |
 | Client-side scripts | the module's `web/**/*.js` (eg a payment window's `distributeAmount`) | Allocation often lives here: the browser splits a payment over open invoices and the server only saves the result. Extract the algorithm as a requirement (it becomes an `Allocate`), and record as a finding that no other path (API, import, automatic payment) applies it |
-| Scheduled jobs | a process-request table, cron, nightly batch | The only place "absence of an event" logic exists |
+| Scheduled jobs | a process-request table, cron, nightly batch | The only place "absence of an event" and deadline logic (timeouts, expiry, escalation) exists. Read the job's query: it names the clock and the condition |
 | Generic framework features | an audit-trail table, Created/Updated columns | Audit and stamping done once for all tables |
 | Configuration data | preference tables (`AD_PREFERENCE`), type tables (`C_DocType`), rate tables | Behavior keyed by data, not code |
 | Column definitions | defaults, `onCreateDefault`, NOT NULL, unique keys | Defaults and required fields |
+| Rule programs and action services | an ordered rule file (`*.rules`, a rules XML, BPM step lists); a service with one method per button or action code (`doAction(code)`, `SaveForm`, `SUBMIT`) | They look like a specification, and are a procedure: read them for WHAT each step does, not for their order (section 4, "Action procedure") |
 
 ---
 
@@ -156,19 +230,49 @@ but not yet in an extraction: check the reading against the code, and say so in 
 | **Running balance / depletion** | `UPDATE stock SET qty = qty - :new.qty`, `SET so_creditused = so_creditused + :amount`: a stored balance moved incrementally, often from several procedures | "A customer's credit used is the outstanding amount of their completed invoices"; "Stock on hand is the sum of the product's material transactions" name the movement rows, and every writer | Read it as a LEDGER: the balance is a `Rule.sum` over the movement rows (the ledger table: material transactions, completed invoices), never a value set directly. A reset is a movement too: a physical count posts an ADJUSTMENT row for counted − book quantity (the book quantity taken when the count is posted, not when it is entered), and an opening balance posts one row for the starting quantity. A direct reset with no movement row (`SET qty = :counted`) is a 🔴 finding: the legacy skipped its own ledger, so the balance cannot be rebuilt from rows. `Rule.formula` with `old_row` deltas only when no movement row exists and none can be added | verified (sum over a ledger: ERP credit used, invoiced quantity); the adjustment-row form is not yet built |
 | **State-transition constraint** | `IF :old.x <> :new.x AND ...`; checks only when `INSERTING` | "A raise must be at least 20%"; "new orders are blocked, existing ones are not" | `Rule.constraint(calling=)` with `old_row` / `is_inserted()` | verified (ERP R9); see "Insert-Only Constraints" in logic_bank_api.md |
 | **Streak / absence of an event** | scheduled job that inserts "missing" rows or resets counters; nothing in triggers | "If a student misses N sessions in a row ..." and say what writes the missing row | event accumulator + a companion write path (blocking question if unknown) | provisional (students_courses) |
+| **Deadline** (timeout, expiry, reminder) | a scheduled job (cron, `@Scheduled`, a timer bean) that selects rows older than N minutes or days in some state, then updates each and posts an activity; the period in a properties file | "An item still Queued 30 minutes after it was queued is timed out" name the clock's start, the period (a setting), the state it applies to, and the action | a deadline column (a formula) and a `DeadlineTimer` requesting an action of the row's `Rule.state`; the work is that action's ordinary logic (the project's docs/training/tasks_and_timers.md, section 2). Technical cleanup in the same job (eg old locks) is not a business deadline: list it apart | provisional (basic_demo_process) |
+| **Task** (work waiting for a person or team) | a work queue or assignment table (`assigned_to`, `claimed_by`, queue code); approve / reject screens; reassign or escalate jobs | "When X, it goes to <team> to approve, within N days" name the team, who may decide, the deadline, and what the decision does to the subject. One user pressing a button on the row itself is not a Task: that is a state | a `sys_task_<process>` table with `Rule.state` and its guards (docs/training/tasks_and_timers.md, section 1) | provisional (basic_demo_process) |
 | **Audit / history** | `INSERT INTO x_audit` in a trigger, for changes to particular columns of one table | "Every change to credit limit is recorded with old value, who and when" | logic_bank_patterns.md PATTERN 3c: `RuleExtension.copy_row` into an audit table (Recipe A, new values), or an event that inserts the audit row (Recipe B, old and new values, who, when). A GENERIC audit table (one table recording every column change of every table) has no pattern yet: record it as a finding and a 🔴 decision, do not design one | provisional (nw_sample employee_audit, with a Behave test; Recipe B in a blind build, Oct 2026; no extraction yet) |
 | **Clone** | "copy from" / "copy lines" process | "An order can be created as a copy of another, with its lines" | `copy_children` in an event | provisional (nw clone_order) |
 | **Posting** (a state change creates rows) | post procedure inserting ledger / accounting rows | "Submitting an invoice posts a ledger entry: a debit of grand total" | event inserting rows (`new_logic_row`) | verified (ERP: line tax rows on a line change; an invoice's payment plan on completion; a receipt's credit line on processing) |
 | **Lookup on insert** | `SELECT ... INTO` in a BEFORE INSERT trigger to find a parent | "The shipment's importer is the customer whose account number matches" | `early_row_event` setting the FK | verified (ERP line prices: find the price-list row, then copy the prices) |
-| **Integration side effect** | outbound queue tables, mail inserts, HTTP calls | "When an order ships, publish it to topic X" (sample in message_formats/) | `after_flush_row_event` / Request Pattern | provisional (basic_demo_eai) |
-| **Inbound messages** | import / staging tables with a payload column (eg a `JSONINFO` column) | "Orders arrive as JSON messages; ..." with samples in message_formats/ | EAI consume (2-message design) | provisional (basic_demo_eai, customs_demo_clvs) |
+| **Integration side effect** | outbound queue tables, mail inserts, HTTP calls | "When an order ships, publish it to topic X" (sample in message_formats/) | `after_flush_row_event` / Request Pattern | verified (demo_eai_legacy: outbound shipping message, live Kafka) |
+| **Inbound messages** | import / staging tables with a payload column (eg a `JSONINFO` column) | "Orders arrive as JSON messages; ..." with samples in message_formats/ | EAI consume (2-message design) | verified (demo_eai_legacy: B2B order intake, live Kafka; samples written from the mapping code) |
 | **Configuration constant** | a preference / parameter table read in code | "The fine rate per day is a setting (now 0.25)" | SysConfig column (the `sys_config` table every modernized project gets: section 6) | provisional (library_rfi) |
 | **Role-dependent rule** | `IF user has role X THEN skip check` | "A credit controller may exceed the limit" | `Security.current_user_has_role` in the rule | provisional (erpnext credit controller) |
 | **Two relationships to one parent** | two FKs to the same table (`c_bpartner_id`, `billto_id`) | name which relationship each requirement follows | `child_role_name`: the child's relationship name or the parent's collection name (LogicBank >= 1.34.10; earlier, sum and count took only the collection name and silently ignored the other) | verified (ERP payment schedule details: one relationship to the invoice's schedule, one to the order's) |
 | **Defaults / stamping** (incl. tenant) | column defaults, `onCreateDefault`; Created/Updated columns everywhere, filled by a framework hook (eg an ORM save interceptor: created/createdby/updated/updatedby and tenant ad_client_id/ad_org_id, from the session, only if empty) | list defaults per table; write ONE system-level stamping requirement in the first process, citing the hook, naming each column and where its value comes from | configure `logic/logic_discovery/system/all_classes_stamping.py` (turn on, map the names, add tenant columns; when no user is logged in, the values come from `sys_config`); never stamp in a use case's logic file | verified (an ERP's ORM interceptor; built in its order-to-credit project) |
 
+| **Action procedure** (a state machine written as steps) | one entry point per user action or action code (Save, Submit, Cancel, Delete), each an ordered list of steps that ends by setting a status (`SET status = 'Submitted'`); often an "ordered rule program" that reads like rules (`RULESET Submit ... RULE 1 ... RULE 2`) | Not as the steps. Name the states and each action's transition ("Submit: Started → Submitted"), then write each step as what it is (table below) | `Rule.state` with a transition table (each action code's from, to and routing condition becomes a row), constraints and events on entering a state or on the action, derivations that do not depend on the action, and a derived block reason for each action's availability: logic_bank_api.md, "Work in Progress, then Actions" | provisional (a customs declaration service, Dec 2026: extracted as ordered steps, so the build was a procedure per button) |
+
 Write the pattern's name in the requirement when it is not obvious from the wording, for example
 "**Pattern:** group-by totals created on demand". Stage 2 reads it.
+
+**Action procedures: extract what each step is, not the order.** A procedure per action (or an ordered rule program,
+however rule-like its syntax) states the logic as a sequence, and a requirement that copies the sequence ("Save runs,
+in order: lock, save header, save parties, ...; **Pattern:** ordered transaction workflow") is built as the same
+procedure, step by step. A rule program that calls itself "the single place the order of the business logic is
+written" reads as authoritative: it is still a procedure. For each step, ask what it is:
+
+| A step that ... | Is | Write it as |
+|---|---|---|
+| sets the status (`SET status = 'X'`, `SaveStatusCds`) | the transition itself | "Submit: the status becomes Submitted" (the action sets the status; rules react) |
+| validates before the status changes (`REQUIRE ...`, a validate step, a reject) | a transition check | a requirement per check, "When a declaration is submitted, ..." (transition constraint). With several checks, add "every problem is reported at once" (`collect=True`), even if the legacy stops at the first: record what the legacy does and mark it 🔴 to confirm |
+| computes a value (a flag, a total, a default, a copy from a parent) | a derivation | the usual sum / formula / copy requirement, with no mention of the action unless the value is frozen at it |
+| decides which actions are allowed, with a reason (button enabled, tooltip) | a derived availability | "Submit is not available while ...: <reason>", one line per reason, with its text (a formula per reason, and one that joins them) |
+| writes a log, history or activity row | an event on the transition | "Submitting records an activity ..." |
+| sends a message, calls a service | an integration action | "When submitted, the declaration is sent to ..." (message format sample); say if it must run after commit |
+| locks in its own transaction, replaces child rows the client sent, deletes | genuinely procedural | keep as a step, and say why it is not a rule |
+
+Order matters only when one step reads what an earlier one wrote. Rules get that order from their dependencies, so
+write the dependency ("the total includes the new lines"), not the sequence. Keep the legacy order in
+code_inventory.md (it is how to read the source), not in the requirement. If the legacy really needs an order that no
+dependency explains, that is a finding.
+
+Real case (Dec 2026): a customs declaration service, read from a Spring Boot rewrite whose `.rules` program had one rule set
+per action code (Save, Delete, Submit, Cancel), was extracted as "ordered transaction workflow" requirements. The build
+was a 427-line service and six events, with no declarative rules, although its steps included a status transition, a
+flag, stamping, an activity log, copies from the shipment and button availability.
 
 ---
 
@@ -191,14 +295,40 @@ Write the pattern's name in the requirement when it is not obvious from the word
       project_files/                       optional: files to copy into the project, mirroring its layout
       cutover.md                           for migration: legacy logic to disable, writers to move, Postgres checks
       create_script.txt                    stage 2 for this process
+      extraction_log.md                    the run's record: versions, model, each STEP's result (STEP 0)
+```
+
+**These names are fixed.** The build, the traceability report and the Modernization Report read them: a package with
+`tables.md` or `schema_additions.sql` instead is not this contract, and the report flags it.
+
+**extraction_log.md**, short, one line per entry:
+
+```
+# Extraction log: <process>
+- extraction.md: <version line's number and date>
+- genai-logic: <version>; assistant and model: <name>
+- Started: <UTC>
+- STEP 1: done - system <system>, process <process>, scope agreed
+- STEP 4b: done - <n> relationships (<n> declared in the legacy schema, <n> to add as foreign keys, <n> customize_models.py); <n> derived values (<n> stored in the legacy, <n> need a column)
+- ...
+- STEP 8: foreign_key_check empty: yes; tables present: <n>/<n>; schema_changes.sql applies: yes; relationships declared: <n>/<n>
+- Ended: <UTC>
 ```
 
 **requirements.md**, in this order:
 
 1. Title, date, source version (release, commit), and the citation base path. Legend: **[inferred]** = my reading,
-   not stated in the code; **[simplified]** = a deliberate reduction.
+   not stated in the code; **[simplified]** = a deliberate reduction. Then one provenance line, exactly in this form
+   (the Modernization Report reads it):
+   `- **Extracted with:** genai-logic <version> (pip show ApiLogicServer); extraction.md <version>; <assistant and model>`
+   and the line `- **Date:** <YYYY-MM-DD>`.
 2. **Inputs read** (files) and **Not read** (and why, e.g. too large; say what was used instead).
-3. `## 1. Data`: the tables and the columns that matter. No `Feature:` line (it is a note, not a requirement).
+3. `## 1. Data`: the tables and the columns that matter. No `Feature:` line (it is a note, not a requirement). It
+   includes two short tables from STEP 4b:
+   - **Relationships:** child, parent, columns, declared in the legacy schema (yes / no), how it is added (foreign key;
+     unique constraint and foreign key, for a natural key; or `customize_models.py`), and the evidence (eg `OrderHeader.java` line 40, `@ManyToOne @JoinColumn(...)`).
+   - **Derived values:** table and column, the requirement, and where it is stored (an existing legacy column, a new
+     column in schema_changes.sql, or, frozen, a companion table).
 4. One numbered section per requirement group, each with a `Feature:` line (the traceability report and "implement reqs"
    read these; stage 2 must not have to restructure the file). Name the use case in the heading when there is one:
    ```
@@ -225,17 +355,29 @@ Write the pattern's name in the requirement when it is not obvious from the word
 ```
 first process                                                   later process
 -------------                                                   -------------
+Time each step below: its start, end (date -u +%H:%M:%S) and result. Before the last step, write them, with the assistant and model, to <system>/docs/requirements/<process>/build_log.md.
+Check for Docker or Podman. If neither is running, continue in degraded mode (SQL security, simulated Kafka) and tell me so up front.
 build the dev database for <process>                            add the tables of <process> to <system>
    (python <system>_modernization/build_dev_db.py <process>)       (build_dev_db.py <process> --into <system>/database/db.sqlite)
 create project <system> from <system>_modernization/<system>.sqlite
 apply <system>_modernization/<process>/schema_changes.sql to <system>, and rebuild its models
 copy <system>_modernization/<process>/project_files into <system> (if present)
-implement requirements <system>_modernization/<process>
+add security                                                    (first process only; if the system has a security requirement)
+implement requirements <system>_modernization/<process>     (each requirement not built as rules gets a "Why not rules" row: project CE, Before-you're-done scan)
+verify message subscriptions (all topics)                       (if the process has message_formats/)
 create logic diagram for each requirement
 create tests from rules, using default names
 run the tests                                                   run the tests (ALL processes: the regression check)
 run the requirements traceability report
+write the modernization report                                  (ALWAYS, last, even if a step above was skipped or failed)
+   (cd <system>/test/api_logic_server_behave && python requirements_traceability_report.py modernization)
 ```
+
+The **Modernization Report** (`<system>/docs/requirements/Modernization Report.md`) is the record of the run: dates,
+versions, the legacy code read, the requirements, the 🔴 decisions, what was built (declarative rules, functions,
+events, and the declarative share), the code written outside the scaffold, tests, and time and tokens. The traceability
+report also writes it, but a user may skip that report, so the script always ends with this line; it needs no test
+run. A script edited by hand keeps the line.
 
 **Rules for the files:**
 - Write only into `<system>_modernization/`. Never into the legacy source, never into the project (stage 2 does that).
@@ -259,15 +401,24 @@ so stage 2 generates them the same way (logic_bank_api.md, "Application-generate
 - Reads the legacy schema definition where one exists (eg database-neutral XML, as in
   `src-db/database/model/tables/`), else a copy of the live database, for the tables in `<process>/tables.yml`.
 - Creates those tables if absent (later processes add tables to the existing database), with their foreign keys to tables
-  already present, and **an index on every foreign key column** (SQLite does not create them).
+  already present, and **an index on every foreign key column** (SQLite does not create them). The foreign keys include
+  the undeclared relationships from requirements.md's relationships table (STEP 4b), declared in `CREATE TABLE`: SQLite
+  cannot add a foreign key to an existing column with `ALTER TABLE`. When a later process finds a relationship on a table
+  already in the database, the builder recreates that table with the foreign key (the table-copy recipe in
+  implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path").
 - Loads `<process>/sample_data/*.csv`. Derived columns hold values consistent with the requirements, as the legacy code
   would have left them, so the first update adjusts from correct values.
 - Is idempotent: running it again for the same process changes nothing.
 - Ends with `PRAGMA foreign_key_check` (must be empty).
 
-`schema_changes.sql`: `ALTER TABLE ... ADD COLUMN` for derived columns, foreign keys, `CREATE INDEX`, each followed by the
-`UPDATE` that backfills existing rows. Portable SQL (it runs on SQLite now and on the production database later). Anything
-that is not an addition is a 🔴 decision, not a line in this file.
+`schema_changes.sql`: `ALTER TABLE ... ADD COLUMN` for derived columns and new foreign key columns (`REFERENCES` on the
+new column), `CREATE INDEX`, each followed by the `UPDATE` that backfills existing rows. Portable SQL (it runs on SQLite
+now and on the production database later). Anything that is not an addition is a 🔴 decision, not a line in this file.
+
+**Foreign keys on existing legacy columns, in production:** list them in `cutover.md` as `ALTER TABLE ... ADD CONSTRAINT
+... FOREIGN KEY`, each with the query that finds orphan rows first. In a production database still written by legacy
+programs, a new constraint can reject their inserts or fail on old orphan rows, so it is applied at cutover, after that
+check; the dev database has it from the start.
 
 **`sys_config`, always.** The first process's `schema_changes.sql` creates a `sys_config` table (one row: `id`, `name`,
 `notes`, plus columns), whether or not a requirement needs it yet; later processes add columns. Its columns: each legacy

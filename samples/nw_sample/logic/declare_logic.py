@@ -67,6 +67,7 @@ def declare_logic():
     #   order_place/check_credit.py                       - the 5-rule check-credit chain, order/customer defaults, ship-ready state
     #   order_place/app_integration.py                    - Kafka/N8N notifications on Order events
     #   employee_state_transition_logic/raise_over_20_percent.py - state-transition constraint
+    #   employee_types/hourly_employees.py                 - a rule for one type (Dues, Union); the Admin App shows Dues accordingly
     #   employee_auditing/employee_audit.py               - RuleExtension.copy_row audit
     #   order_ship_inventory_reorder/units_in_stock.py     - reorder-point formula/sum
     #   order_clone/clone_order.py                        - clone multi-row business object
@@ -78,6 +79,9 @@ def declare_logic():
     def handle_all(logic_row: LogicRow):  # #als: TIME / DATE STAMPING, OPTIMISTIC LOCKING
         """
         This is generic - executed for all classes.
+
+        LogicBank keeps ONE all-classes event: this one, registered after discover_logic() above,
+        replaces the one in logic_discovery/system/all_classes_stamping.py, and turns stamping on.
 
         Invokes optimistic locking, and checks Grant permissions.
 

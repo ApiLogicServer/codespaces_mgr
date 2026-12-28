@@ -1,17 +1,31 @@
-# Requirements Traceability Report
+# Requirements Traceability Report (RTR)
 
-This report shows requirements, the rules created from them, and the tests created from those rules.
+*Unlike most requirements documents, this one is derived from the running system, so it cannot drift from what the system does. That is possible because the logic is rules, not code: declarations you can read, enforced on every update. Each requirement is shown with the rules that implement it and the tests that prove it.*
 
-This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
+<blockquote>
 
-A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+**About this system** _(from [readme.md](../../readme.md))_
 
-It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample. Open **Background** (below the summary) for what the terms mean, how to read the report, and what it can and can't tell you.
+<div style="float: right; width: 400px; margin: 0 0 0.5em 1.5em;" markdown>
+
+![demo-eai](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/integration/demo-eai.png)
+
+</div>
+
+**What it is:** an order system. Partners send orders through a B2B API and a Kafka topic; rules enforce credit limits; shipping is notified by Kafka; the sales role sees only its customers; and the home page shows that orders are flowing.
+
+**How it's created:** you paste a short script into your AI assistant. It creates the project, implements six requirements (Gherkin), then writes and runs the tests, and creates a traceability report. About 20 minutes, nothing written by hand.
+
+<div style="clear: both;"></div>
+
+</blockquote>
+
+&nbsp;
 
 
-**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** November 22, 2026 17:17 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 35 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.17
+**Project:** basic_demo_eai &nbsp;|&nbsp; **Generated:** December 20, 2026 16:58 &nbsp;|&nbsp; **Rules:** 18 &nbsp;|&nbsp; **Test scenarios:** 33 &nbsp;|&nbsp; **Generator:** requirements_traceability_report.py 2.42
 
-**Last test run:** November 21, 2026 19:19, took 7.4 s (21h 58m before this report; test results and logic logs below are from that run)
+**Last test run:** December 20, 2026 16:58, took 7.1 s (0m before this report; test results and logic logs below are from that run)
 
 
 &nbsp;
@@ -19,23 +33,54 @@ It is generated from the project's own files, nothing written by hand, so it is 
 
 ## At a Glance
 
-**✅ 6 requirement(s), all implemented; 6 tested; 35 of 35 scenarios passed; last run 21h 58m ago.**
 
-| | |
+&nbsp;
+
+### Executive Summary
+
+**✅ all 6 requirements implemented; all tested; all 33 scenarios pass.**
+
+| Item | Status |
 |---|---|
-| Requirements | 6 (6 implemented) |
-| Tested | 6 of 6 |
-| Last test run | ✅ 35 passed, 0 failed (November 21, 2026 19:19, 21h 58m ago); took 7.4 s |
-| Rules | 18 (15 declarative, 0 Python functions, 3 Python events) |
-| Rules shown running in a test log | 17 of 18 |
-| Security | enabled (Keycloak provider); 11 role(s), 2 row-level grant(s) |
-| Messages and APIs | 2 Kafka topic(s) in, 2 out; 5 HTTP endpoint(s) |
+| Last test run | ✅ 33 passed, 0 failed (December 20, 2026 16:58, 0m ago); took 7.1 s |
+| Rules | 18 (15 declarative, 3 Python events) |
+| Rule coverage | 17 of 18 rules ran in tests; 1 cannot be checked from the log (see [Rule coverage by tests](#rule-coverage-by-tests)) |
+| AI judgment calls | **4 to review** 🔴, 14 FYI 🟡: the assumptions the AI made beyond the requirements ([demo_eai/ad-libs.md](demo_eai/ad-libs.md)) |
+| Security | enabled (Keycloak provider); 11 roles, 1 row-level grant |
+| Messages and APIs | 2 Kafka topics in, 2 out; 5 HTTP endpoints |
 | Kafka | live (localhost:9092): subscribe tested through the broker; outbound messages checked in the log |
 
 _Status: ✅ every requirement is implemented and tested, all scenarios pass, and the results are current. ⚠ a requirement is untested or unimplemented, there is no test run, or files changed since the last run. ❌ a scenario failed. This reports what was traced and tested, not that the system is correct._
 
+
+
+&nbsp;
+
+### What flows in and out
+
+```mermaid
+flowchart LR
+    sys[["basic_demo_eai<br/>18 rules, enforced at every commit"]]
+    app("Admin App, JSON:API, agents") --> sys
+    kin0[/"Kafka: order_b2b"/] --> sys
+    hin0("POST /api/OrderB2B/OrderB2B") --> sys
+    sys -.-> hget0("Dashboard: /chart_graphics/…, /dashboard")
+    sys --> kout0[/"Kafka: order_shipping"/]
+```
+
+_Not drawn: `order_b2b_processed`, which the system both publishes and consumes (an internal step; see the table)._
+
+_Each arrow is a row of [Messages and APIs](#messages-and-apis) (dotted: data read on request). Every path in goes through the same rules._
+
 <details markdown>
 <summary>Background: what this report is, and how to read it</summary>
+
+This project began as natural-language requirements, fleshed out by AI into a running system of business rules that are *executable documentation*. This report is how you govern the result.
+
+A governable system is one you can **read**, **trust**, and **maintain**: each requirement is listed beside the rules that implement it (*read*); the tests and logic logs show those rules running (*trust*); re-run it after any change and it flags the gaps — an untested requirement, an untraced rule, a channel no test checks (*maintain*).
+
+It is generated from the project's own files, nothing written by hand, so it is as current as the last run and covers the whole project, not a sample.
+
 
 &nbsp;
 
@@ -223,8 +268,8 @@ Every requirement should have rules that implement it, and tests that prove it. 
 | Tested (at least one scenario) | 6 of 6 |
 | Implementation not traced to a requirement | none |
 | Tests not traced to a requirement | none |
-| Test results (last run) | ✅ 35 passed, 0 failed; took 7.4 s |
-| Scenarios with a logic log | 33 of 35 |
+| Test results (last run) | ✅ 33 passed, 0 failed; took 7.1 s |
+| Scenarios with a logic log | 31 of 33 |
 | Rules seen in at least one scenario's log | 17 of 18 (1 not counted: the engine's log does not name `all classes.early_row_event → handle_all()`, so it cannot be matched) |
 
 _Test results are as current as the last run (see the header). A gap is any requirement with no implementation or no test._
@@ -242,40 +287,58 @@ Test results are read from `logs/behave.log`, so they are only as current as tha
 
 ### Traceability matrix
 
+This is the requirements traceability matrix (RTM) that auditors expect: each requirement, what implements it, and the tests that cover it. The sections that follow go further, with the logs that show the rules ran.
+
+
+<details markdown>
+<summary>Show the matrix: 6 requirements, the files that implement them, and their tests</summary>
+
 | Requirement | Implemented by | Rules | Tests |
 |---|---|---|---|
-| §1 Business Logic — Check Credit | [logic/logic_discovery/check_credit.py](../../logic/logic_discovery/check_credit.py) | 5 | ✅ 12 scenario(s): 12 passed |
-| §2 B2B API — Accept orders from external partners | [api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) | 0 | ✅ 3 scenario(s): 3 passed |
-| §3 Kafka Subscribe — Inbound orders from sales channel | [logic/logic_discovery/order_b2b_consume.py](../../logic/logic_discovery/order_b2b_consume.py)<br>[integration/kafka/kafka_subscribe_discovery/order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py)<br>[integration/OrderB2bKafkaMapper.py](../../integration/OrderB2bKafkaMapper.py)<br>[api/api_discovery/order_b2b_kafka_consume_debug.py](../../api/api_discovery/order_b2b_kafka_consume_debug.py) | 1 | ✅ 3 scenario(s): 3 passed |
-| §4 Kafka Publish — Notify shipping on dispatch | [logic/logic_discovery/shipping_notification.py](../../logic/logic_discovery/shipping_notification.py)<br>[integration/kafka/kafka_publish_discovery/order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py) | 1 | ✅ 3 scenario(s): 3 passed |
-| §5 Security | [security/declare_security.py](../../security/declare_security.py) | 0 | ✅ 3 scenario(s): 3 passed |
-| §6 Operations Dashboard — Order flow | [logic/logic_discovery/order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py)<br>[api/api_discovery/dashboard_services.py](../../api/api_discovery/dashboard_services.py) | 10 | ✅ 11 scenario(s): 11 passed |
+| §1 Business Logic — Check Credit | [logic/logic_discovery/check_credit.py](../../logic/logic_discovery/check_credit.py) | 5 | ✅ 13 scenarios: 13 passed |
+| §2 B2B API — Accept orders from external partners | [api/api_discovery/order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) | 0 | ✅ 2 scenarios: 2 passed |
+| §3 Kafka Subscribe — Inbound orders from sales channel | [logic/logic_discovery/order_b2b_consume.py](../../logic/logic_discovery/order_b2b_consume.py)<br>[integration/kafka/kafka_subscribe_discovery/order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py)<br>[integration/OrderB2BMessageMapper.py](../../integration/OrderB2BMessageMapper.py)<br>[api/api_discovery/order_b2b_kafka_consume_debug.py](../../api/api_discovery/order_b2b_kafka_consume_debug.py) | 1 | ✅ 2 scenarios: 2 passed |
+| §4 Kafka Publish — Notify shipping on dispatch | [logic/logic_discovery/shipping_notification.py](../../logic/logic_discovery/shipping_notification.py)<br>[integration/kafka/kafka_publish_discovery/order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py) | 1 | ✅ 3 scenarios: 3 passed |
+| §5 Security | [security/declare_security.py](../../security/declare_security.py) | 0 | ✅ 3 scenarios: 3 passed |
+| §6 Operations Dashboard — Order flow | [logic/logic_discovery/order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py)<br>[logic/logic_discovery/system/all_classes_stamping.py](../../logic/logic_discovery/system/all_classes_stamping.py)<br>[api/api_discovery/dashboard_services.py](../../api/api_discovery/dashboard_services.py) | 11 | ✅ 10 scenarios: 10 passed |
+
+</details>
+
 
 
 &nbsp;
 
 ### Rule coverage by tests
 
+**17 of 18 rules** shown running in a test's logic log.
+
+
+<details markdown>
+<summary>Show each rule, its requirement, and the scenarios where it ran</summary>
+
 | Rule | Requirement | Seen in |
 |---|---|---|
-| `Item.unit_price = copy of Product.unit_price` | §1 Business Logic — Check Credit | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
-| `Item.amount = quantity * unit_price` | §1 Business Logic — Check Credit | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
-| `Order.amount_total = sum(Item.amount)` | §1 Business Logic — Check Credit | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
-| `Customer.balance = sum(Order.amount_total) where date_shipped is None` | §1 Business Logic — Check Credit | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
-| `Customer: balance <= credit_limit` | §1 Business Logic — Check Credit | 2: Order over the credit limit is rejected; Raising a quantity over the credit limit is rejected |
-| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b()` | §3 Kafka Subscribe — Inbound orders from sales channel | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
-| `DailyFlow.order_count = count(Order)` | §6 Operations Dashboard — Order flow | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
-| `DailyFlow.order_amount = sum(Order.amount_total)` | §6 Operations Dashboard — Order flow | 25: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +22 more |
-| `DailyFlow.message_received = count(OrderB2bMessage)` | §6 Operations Dashboard — Order flow | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
-| `DailyFlow.message_processed = count(OrderB2bMessage) where is_processed == True` | §6 Operations Dashboard — Order flow | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
-| `DailyFlow.message_rejected = count(OrderB2bMessage) where error_text is not None` | §6 Operations Dashboard — Order flow | 6: Order message for a known customer creates the order; Order message with an unknown product is rejected; Rejected message stays on the blob with its error (live Kafka only); +3 more |
-| `DailyFlow.message_pending = (message_received or 0) - (message_processed or 0) - (message_rejected or 0)` | §6 Operations Dashboard — Order flow | 7: Partner order is mapped and the request recorded as processed; Order message for a known customer creates the order; Order message with an unknown product is rejected; +4 more |
-| `DailyFlow.request_received = count(OrderB2bRequest)` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
-| `DailyFlow.request_processed = count(OrderB2bRequest) where is_processed == True` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
-| `DailyFlow.request_rejected = count(OrderB2bRequest) where error_text is not None` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
-| `DailyFlow.request_pending = (request_received or 0) - (request_processed or 0) - (request_rejected or 0)` | §6 Operations Dashboard — Order flow | 24: Partner order is mapped and the request recorded as processed; Partner order with an unknown product is rejected and the request recorded with its error; Partner order for an unknown account is rejected; +21 more |
-| `Order.after_flush_row_event → _send_order_to_shipping()` | §4 Kafka Publish — Notify shipping on dispatch | 24: Partner order is mapped and the request recorded as processed; Good order is priced and added to the balance; Changing an item quantity re-derives amount, total and balance; +21 more |
-| `all classes.early_row_event → handle_all()` | (none) | n/a - cannot be matched to the engine's log |
+| `Item.unit_price = copy of Product.unit_price` | §1 Business Logic — Check Credit | 27: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Order within the credit limit is accepted; +24 more |
+| `Item.amount = quantity * unit_price` | §1 Business Logic — Check Credit | 27: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Order within the credit limit is accepted; +24 more |
+| `Order.amount_total = sum(Item.amount)` | §1 Business Logic — Check Credit | 27: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Order within the credit limit is accepted; +24 more |
+| `Customer.balance = sum(Order.amount_total) where date_shipped is None` | §1 Business Logic — Check Credit | 27: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Order within the credit limit is accepted; +24 more |
+| `Customer: balance <= credit_limit` | §1 Business Logic — Check Credit | 4: Partner order over the credit limit is rejected; Order over the credit limit is rejected; Raising an item quantity over the credit limit is rejected; +1 more |
+| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b() [if logic_row.is_inserted() and bool(payload)]` | §3 Kafka Subscribe — Inbound orders from sales channel | 5: Order message for a known customer creates the order; Order message for an unknown customer is kept with its error (live Kafka only); A processed message is counted; +2 more |
+| `DailyFlow.order_count = count(Order)` | §6 Operations Dashboard — Order flow | 27: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Order within the credit limit is accepted; +24 more |
+| `DailyFlow.order_amount = sum(Order.amount_total)` | §6 Operations Dashboard — Order flow | 27: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Order within the credit limit is accepted; +24 more |
+| `DailyFlow.message_received_count = count(OrderB2bMessage)` | §6 Operations Dashboard — Order flow | 5: Order message for a known customer creates the order; Order message for an unknown customer is kept with its error (live Kafka only); A processed message is counted; +2 more |
+| `DailyFlow.message_processed_count = count(OrderB2bMessage) where is_processed == True` | §6 Operations Dashboard — Order flow | 5: Order message for a known customer creates the order; Order message for an unknown customer is kept with its error (live Kafka only); A processed message is counted; +2 more |
+| `DailyFlow.message_rejected_count = count(OrderB2bMessage) where error_text is not None` | §6 Operations Dashboard — Order flow | 5: Order message for a known customer creates the order; Order message for an unknown customer is kept with its error (live Kafka only); A processed message is counted; +2 more |
+| `DailyFlow.message_pending_count = (message_received_count or 0) - (message_processed_count or 0) - (message_rejected_count or 0)` | §6 Operations Dashboard — Order flow | 5: Order message for a known customer creates the order; Order message for an unknown customer is kept with its error (live Kafka only); A processed message is counted; +2 more |
+| `DailyFlow.request_received_count = count(OrderB2bRequest)` | §6 Operations Dashboard — Order flow | 4: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Accepted and rejected requests are counted; +1 more |
+| `DailyFlow.request_processed_count = count(OrderB2bRequest) where is_processed == True` | §6 Operations Dashboard — Order flow | 4: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Accepted and rejected requests are counted; +1 more |
+| `DailyFlow.request_rejected_count = count(OrderB2bRequest) where error_text is not None` | §6 Operations Dashboard — Order flow | 4: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Accepted and rejected requests are counted; +1 more |
+| `DailyFlow.request_pending_count = (request_received_count or 0) - (request_processed_count or 0) - (request_rejected_count or 0)` | §6 Operations Dashboard — Order flow | 4: Partner order is accepted and priced by the rules; Partner order over the credit limit is rejected; Accepted and rejected requests are counted; +1 more |
+| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka() [when date_shipped is not None]` | §4 Kafka Publish — Notify shipping on dispatch | 26: Partner order is accepted and priced by the rules; Order within the credit limit is accepted; Order exactly at the credit limit is accepted; +23 more |
+| `all classes.early_row_event → handle_all()` | §6 Operations Dashboard — Order flow | n/a - cannot be matched to the engine's log |
+
+</details>
+
 
 _"Seen" means the engine's log shows the rule ran, not proof that it took effect._
 
@@ -292,11 +355,11 @@ _"Seen" means the engine's log shows the rule ran, not proof that it took effect
 
 ### Requirements in detail
 
-**18 rules** in 5 files: 15 declarative (sum, count, copy, formula and constraint expressions), 0 backed by a Python function, 3 events (Python).
+**18 rules implement these requirements** (15 declarative, 3 Python events).
 
-_Declarative rules are read straight from their declarations. Functions and events are Python code, so for those the report shows the docstring — it does not analyze the code._
+Each requirement below is shown with the rules that implement it. **The rules are what runs:** the engine enforces them on every change to the data, from every source (Admin App, API, messages), so they cannot be skipped. Read a requirement beside its rules, and you have traced it from business policy to the running system.
 
-Each requirement is followed by the rules and handlers in the files that implement it. Logic diagrams are shown (click to expand) where they exist.
+_Declarative rules are shown exactly as declared. Events are Python code: the report shows what each one says it does (its docstring), not an analysis of the code. Where a logic diagram is shown, click it to see how the rules connect._
 
 <details markdown>
 <summary>How to create or refresh the logic diagrams</summary>
@@ -307,10 +370,10 @@ Needs Graphviz (`brew install graphviz`). Tell your AI assistant:
 create logic diagram for each requirement
 ```
 
-or run this from the Manager root (`manager`):
+or run this from the project root:
 
 ```
-python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py samples/basic_demo_eai --each
+python docs/generators/logic_diagram_gv.py --each
 ```
 
 Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then regenerate this report (`python requirements_traceability_report.py run`, from `test/api_logic_server_behave`).
@@ -322,7 +385,7 @@ Each diagram is saved under `docs/requirements/<name>/logic_diagrams/`. Then reg
 
 #### §1 Business Logic — Check Credit
 
-Tests: ✅ 12 scenario(s): 12 passed
+Tests: ✅ 13 scenarios: 13 passed
 
 ```
 Feature: Check Credit
@@ -343,7 +406,7 @@ Feature: Check Credit
 | `Item.amount = quantity * unit_price` | formula | declarative |  | [check_credit.py](../../logic/logic_discovery/check_credit.py) |
 | `Order.amount_total = sum(Item.amount)` | sum | declarative |  | [check_credit.py](../../logic/logic_discovery/check_credit.py) |
 | `Customer.balance = sum(Order.amount_total) where date_shipped is None` | sum | declarative |  | [check_credit.py](../../logic/logic_discovery/check_credit.py) |
-| `Customer: balance <= credit_limit` | constraint | declarative | Error: Customer balance ({row.balance}) exceeds credit limit ({row.credit_limit}) | [check_credit.py](../../logic/logic_discovery/check_credit.py) |
+| `Customer: balance <= credit_limit` | constraint | declarative | Error: balance ({row.balance}) exceeds credit ({row.credit_limit}) | [check_credit.py](../../logic/logic_discovery/check_credit.py) |
 
 <details markdown>
 <summary>Logic diagram: check_credit</summary>
@@ -371,7 +434,7 @@ Feature: Check Credit
 
 #### §2 B2B API — Accept orders from external partners
 
-Tests: ✅ 3 scenario(s): 3 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
 Feature: B2B Order Integration
@@ -387,11 +450,11 @@ Feature: B2B Order Integration
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `HTTP in: POST /api/OrderB2B/OrderB2B` | http | handler (Python) | API service OrderB2B: accepts a partner order, records the request with its outcome, and creates the Order. | [order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) |
+| `HTTP in: POST /api/OrderB2B/OrderB2B` | http | handler (Python) | API service OrderB2B: accepts orders from external partners (partner format), recording each request. | [order_b2b_service.py](../../api/api_discovery/order_b2b_service.py) |
 
 #### §3 Kafka Subscribe — Inbound orders from sales channel
 
-Tests: ✅ 3 scenario(s): 3 passed
+Tests: ✅ 2 scenarios: 2 passed
 
 ```
 Feature: Kafka Subscribe Order Integration
@@ -406,10 +469,10 @@ Feature: Kafka Subscribe Order Integration
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b()` | after_flush_row_event | event (Python) | OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2 can parse it in a clean Tx 2 (2-message pattern). | [order_b2b_consume.py](../../logic/logic_discovery/order_b2b_consume.py) |
-| `Kafka in: order_b2b` | kafka | handler (Python) | Kafka subscribe order_b2b: consumer 1 saves the raw message as an OrderB2bMessage blob (Tx 1). | [order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py) |
-| `Kafka in: order_b2b_processed` | kafka | handler (Python) | Kafka subscribe order_b2b_processed: consumer 2 parses the blob into Order + Items (Tx 2). | [order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py) |
-| `OrderB2bKafkaMapper.py` | module |  | Feature: Kafka Subscribe Order Integration | [OrderB2bKafkaMapper.py](../../integration/OrderB2bKafkaMapper.py) |
+| `OrderB2bMessage.after_flush_row_event → _publish_order_b2b() [if logic_row.is_inserted() and bool(payload)]` | after_flush_row_event | event (Python) | OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so Consumer 2 can parse it in a clean Tx 2 (2-message pattern). | [order_b2b_consume.py](../../logic/logic_discovery/order_b2b_consume.py) |
+| `Kafka in: order_b2b` | kafka | handler (Python) | Kafka subscribe order_b2b (Consumer 1): saves the blob and commits; the bridge publishes to order_b2b_processed. | [order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py) |
+| `Kafka in: order_b2b_processed` | kafka | handler (Python) | Kafka subscribe order_b2b_processed (Consumer 2): parses and persists the Order, marks the blob processed (Tx 2). | [order_b2b.py](../../integration/kafka/kafka_subscribe_discovery/order_b2b.py) |
+| `OrderB2BMessageMapper.py` | module |  | Feature: Kafka Subscribe Order Integration | [OrderB2BMessageMapper.py](../../integration/OrderB2BMessageMapper.py) |
 | `HTTP in: GET /consume_debug/order_b2b` | http | handler (Python) | EAI debug (development only, no authentication): sends the message in ?file= to the topic, live through Kafka or simulated | [order_b2b_kafka_consume_debug.py](../../api/api_discovery/order_b2b_kafka_consume_debug.py) |
 | `HTTP in: POST /consume_debug/order_b2b/reset` | http | handler (Python) | EAI debug (development only, destructive): purges the messages in the pipeline's topics | [order_b2b_kafka_consume_debug.py](../../api/api_discovery/order_b2b_kafka_consume_debug.py) |
 
@@ -426,7 +489,7 @@ Feature: Kafka Subscribe Order Integration
 
 **Rules**
 
-1. `OrderB2bMessage` → `_publish_order_b2b` (after_flush) — OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2
+1. `OrderB2bMessage` → `_publish_order_b2b` (after_flush) — OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so Consumer 2 can
 
 </td>
 </tr></table>
@@ -435,7 +498,7 @@ Feature: Kafka Subscribe Order Integration
 
 #### §4 Kafka Publish — Notify shipping on dispatch
 
-Tests: ✅ 3 scenario(s): 3 passed
+Tests: ✅ 3 scenarios: 3 passed
 
 ```
 Feature: Kafka Publish Shipping Notification
@@ -450,7 +513,7 @@ Feature: Kafka Publish Shipping Notification
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Order.after_flush_row_event → _send_order_to_shipping()` | after_flush_row_event | event (Python) | Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value, or an update that changes it), shaped by example from message_formats/order_shipping.json. | [shipping_notification.py](../../logic/logic_discovery/shipping_notification.py) |
+| `Order.after_flush_row_event → kafka_producer.send_row_to_kafka() [when date_shipped is not None]` | after_flush_row_event | event (Python) | (no docstring) | [shipping_notification.py](../../logic/logic_discovery/shipping_notification.py) |
 | `order_shipping.py` | module |  | Feature: Kafka Publish Shipping Notification | [order_shipping.py](../../integration/kafka/kafka_publish_discovery/order_shipping.py) |
 
 <details markdown>
@@ -466,7 +529,7 @@ Feature: Kafka Publish Shipping Notification
 
 **Rules**
 
-1. `Order` → `_send_order_to_shipping` (after_flush) — Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value,
+1. `Order` → `send_row_to_kafka` (after_flush)
 
 </td>
 </tr></table>
@@ -475,7 +538,7 @@ Feature: Kafka Publish Shipping Notification
 
 #### §5 Security
 
-Tests: ✅ 3 scenario(s): 3 passed
+Tests: ✅ 3 scenarios: 3 passed
 
 ```
 Feature: Row-Level Security
@@ -487,12 +550,11 @@ Feature: Row-Level Security
 
 | Rule / item | Type | Logic | Description | Where |
 |---|---|---|---|---|
-| `Grant on Customer to role sales: credit_limit >= 3000` | grant | declarative |  | [declare_security.py](../../security/declare_security.py) |
-| `Grant on Customer to role sales: balance > 0` | grant | declarative |  | [declare_security.py](../../security/declare_security.py) |
+| `Grant on Customer to role sales: credit_limit >= 3000 or balance > 0` | grant | declarative |  | [declare_security.py](../../security/declare_security.py) |
 
 #### §6 Operations Dashboard — Order flow
 
-Tests: ✅ 11 scenario(s): 11 passed
+Tests: ✅ 10 scenarios: 10 passed
 
 ```
 Feature: Order Flow Dashboard
@@ -511,16 +573,17 @@ Feature: Order Flow Dashboard
 |---|---|---|---|---|
 | `DailyFlow.order_count = count(Order)` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
 | `DailyFlow.order_amount = sum(Order.amount_total)` | sum | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.message_received = count(OrderB2bMessage)` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.message_processed = count(OrderB2bMessage) where is_processed == True` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.message_rejected = count(OrderB2bMessage) where error_text is not None` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.message_pending = (message_received or 0) - (message_processed or 0) - (message_rejected or 0)` | formula | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.request_received = count(OrderB2bRequest)` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.request_processed = count(OrderB2bRequest) where is_processed == True` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.request_rejected = count(OrderB2bRequest) where error_text is not None` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `DailyFlow.request_pending = (request_received or 0) - (request_processed or 0) - (request_rejected or 0)` | formula | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
-| `HTTP in: GET /dashboard` | http | handler (Python) | API service dashboard: two order-flow charts side by side, each in its own iframe. | [dashboard_services.py](../../api/api_discovery/dashboard_services.py) |
-| `HTTP in: GET /chart_graphics/<path:path>` | http | handler (Python) | API service dashboard: renders one chart as HTML - on EVERY request (never cached), so data is current. | [dashboard_services.py](../../api/api_discovery/dashboard_services.py) |
+| `DailyFlow.message_received_count = count(OrderB2bMessage)` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.message_processed_count = count(OrderB2bMessage) where is_processed == True` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.message_rejected_count = count(OrderB2bMessage) where error_text is not None` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.message_pending_count = (message_received_count or 0) - (message_processed_count or 0) - (message_rejected_count or 0)` | formula | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.request_received_count = count(OrderB2bRequest)` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.request_processed_count = count(OrderB2bRequest) where is_processed == True` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.request_rejected_count = count(OrderB2bRequest) where error_text is not None` | count | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `DailyFlow.request_pending_count = (request_received_count or 0) - (request_processed_count or 0) - (request_rejected_count or 0)` | formula | declarative |  | [order_flow_dashboard.py](../../logic/logic_discovery/order_flow_dashboard.py) |
+| `all classes.early_row_event → handle_all()` | early_row_event_all_classes | event (Python) | Generic handler - executed for every row update across all classes. | [all_classes_stamping.py](../../logic/logic_discovery/system/all_classes_stamping.py) |
+| `HTTP in: GET /dashboard` | http | handler (Python) | Dashboard: two rows of charts; relative src, so it works on any host. | [dashboard_services.py](../../api/api_discovery/dashboard_services.py) |
+| `HTTP in: GET /chart_graphics/<path:path>` | http | handler (Python) | Dashboard chart: rendered on every request (never cached), so the page shows current data. | [dashboard_services.py](../../api/api_discovery/dashboard_services.py) |
 
 <details markdown>
 <summary>Logic diagram: order_flow_dashboard</summary>
@@ -535,16 +598,16 @@ Feature: Order Flow Dashboard
 
 **Rules**
 
-1. `message_pending = (message_received or 0) - (message_processed or 0) - (message_rejected or 0)`<br>
-2. `request_pending = (request_received or 0) - (request_processed or 0) - (request_rejected or 0)`<br>
+1. `message_pending_count = (message_received_count or 0) - (message_processed_count or 0) - (message_rejected_count or 0)`<br>
+2. `request_pending_count = (request_received_count or 0) - (request_processed_count or 0) - (request_rejected_count or 0)`<br>
 3. `order_amount = sum(amount_total)`<br>
 4. `order_count = count(Order)`<br>
-5. `message_received = count(OrderB2bMessage)`<br>
-6. `message_processed = count(OrderB2bMessage where is_processed)`<br>
-7. `message_rejected = count(OrderB2bMessage where error_text)`<br>
-8. `request_received = count(OrderB2bRequest)`<br>
-9. `request_processed = count(OrderB2bRequest where is_processed)`<br>
-10. `request_rejected = count(OrderB2bRequest where error_text)`
+5. `message_received_count = count(OrderB2bMessage)`<br>
+6. `message_processed_count = count(OrderB2bMessage where is_processed)`<br>
+7. `message_rejected_count = count(OrderB2bMessage where error_text)`<br>
+8. `request_received_count = count(OrderB2bRequest)`<br>
+9. `request_processed_count = count(OrderB2bRequest where is_processed)`<br>
+10. `request_rejected_count = count(OrderB2bRequest where error_text)`
 
 </td>
 </tr></table>
@@ -569,6 +632,10 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 
 ### Derived columns
 
+
+<details markdown>
+<summary>Show the 14 derived columns and their rules</summary>
+
 | Table | Column | Rule | Definition |
 |---|---|---|---|
 | Item | unit_price | copy | `Item.unit_price = copy of Product.unit_price` |
@@ -577,14 +644,30 @@ _Generated from `docs/db.dbml` (parents above children; shaded rows are derived 
 | Customer | balance | sum | `Customer.balance = sum(Order.amount_total) where date_shipped is None` |
 | DailyFlow | order_count | count | `DailyFlow.order_count = count(Order)` |
 | DailyFlow | order_amount | sum | `DailyFlow.order_amount = sum(Order.amount_total)` |
-| DailyFlow | message_received | count | `DailyFlow.message_received = count(OrderB2bMessage)` |
-| DailyFlow | message_processed | count | `DailyFlow.message_processed = count(OrderB2bMessage) where is_processed == True` |
-| DailyFlow | message_rejected | count | `DailyFlow.message_rejected = count(OrderB2bMessage) where error_text is not None` |
-| DailyFlow | message_pending | formula | `DailyFlow.message_pending = (message_received or 0) - (message_processed or 0) - (message_rejected or 0)` |
-| DailyFlow | request_received | count | `DailyFlow.request_received = count(OrderB2bRequest)` |
-| DailyFlow | request_processed | count | `DailyFlow.request_processed = count(OrderB2bRequest) where is_processed == True` |
-| DailyFlow | request_rejected | count | `DailyFlow.request_rejected = count(OrderB2bRequest) where error_text is not None` |
-| DailyFlow | request_pending | formula | `DailyFlow.request_pending = (request_received or 0) - (request_processed or 0) - (request_rejected or 0)` |
+| DailyFlow | message_received_count | count | `DailyFlow.message_received_count = count(OrderB2bMessage)` |
+| DailyFlow | message_processed_count | count | `DailyFlow.message_processed_count = count(OrderB2bMessage) where is_processed == True` |
+| DailyFlow | message_rejected_count | count | `DailyFlow.message_rejected_count = count(OrderB2bMessage) where error_text is not None` |
+| DailyFlow | message_pending_count | formula | `DailyFlow.message_pending_count = (message_received_count or 0) - (message_processed_count or 0) - (message_rejected_count or 0)` |
+| DailyFlow | request_received_count | count | `DailyFlow.request_received_count = count(OrderB2bRequest)` |
+| DailyFlow | request_processed_count | count | `DailyFlow.request_processed_count = count(OrderB2bRequest) where is_processed == True` |
+| DailyFlow | request_rejected_count | count | `DailyFlow.request_rejected_count = count(OrderB2bRequest) where error_text is not None` |
+| DailyFlow | request_pending_count | formula | `DailyFlow.request_pending_count = (request_received_count or 0) - (request_processed_count or 0) - (request_rejected_count or 0)` |
+
+</details>
+
+
+
+&nbsp;
+
+### Ontology and Lineage
+
+The ontology describes this system's data for other tools, in the W3C standards OWL and SHACL: the classes, their subtypes and properties, every rule, and column-level lineage (which columns each value is computed from). It is generated from the models, rules and requirements, so it cannot drift from them. It describes; the rules engine enforces.
+
+
+Open [basic_demo_eai.html](../ontology/basic_demo_eai.html) for the readable page. Files: [basic_demo_eai.shapes.ttl](../ontology/basic_demo_eai.shapes.ttl), [basic_demo_eai.ttl](../ontology/basic_demo_eai.ttl), [genai-logic.ttl](../ontology/genai-logic.ttl), [lineage.csv](../ontology/lineage.csv), [lineage.json](../ontology/lineage.json).
+
+**Heads-up: lineage for your data catalog.** Export of this lineage to [OpenLineage](https://openlineage.io), the open standard that data catalogs import (for example Google Cloud Knowledge Catalog, Atlan and Marquez), is planned. **Why you might want it:** a catalog usually infers lineage from SQL and pipelines, while rules declare it, so the catalog's impact analysis ("what is affected if this column changes?") becomes exact.
+
 
 
 &nbsp;
@@ -622,8 +705,7 @@ Who can do what: each role's permissions, and which rows each role can see.
 
 | Table | Role | Filter | Requirement |
 |---|---|---|---|
-| Customer | sales | `credit_limit >= 3000` |  |
-| Customer | sales | `balance > 0` |  |
+| Customer | sales | `credit_limit >= 3000 or balance > 0` |  |
 
 
 &nbsp;
@@ -637,15 +719,15 @@ How data enters and leaves beyond the standard API: Kafka topics in and out, cus
 
 | Direction | Channel | Name | Tests mention it | Handler | Tables created | Message shape | Requirement |
 |---|---|---|---|---|---|---|---|
-| ➡ in | Kafka | `order_b2b` | ✅ live | `order_b2b()` - Kafka subscribe order_b2b: consumer 1 saves the raw message as an OrderB2bMessage blob (Tx 1). | OrderB2bMessage | [order_b2b.json](../../integration/kafka/message_formats/order_b2b.json) | §3 Kafka Subscribe — Inbound orders from sales channel |
-| ➡ in | Kafka | `order_b2b_processed` | ✅ live | `order_b2b_processed()` - Kafka subscribe order_b2b_processed: consumer 2 parses the blob into Order + Items (Tx 2). | Item, Order, OrderB2bMessage |  | §3 Kafka Subscribe — Inbound orders from sales channel |
-| ⬅ out | Kafka | `order_b2b_processed` | ✅ live | OrderB2bMessage.after_flush_row_event → _publish_order_b2b() - OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so consumer 2 can parse it in a clean Tx 2 (2-message pattern). |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
-| ⬅ out | Kafka | `order_shipping` | ⚠ message checked in the log, not on the topic | Order.after_flush_row_event → _send_order_to_shipping() - Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value, or an update that changes it), shaped by example from message_formats/order_shipping.json. |  | [order_shipping.json](../../integration/kafka/message_formats/order_shipping.json) | §4 Kafka Publish — Notify shipping on dispatch |
-| ➡ in | HTTP | `GET /dashboard` | ⚠ no test mentions it | `dashboard()` - API service dashboard: two order-flow charts side by side, each in its own iframe. |  |  | §6 Operations Dashboard — Order flow |
-| ➡ in | HTTP | `GET /chart_graphics/<path:path>` | ⚠ no test mentions it | `chart_graphics()` - API service dashboard: renders one chart as HTML - on EVERY request (never cached), so data is current. |  |  | §6 Operations Dashboard — Order flow |
+| ➡ in | Kafka | `order_b2b` | ✅ live | `order_b2b()` - Kafka subscribe order_b2b (Consumer 1): saves the blob and commits; the bridge publishes to order_b2b_processed. | OrderB2bMessage | [order_b2b.json](../../integration/kafka/message_formats/order_b2b.json) | §3 Kafka Subscribe — Inbound orders from sales channel |
+| ➡ in | Kafka | `order_b2b_processed` | ✅ live | `order_b2b_processed()` - Kafka subscribe order_b2b_processed (Consumer 2): parses and persists the Order, marks the blob processed (Tx 2). | Item, Order, OrderB2bMessage |  | §3 Kafka Subscribe — Inbound orders from sales channel |
+| ⬅ out | Kafka | `order_b2b_processed` | ✅ live | OrderB2bMessage.after_flush_row_event → _publish_order_b2b() [if logic_row.is_inserted() and bool(payload)] - OrderB2bMessage event: publishes the raw blob to order_b2b_processed after Tx 1 commits, so Consumer 2 can parse it in a clean Tx 2 (2-message pattern). |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
+| ⬅ out | Kafka | `order_shipping` | ⚠ message checked in the log, not on the topic | Order.after_flush_row_event → kafka_producer.send_row_to_kafka() [when date_shipped is not None] - (no docstring) |  | [order_shipping.json](../../integration/kafka/message_formats/order_shipping.json) | §4 Kafka Publish — Notify shipping on dispatch |
+| ➡ in | HTTP | `GET /dashboard` | ✅ | `dashboard()` - Dashboard: two rows of charts; relative src, so it works on any host. |  |  | §6 Operations Dashboard — Order flow |
+| ➡ in | HTTP | `GET /chart_graphics/<path:path>` | ⚠ no test mentions it | `chart_graphics()` - Dashboard chart: rendered on every request (never cached), so the page shows current data. |  |  | §6 Operations Dashboard — Order flow |
 | ➡ in | HTTP | `GET /consume_debug/order_b2b` | ✅ | `register_consume_debug()` - EAI debug (development only, no authentication): sends the message in ?file= to the topic, live through Kafka or simulated |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
 | ➡ in | HTTP | `POST /consume_debug/order_b2b/reset` | ⚠ no test mentions it | `register_queue_reset()` - EAI debug (development only, destructive): purges the messages in the pipeline's topics |  |  | §3 Kafka Subscribe — Inbound orders from sales channel |
-| ➡ in | HTTP | `POST /api/OrderB2B/OrderB2B` | ✅ | `OrderB2B()` - API service OrderB2B: accepts a partner order, records the request with its outcome, and creates the Order. |  |  | §2 B2B API — Accept orders from external partners |
+| ➡ in | HTTP | `POST /api/OrderB2B/OrderB2B` | ✅ | `OrderB2B()` - API service OrderB2B: accepts orders from external partners (partner format), recording each request. |  |  | §2 B2B API — Accept orders from external partners |
 
 _"Tests mention it" checks the test sources, not delivery._
 
@@ -701,7 +783,7 @@ Topics and endpoints are read from the discovery folders. The condition that tri
 
 ## Tests and Results
 
-**✅ 35 scenario(s): 35 passed, 0 failed; took 7.4 s** (from the last run, `logs/behave.log`).
+**✅ 33 scenarios: 33 passed, 0 failed; took 7.1 s** (from the last run, `logs/behave.log`).
 
 Each test drives the running system the way any client would — create an order, change a quantity, ship it — and checks the result.
 
@@ -775,6 +857,10 @@ python requirements_traceability_report.py run
 
 </details>
 
+<details markdown>
+<summary>Show the 33 scenarios, each with the rules it ran and its logic log</summary>
+
+
 &nbsp;
 &nbsp;
 
@@ -783,14 +869,102 @@ python requirements_traceability_report.py run
 &nbsp;
 &nbsp;
 
-#### Scenario: Partner order is mapped and the request recorded as processed ✅ (0.08 s)
-&emsp;  Scenario: Partner order is mapped and the request recorded as processed  
-&emsp;&emsp;    Given a new customer "Partner Co" with credit limit 5000  
-&emsp;&emsp;    When a B2B order is placed for "Partner Co" with 3 Widget and 2 Gadget  
-&emsp;&emsp;    Then the order is accepted  
-&emsp;&emsp;    And the order belongs to "Partner Co"  
-&emsp;&emsp;    And the order items are 3 Widget and 2 Gadget  
-&emsp;&emsp;    And the B2B request is recorded as processed  
+#### Scenario: Partner order is accepted and priced by the rules ✅ (0.06 s)
+&emsp;  Scenario: Partner order is accepted and priced by the rules  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    When a partner posts an order with 2 Widget and 1 Gadget  
+&emsp;&emsp;    Then the partner order is accepted  
+&emsp;&emsp;    And the customer balance is 330  
+&emsp;&emsp;    And the partner request is recorded as processed  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Partner order is accepted and priced by the rules
+```
+  DailyFlow  
+    1. Derive DailyFlow.request_rejected_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.request_received_count as Count(OrderB2bRequest Where  - None, insert_parent)  
+    3. Derive DailyFlow.request_pending_count as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
+    4. Derive DailyFlow.request_processed_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Customer  
+    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  Item  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    9. Derive Item.unit_price as Copy(product.unit_price)  
+  Order  
+    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    11. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+```
+**Logic Log** in Scenario: Partner order is accepted and priced by the rules (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3c8b90) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,773 - logic_logger - INFO
+..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814722737", "Notes": "partner order 1797814722772", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a302250  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,774 - logic_logger - INFO
+..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:42.774075, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814722737", "Notes": "partner order 1797814722772", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a302250  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,774 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_received_count} day: 2026-12-20, order_count: 78, order_amount: 21540.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count:  [18-->] 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 3  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,774 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 78, order_amount: 21540.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count:  [18-->] 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 3  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,774 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 78, order_amount: 21540.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count:  [18-->] 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count:  [3-->] 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,774 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3c8b90)   										 - 2026-12-20 16:58:42,775 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3c8b90)   										 - 2026-12-20 16:58:42,776 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3c8b90) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,779 - logic_logger - INFO
+..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10a3bfa10  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,779 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: partner order 1797814722772, customer_id: 108, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a193a40  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,779 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: partner order 1797814722772, customer_id: 108, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a193a40  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,780 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: partner order 1797814722772, customer_id: 108, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a193a40  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,780 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [78-->] 79, order_amount: 21540.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,780 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [78-->] 79, order_amount: 21540.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,780 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [78-->] 79, order_amount: 21540.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,780 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x109fa2f50  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,780 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x109fa2f50  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,780 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x109fa2f50  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,780 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: partner order 1797814722772, customer_id: 108, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a193a40  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,780 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 79, order_amount:  [21540.00-->] 21720.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 79, order_amount:  [21540.00-->] 21720.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 79, order_amount:  [21540.00-->] 21720.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......Customer[108] {Update - Adjusting customer: balance} id: 108, name: Test Customer 1797814722737, balance:  [0E-10-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a29e250  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10a20ae50  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,781 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10a20ae50  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,781 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10a20ae50  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,781 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: partner order 1797814722772, customer_id: 108, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a193a40  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 79, order_amount:  [21720.0000000000-->] 21870.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 79, order_amount:  [21720.0000000000-->] 21870.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 79, order_amount:  [21720.0000000000-->] 21870.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count: 7, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+......Customer[108] {Update - Adjusting customer: balance} id: 108, name: Test Customer 1797814722737, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a29e250  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,781 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3c8b90)   										 - 2026-12-20 16:58:42,781 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3c8b90)   										 - 2026-12-20 16:58:42,782 - logic_logger - INFO
+..Order[202] {AfterFlush Event} id: 202, notes: partner order 1797814722772, customer_id: 108, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a193a40  session: 0x10a3c8b90  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,782 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3c8b90) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,783 - logic_logger - INFO
+..OrderB2bRequest[80] {Update - client} id: 80, CreatedOn: 2026-12-20 16:58:42.774075, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814722737", "Notes": "partner order 1797814722772", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a302250  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,783 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_processed_count} day: 2026-12-20, order_count: 79, order_amount: 21870.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count:  [7-->] 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,783 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 79, order_amount: 21870.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count:  [7-->] 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,783 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 79, order_amount: 21870.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 19, request_processed_count:  [7-->] 8, request_rejected_count: 8, request_pending_count:  [4-->] 3  row: 0x10a38caa0  session: 0x10a3c8b90  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,783 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3c8b90)   										 - 2026-12-20 16:58:42,783 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3c8b90)   										 - 2026-12-20 16:58:42,784 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Partner order over the credit limit is rejected ✅ (0.02 s)
+&emsp;  Scenario: Partner order over the credit limit is rejected  
+&emsp;&emsp;    Given a new customer with credit limit 100  
+&emsp;&emsp;    When a partner posts an order with 1 Thingamajig  
+&emsp;&emsp;    Then the partner order is rejected with "exceeds credit"  
+&emsp;&emsp;    And the customer balance is 0  
+&emsp;&emsp;    And the partner request is recorded with its error  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -800,169 +974,53 @@ python requirements_traceability_report.py run
 &nbsp;
 
 
-**Rules Used** in Scenario: Partner order is mapped and the request recorded as processed
+**Rules Used** in Scenario: Partner order over the credit limit is rejected
 ```
   DailyFlow  
-    1. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    2. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
-    3. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    4. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    5. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    6. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    7. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+    1. Derive DailyFlow.request_rejected_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.request_received_count as Count(OrderB2bRequest Where  - None, insert_parent)  
+    3. Derive DailyFlow.request_pending_count as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
+    4. Derive DailyFlow.request_processed_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    8. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+    8. Constraint Customer.credit_limit_check  
   Item  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
-    10. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    10. Derive Item.unit_price as Copy(product.unit_price)  
   Order  
     11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    12. RowEvent Order._send_order_to_shipping()  
 ```
-**Logic Log** in Scenario: Partner order is mapped and the request recorded as processed (2 transactions)
+**Logic Log** in Scenario: Partner order over the credit limit is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf51950) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,004 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Partner Co 1795317547953", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 3}, {"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10bdf8fd0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,004 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.004343, CreatedOnDay: 2026-11-21, payload: {"Account": "Partner Co 1795317547953", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 3}, {"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10bdf8fd0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,004 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert Parent: daily_flow} id: None, CreatedOn: 2026-11-21 19:19:08.004343, CreatedOnDay: 2026-11-21, payload: {"Account": "Partner Co 1795317547953", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 3}, {"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10bdf8fd0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,004 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Insert - Insert Parent from OrderB2bRequest} day:  [None-->] 2026-11-21, order_count: None, order_amount: None, message_received: None, message_processed: None, message_rejected: None, message_pending: None, request_received: None, request_processed: None, request_rejected: None, request_pending: None  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,005 - logic_logger - INFO
-....DailyFlow[2026-11-21] {server_defaults: order_count order_amount message_received message_processed message_rejected message_pending request_received request_processed request_rejected request_pending } day:  [None-->] 2026-11-21, order_count:  [None-->] 0, order_amount:  [None-->] 0, message_received:  [None-->] 0, message_processed:  [None-->] 0, message_rejected:  [None-->] 0, message_pending:  [None-->] 0, request_received:  [None-->] 0, request_processed:  [None-->] 0, request_rejected:  [None-->] 0, request_pending:  [None-->] 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,005 - logic_logger - INFO
-....DailyFlow[2026-11-21] {server aggregate_defaults: order_count order_amount message_received message_processed message_rejected request_received request_processed request_rejected } day:  [None-->] 2026-11-21, order_count:  [None-->] 0, order_amount:  [None-->] 0, message_received:  [None-->] 0, message_processed:  [None-->] 0, message_rejected:  [None-->] 0, message_pending:  [None-->] 0, request_received:  [None-->] 0, request_processed:  [None-->] 0, request_rejected:  [None-->] 0, request_pending:  [None-->] 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,005 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 0, order_amount: 0, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [0-->] 1, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,005 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 0, order_amount: 0, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [0-->] 1, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,005 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 0, order_amount: 0, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [0-->] 1, request_processed: 0, request_rejected: 0, request_pending:  [0-->] 1  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,005 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf51950)   										 - 2026-11-21 19:19:08,005 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf51950)   										 - 2026-11-21 19:19:08,007 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2f10) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,799 - logic_logger - INFO
+..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814722795", "Notes": "partner order 1797814722798", "Items": [{"Name": "Thingamajig", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x109fa2f50  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,799 - logic_logger - INFO
+..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:42.799194, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814722795", "Notes": "partner order 1797814722798", "Items": [{"Name": "Thingamajig", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x109fa2f50  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,799 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_received_count} day: 2026-12-20, order_count: 79, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count:  [19-->] 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 3  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,799 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 79, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count:  [19-->] 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 3  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,799 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 79, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count:  [19-->] 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count:  [3-->] 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,799 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2f10)   										 - 2026-12-20 16:58:42,799 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2f10)   										 - 2026-12-20 16:58:42,800 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf51950) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,011 - logic_logger - INFO
-..OrderB2bRequest[165] {Update - client} id: 165, CreatedOn: 2026-11-21 19:19:08.004343, CreatedOnDay: 2026-11-21, payload: {"Account": "Partner Co 1795317547953", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 3}, {"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bdf8fd0  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,011 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 0, order_amount: 0.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed:  [0-->] 1, request_rejected: 0, request_pending: 1  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,011 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 0, order_amount: 0.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed:  [0-->] 1, request_rejected: 0, request_pending: 1  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,011 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 0, order_amount: 0.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed:  [0-->] 1, request_rejected: 0, request_pending:  [1-->] 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,011 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10bfc2040  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,012 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 74, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10bf09520  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,012 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 74, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,012 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 74, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,012 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [0-->] 1, order_amount: 0.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,012 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [0-->] 1, order_amount: 0.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,012 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [0-->] 1, order_amount: 0.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,012 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 3, amount: None, unit_price: None  row: 0x10bede7d0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,012 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 3, amount: None, unit_price: 90.0000000000  row: 0x10bede7d0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,013 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 3, amount: 270.0000000000, unit_price: 90.0000000000  row: 0x10bede7d0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,013 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 74, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 270.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 1, order_amount:  [0.00-->] 270.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount:  [0.00-->] 270.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 1, order_amount:  [0.00-->] 270.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......Customer[74] {Update - Adjusting customer: balance} id: 74, name: Partner Co 1795317547953, balance:  [0E-10-->] 270.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bedc7d0  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: None  row: 0x10bedfbd0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,013 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10bedfbd0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,013 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10bedfbd0  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,013 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 74, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [270.0000000000-->] 570.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 1, order_amount:  [270.0000000000-->] 570.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount:  [270.0000000000-->] 570.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 1, order_amount:  [270.0000000000-->] 570.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 1, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c680  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,013 - logic_logger - INFO
-......Customer[74] {Update - Adjusting customer: balance} id: 74, name: Partner Co 1795317547953, balance:  [270.0000000000-->] 570.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bedc7d0  session: 0x10bf51950  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,014 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf51950)   										 - 2026-11-21 19:19:08,014 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf51950)   										 - 2026-11-21 19:19:08,015 - logic_logger - INFO
-..Order[243] {AfterFlush Event} id: 243, notes: behave test, customer_id: 74, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 570.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf51950  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,015 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Partner order with an unknown product is rejected and the request recorded with its error ✅ (0.02 s)
-&emsp;  Scenario: Partner order with an unknown product is rejected and the request recorded with its error  
-&emsp;&emsp;    Given a new customer "Partner Bad" with credit limit 5000  
-&emsp;&emsp;    When a B2B order is placed for "Partner Bad" with 1 Sprocket  
-&emsp;&emsp;    Then the order is rejected with "Lookup failed"  
-&emsp;&emsp;    And the B2B request is recorded with an error  
-&emsp;&emsp;    And "Partner Bad" has no orders  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Partner order with an unknown product is rejected and the request recorded with its error
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-```
-**Logic Log** in Scenario: Partner order with an unknown product is rejected and the request recorded with its error (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,038 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Partner Bad 1795317548033", "Notes": "behave test", "Items": [{"Name": "Sprocket", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bedecd0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,038 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.038497, CreatedOnDay: 2026-11-21, payload: {"Account": "Partner Bad 1795317548033", "Notes": "behave test", "Items": [{"Name": "Sprocket", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bedecd0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,038 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [1-->] 2, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,038 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [1-->] 2, request_processed: 1, request_rejected: 0, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,039 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [1-->] 2, request_processed: 1, request_rejected: 0, request_pending:  [0-->] 1  row: 0x10bf1c5d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,039 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,039 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,039 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,041 - logic_logger - INFO
-..OrderB2bRequest[166] {Update - client} id: 166, CreatedOn: 2026-11-21 19:19:08.038497, CreatedOnDay: 2026-11-21, payload: {"Account": "Partner Bad 1795317548033", "Notes": "behave test", "Items": [{"Name": "Sprocket", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] ('Lookup failed: missing parent', <Item (transient 4495853264)>, 'Product', "{'Name': 'Sprocket', 'QuantityOrdered': 1}")  row: 0x10bedecd0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,041 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_rejected} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 2, request_processed: 1, request_rejected:  [0-->] 1, request_pending: 1  row: 0x10bf1c5d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,042 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 2, request_processed: 1, request_rejected:  [0-->] 1, request_pending: 1  row: 0x10bf1c5d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,042 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 2, request_processed: 1, request_rejected:  [0-->] 1, request_pending:  [1-->] 0  row: 0x10bf1c5d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,042 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,042 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,042 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Partner order for an unknown account is rejected ✅ (0.01 s)
-&emsp;  Scenario: Partner order for an unknown account is rejected  
-&emsp;&emsp;    When a B2B order is placed for an unknown account  
-&emsp;&emsp;    Then the order is rejected with "Lookup failed"  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Partner order for an unknown account is rejected
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-```
-**Logic Log** in Scenario: Partner order for an unknown account is rejected (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf16cf0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,058 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Nobody 1795317548056", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c206e50  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,058 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.058910, CreatedOnDay: 2026-11-21, payload: {"Account": "Nobody 1795317548056", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c206e50  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,058 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [2-->] 3, request_processed: 1, request_rejected: 1, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,059 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [2-->] 3, request_processed: 1, request_rejected: 1, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,059 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [2-->] 3, request_processed: 1, request_rejected: 1, request_pending:  [0-->] 1  row: 0x10bf1c5d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,059 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16cf0)   										 - 2026-11-21 19:19:08,059 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16cf0)   										 - 2026-11-21 19:19:08,059 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16cf0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,061 - logic_logger - INFO
-..OrderB2bRequest[167] {Update - client} id: 167, CreatedOn: 2026-11-21 19:19:08.058910, CreatedOnDay: 2026-11-21, payload: {"Account": "Nobody 1795317548056", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] ('Lookup failed: missing parent', <Order (transient 4498350896)>, 'Customer', "{'Account': 'Nobody 1795317548056', 'Notes': 'behave test', 'Items': [{'Name': 'Widget', 'QuantityOrdered': 1}]}")  row: 0x10c206e50  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,061 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_rejected} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 3, request_processed: 1, request_rejected:  [1-->] 2, request_pending: 1  row: 0x10bf1c5d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,061 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 3, request_processed: 1, request_rejected:  [1-->] 2, request_pending: 1  row: 0x10bf1c5d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,061 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 3, request_processed: 1, request_rejected:  [1-->] 2, request_pending:  [1-->] 0  row: 0x10bf1c5d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,061 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16cf0)   										 - 2026-11-21 19:19:08,061 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16cf0)   										 - 2026-11-21 19:19:08,061 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2f10) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,801 - logic_logger - INFO
+..Product[3] {Update - client} id: 3, name: Thingamajig, count_suppliers: 0, unit_price: 5075.0000000000  row: 0x10a550e50  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,801 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: partner order 1797814722798, customer_id: 109, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a3e1e20  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,801 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: partner order 1797814722798, customer_id: 109, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a3e1e20  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,802 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: partner order 1797814722798, customer_id: 109, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a3e1e20  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,802 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10a1c3950  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,802 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 5075.0000000000  row: 0x10a1c3950  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,802 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 5075.0000000000, unit_price: 5075.0000000000  row: 0x10a1c3950  session: 0x10a3a2f10  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,802 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: partner order 1797814722798, customer_id: 109, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 5075.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a3e1e20  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 26945.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 26945.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 26945.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 8, request_pending_count: 4  row: 0x10a38cc00  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+......Customer[109] {Update - Adjusting customer: balance} id: 109, name: Test Customer 1797814722795, balance:  [0E-10-->] 5075.0000000000, credit_limit: 100.0000000000, email: None, email_opt_out: None  row: 0x10a363850  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
+......Customer[109] {Constraint Failure (Customer.credit_limit_check): balance (5075.0000000000) exceeds credit (100.0000000000)} id: 109, name: Test Customer 1797814722795, balance:  [0E-10-->] 5075.0000000000, credit_limit: 100.0000000000, email: None, email_opt_out: None  row: 0x10a363850  session: 0x10a3a2f10  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,802 - logic_logger - INFO
 
 ```
 </details>
@@ -975,100 +1033,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16cf0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Good order is priced and added to the balance ✅ (0.03 s)
-&emsp;  Scenario: Good order is priced and added to the balance  
-&emsp;&emsp;    Given a new customer "Pat" with credit limit 1000  
-&emsp;&emsp;    When a B2B order is placed for "Pat" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    Then the order is accepted  
-&emsp;&emsp;    And the item prices are copied from the products  
-&emsp;&emsp;    And each item amount is quantity times unit price  
+#### Scenario: Order within the credit limit is accepted ✅ (0.03 s)
+&emsp;  Scenario: Order within the credit limit is accepted  
+&emsp;&emsp;    Given a new customer with credit limit 1000  
+&emsp;&emsp;    When an order is created with 2 Widget and 1 Gadget  
+&emsp;&emsp;    Then the item unit prices are copied from the products  
 &emsp;&emsp;    And the order total is 330  
-&emsp;&emsp;    And the balance of "Pat" is 330  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Good order is priced and added to the balance
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Good order is priced and added to the balance (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf158c0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,072 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Pat 1795317548067", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bf95dd0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,072 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.072256, CreatedOnDay: 2026-11-21, payload: {"Account": "Pat 1795317548067", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bf95dd0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,072 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [3-->] 4, request_processed: 1, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,072 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [3-->] 4, request_processed: 1, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,072 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [3-->] 4, request_processed: 1, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,072 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf158c0)   										 - 2026-11-21 19:19:08,072 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf158c0)   										 - 2026-11-21 19:19:08,073 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf158c0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,075 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c2310f0  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,075 - logic_logger - INFO
-..OrderB2bRequest[168] {Update - client} id: 168, CreatedOn: 2026-11-21 19:19:08.072256, CreatedOnDay: 2026-11-21, payload: {"Account": "Pat 1795317548067", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bf95dd0  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,075 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed:  [1-->] 2, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,075 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed:  [1-->] 2, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 1, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed:  [1-->] 2, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 76, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f6720  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 76, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f6720  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 76, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f6720  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,076 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [1-->] 2, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [1-->] 2, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [1-->] 2, order_amount: 570.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10bfc75d0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10bfc75d0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10bfc75d0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,076 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 76, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6720  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 2, order_amount:  [570.00-->] 750.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 2, order_amount:  [570.00-->] 750.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 2, order_amount:  [570.00-->] 750.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-......Customer[76] {Update - Adjusting customer: balance} id: 76, name: Pat 1795317548067, balance:  [0E-10-->] 180.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10c207950  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,076 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bfc67d0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,077 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bfc67d0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,077 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bfc67d0  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,077 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 76, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6720  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,077 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 2, order_amount:  [750.0000000000-->] 900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,077 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 2, order_amount:  [750.0000000000-->] 900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,077 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 2, order_amount:  [750.0000000000-->] 900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 4, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,077 - logic_logger - INFO
-......Customer[76] {Update - Adjusting customer: balance} id: 76, name: Pat 1795317548067, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10c207950  session: 0x10bf158c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,077 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf158c0)   										 - 2026-11-21 19:19:08,077 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf158c0)   										 - 2026-11-21 19:19:08,078 - logic_logger - INFO
-..Order[244] {AfterFlush Event} id: 244, notes: behave test, customer_id: 76, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6720  session: 0x10bf158c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,078 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Changing an item quantity re-derives amount, total and balance ✅ (0.03 s)
-&emsp;  Scenario: Changing an item quantity re-derives amount, total and balance  
-&emsp;&emsp;    Given a new customer "Quinn" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Quinn" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    When the quantity of the first item is changed to 5  
-&emsp;&emsp;    Then the first item amount is 450  
-&emsp;&emsp;    And the order total is 600  
-&emsp;&emsp;    And the balance of "Quinn" is 600  
+&emsp;&emsp;    And the customer balance is 330  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -1078,80 +1049,60 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf158c0)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: Changing an item quantity re-derives amount, total and balance
+**Rules Used** in Scenario: Order within the credit limit is accepted
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Changing an item quantity re-derives amount, total and balance (3 transactions)
+**Logic Log** in Scenario: Order within the credit limit is accepted (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf15590) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,098 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Quinn 1795317548094", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c1ba2d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,098 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.098654, CreatedOnDay: 2026-11-21, payload: {"Account": "Quinn 1795317548094", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c1ba2d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,098 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 2, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [4-->] 5, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,099 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 2, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [4-->] 5, request_processed: 2, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,099 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 2, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [4-->] 5, request_processed: 2, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,099 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15590)   										 - 2026-11-21 19:19:08,099 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 19:19:08,099 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2be0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,821 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722820, customer_id: 110, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,821 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,821 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,821 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,822 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,822 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [79-->] 80, order_amount: 21870.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,822 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2be0)   										 - 2026-12-20 16:58:42,822 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2be0)   										 - 2026-12-20 16:58:42,822 - logic_logger - INFO
+..Order[203] {AfterFlush Event} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a6643b0  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,822 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf15590) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,102 - logic_logger - INFO
-..OrderB2bRequest[169] {Update - client} id: 169, CreatedOn: 2026-11-21 19:19:08.098654, CreatedOnDay: 2026-11-21, payload: {"Account": "Quinn 1795317548094", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c1ba2d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 2, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed:  [2-->] 3, request_rejected: 2, request_pending: 1  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 2, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed:  [2-->] 3, request_rejected: 2, request_pending: 1  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 2, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed:  [2-->] 3, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c231400  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 77, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f6de0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,102 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f6de0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,102 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f6de0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,102 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [2-->] 3, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [2-->] 3, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [2-->] 3, order_amount: 900.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,102 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c2073d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,103 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c2073d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,103 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c2073d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,103 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6de0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 3, order_amount:  [900.00-->] 1080.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 3, order_amount:  [900.00-->] 1080.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 3, order_amount:  [900.00-->] 1080.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......Customer[77] {Update - Adjusting customer: balance} id: 77, name: Quinn 1795317548094, balance:  [0E-10-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c1b9dd0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bfc74d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,103 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bfc74d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,103 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bfc74d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,103 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6de0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 3, order_amount:  [1080.0000000000-->] 1230.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 3, order_amount:  [1080.0000000000-->] 1230.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 3, order_amount:  [1080.0000000000-->] 1230.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-......Customer[77] {Update - Adjusting customer: balance} id: 77, name: Quinn 1795317548094, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c1b9dd0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,103 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15590)   										 - 2026-11-21 19:19:08,104 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 19:19:08,104 - logic_logger - INFO
-..Order[245] {AfterFlush Event} id: 245, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6de0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,104 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2690) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,828 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 203, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10a363850  session: 0x10a3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,828 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 203, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10a363850  session: 0x10a3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,829 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 203, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10a363850  session: 0x10a3a2690  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,829 - logic_logger - INFO
+....Order[203] {Update - Adjusting order: amount_total} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664710  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,829 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 22050.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f330  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 22050.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f330  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [21870.00-->] 22050.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f330  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+......Customer[110] {Update - Adjusting customer: balance} id: 110, name: Test Customer 1797814722817, balance:  [0E-10-->] 180.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10a4176d0  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,830 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2690)   										 - 2026-12-20 16:58:42,830 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2690)   										 - 2026-12-20 16:58:42,831 - logic_logger - INFO
+....Order[203] {AfterFlush Event} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 180.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664710  session: 0x10a3a2690  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,831 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,110 - logic_logger - INFO
-..Item[365] {Update - client} id: 365, order_id: 245, product_id: 2, quantity:  [2-->] 5, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c22bbd0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,110 - logic_logger - INFO
-..Item[365] {Formula amount} id: 365, order_id: 245, product_id: 2, quantity:  [2-->] 5, amount:  [180.0000000000-->] 450.0000000000, unit_price: 90.0000000000  row: 0x10c22bbd0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,110 - logic_logger - INFO
-....Order[245] {Update - Adjusting order: amount_total} id: 245, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 600.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,111 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 3, order_amount:  [1230.00-->] 1500.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c730  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,111 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 3, order_amount:  [1230.00-->] 1500.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c730  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,111 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 3, order_amount:  [1230.00-->] 1500.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 5, request_processed: 3, request_rejected: 2, request_pending: 0  row: 0x10bf1c730  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,111 - logic_logger - INFO
-......Customer[77] {Update - Adjusting customer: balance} id: 77, name: Quinn 1795317548094, balance:  [330.0000000000-->] 600.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c274550  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,112 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,112 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,113 - logic_logger - INFO
-....Order[245] {AfterFlush Event} id: 245, notes: behave test, customer_id: 77, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 600.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,113 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2cf0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,834 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 203, product_id: 1, quantity: 1, amount: None, unit_price: None  row: 0x10a363cd0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,834 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 203, product_id: 1, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10a363cd0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,834 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 203, product_id: 1, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10a363cd0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,834 - logic_logger - INFO
+....Order[203] {Update - Adjusting order: amount_total} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664950  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,834 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 80, order_amount:  [22050.00-->] 22200.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [22050.00-->] 22200.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 80, order_amount:  [22050.00-->] 22200.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+......Customer[110] {Update - Adjusting customer: balance} id: 110, name: Test Customer 1797814722817, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10a6890d0  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,835 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:42,835 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:42,836 - logic_logger - INFO
+....Order[203] {AfterFlush Event} id: 203, notes: test order 1797814722820, customer_id: 110, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664950  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,836 - logic_logger - INFO
 
 ```
 </details>
@@ -1159,632 +1110,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Changing an item's product re-copies the price ✅ (0.03 s)
-&emsp;  Scenario: Changing an item's product re-copies the price  
-&emsp;&emsp;    Given a new customer "Ravi" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Ravi" with 2 Widget  
-&emsp;&emsp;    When the product of the first item is changed to Doodad  
-&emsp;&emsp;    Then the first item unit price is 110  
-&emsp;&emsp;    And the first item amount is 220  
-&emsp;&emsp;    And the order total is 220  
-&emsp;&emsp;    And the balance of "Ravi" is 220  
-
-_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Deleting an item reduces the order total and balance ✅ (0.03 s)
-&emsp;  Scenario: Deleting an item reduces the order total and balance  
-&emsp;&emsp;    Given a new customer "Sam" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Sam" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    When the first item is deleted  
-&emsp;&emsp;    Then the order total is 150  
-&emsp;&emsp;    And the balance of "Sam" is 150  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Deleting an item reduces the order total and balance
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Deleting an item reduces the order total and balance (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf17350) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,160 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Sam 1795317548156", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bf95dd0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,160 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.160087, CreatedOnDay: 2026-11-21, payload: {"Account": "Sam 1795317548156", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bf95dd0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,160 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 4, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [6-->] 7, request_processed: 4, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,160 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 4, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [6-->] 7, request_processed: 4, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,160 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 4, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [6-->] 7, request_processed: 4, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,160 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17350)   										 - 2026-11-21 19:19:08,160 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17350)   										 - 2026-11-21 19:19:08,160 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17350) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,163 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c2323c0  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,163 - logic_logger - INFO
-..OrderB2bRequest[171] {Update - client} id: 171, CreatedOn: 2026-11-21 19:19:08.160087, CreatedOnDay: 2026-11-21, payload: {"Account": "Sam 1795317548156", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bf95dd0  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,163 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 4, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed:  [4-->] 5, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,163 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 4, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed:  [4-->] 5, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,163 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 4, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed:  [4-->] 5, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,163 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 79, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7a40  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,163 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,163 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,163 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [4-->] 5, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,163 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [4-->] 5, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [4-->] 5, order_amount: 1720.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c1b94d0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,164 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c1b94d0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,164 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c1b94d0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,164 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 5, order_amount:  [1720.00-->] 1900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 5, order_amount:  [1720.00-->] 1900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 5, order_amount:  [1720.00-->] 1900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......Customer[79] {Update - Adjusting customer: balance} id: 79, name: Sam 1795317548156, balance:  [0E-10-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c207e50  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bfc5550  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,164 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bfc5550  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,164 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bfc5550  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,164 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 5, order_amount:  [1900.0000000000-->] 2050.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 5, order_amount:  [1900.0000000000-->] 2050.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 5, order_amount:  [1900.0000000000-->] 2050.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,164 - logic_logger - INFO
-......Customer[79] {Update - Adjusting customer: balance} id: 79, name: Sam 1795317548156, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c207e50  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,165 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17350)   										 - 2026-11-21 19:19:08,165 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17350)   										 - 2026-11-21 19:19:08,165 - logic_logger - INFO
-..Order[247] {AfterFlush Event} id: 247, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,165 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,171 - logic_logger - INFO
-..Item[368] {Delete - client} id: 368, order_id: 247, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c2749d0  session: 0x10bf16f10  ins_upd_dlt: dlt, initial: dlt - 2026-11-21 19:19:08,171 - logic_logger - INFO
-....Order[247] {Update - Adjusting order: amount_total} id: 247, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7f50  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,171 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 5, order_amount:  [2050.00-->] 1870.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1cb50  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,171 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 5, order_amount:  [2050.00-->] 1870.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1cb50  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,171 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 5, order_amount:  [2050.00-->] 1870.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 7, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1cb50  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,171 - logic_logger - INFO
-......Customer[79] {Update - Adjusting customer: balance} id: 79, name: Sam 1795317548156, balance:  [330.0000000000-->] 150.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c2287d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,172 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16f10)   										 - 2026-11-21 19:19:08,172 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 19:19:08,172 - logic_logger - INFO
-....Order[247] {AfterFlush Event} id: 247, notes: behave test, customer_id: 79, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7f50  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,173 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Moving an item to another order adjusts both orders ✅ (0.04 s)
-&emsp;  Scenario: Moving an item to another order adjusts both orders  
-&emsp;&emsp;    Given a new customer "Tara" with credit limit 5000  
-&emsp;&emsp;    And a B2B order is placed for "Tara" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    And a second B2B order is placed for "Tara" with 1 Doodad  
-&emsp;&emsp;    When the first item of the first order is moved to the second order  
-&emsp;&emsp;    Then the first order total is 150  
-&emsp;&emsp;    And the second order total is 290  
-&emsp;&emsp;    And the balance of "Tara" is 440  
-
-<details markdown>
-<summary>Rules exercised and logic log (5 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Moving an item to another order adjusts both orders
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Moving an item to another order adjusts both orders (5 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf17570) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,185 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Tara 1795317548181", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10be9d6d0  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,185 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.185594, CreatedOnDay: 2026-11-21, payload: {"Account": "Tara 1795317548181", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10be9d6d0  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,185 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 5, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [7-->] 8, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,185 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 5, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [7-->] 8, request_processed: 5, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,186 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 5, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [7-->] 8, request_processed: 5, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,186 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17570)   										 - 2026-11-21 19:19:08,186 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17570)   										 - 2026-11-21 19:19:08,186 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17570) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,188 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c231010  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,188 - logic_logger - INFO
-..OrderB2bRequest[172] {Update - client} id: 172, CreatedOn: 2026-11-21 19:19:08.185594, CreatedOnDay: 2026-11-21, payload: {"Account": "Tara 1795317548181", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10be9d6d0  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 5, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed:  [5-->] 6, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 5, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed:  [5-->] 6, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 5, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed:  [5-->] 6, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 80, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7800  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,189 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,189 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [5-->] 6, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [5-->] 6, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [5-->] 6, order_amount: 1870.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c276850  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,189 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c276850  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,189 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c276850  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,189 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,189 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 6, order_amount:  [1870.00-->] 2050.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 6, order_amount:  [1870.00-->] 2050.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 6, order_amount:  [1870.00-->] 2050.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......Customer[80] {Update - Adjusting customer: balance} id: 80, name: Tara 1795317548181, balance:  [0E-10-->] 180.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10c277950  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bf97950  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,190 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bf97950  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,190 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bf97950  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,190 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 6, order_amount:  [2050.0000000000-->] 2200.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 6, order_amount:  [2050.0000000000-->] 2200.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 6, order_amount:  [2050.0000000000-->] 2200.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 8, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-......Customer[80] {Update - Adjusting customer: balance} id: 80, name: Tara 1795317548181, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10c277950  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,190 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17570)   										 - 2026-11-21 19:19:08,190 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17570)   										 - 2026-11-21 19:19:08,191 - logic_logger - INFO
-..Order[248] {AfterFlush Event} id: 248, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,191 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17240) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,193 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Tara 1795317548181", "Notes": "behave test", "Items": [{"Name": "Doodad", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c274250  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,193 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.193727, CreatedOnDay: 2026-11-21, payload: {"Account": "Tara 1795317548181", "Notes": "behave test", "Items": [{"Name": "Doodad", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c274250  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,193 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 6, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [8-->] 9, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,194 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 6, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [8-->] 9, request_processed: 6, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,194 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 6, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [8-->] 9, request_processed: 6, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,194 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17240)   										 - 2026-11-21 19:19:08,194 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17240)   										 - 2026-11-21 19:19:08,194 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17240) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,196 - logic_logger - INFO
-..OrderB2bRequest[173] {Update - client} id: 173, CreatedOn: 2026-11-21 19:19:08.193727, CreatedOnDay: 2026-11-21, payload: {"Account": "Tara 1795317548181", "Notes": "behave test", "Items": [{"Name": "Doodad", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c274250  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,196 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 6, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed:  [6-->] 7, request_rejected: 2, request_pending: 1  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,196 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 6, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed:  [6-->] 7, request_rejected: 2, request_pending: 1  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,196 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 6, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed:  [6-->] 7, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,196 - logic_logger - INFO
-..Product[4] {Update - client} id: 4, name: Doodad, count_suppliers: 0, unit_price: 110.0000000000  row: 0x10c2309f0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,196 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 80, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7c80  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,196 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,196 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,196 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [6-->] 7, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [6-->] 7, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [6-->] 7, order_amount: 2200.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10c229bd0  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,197 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 110.0000000000  row: 0x10c229bd0  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,197 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 110.0000000000, unit_price: 110.0000000000  row: 0x10c229bd0  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,197 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 110.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 7, order_amount:  [2200.00-->] 2310.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 7, order_amount:  [2200.00-->] 2310.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 7, order_amount:  [2200.00-->] 2310.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-......Customer[80] {Update - Adjusting customer: balance} id: 80, name: Tara 1795317548181, balance:  [330.0000000000-->] 440.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10c22b150  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,197 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17240)   										 - 2026-11-21 19:19:08,197 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17240)   										 - 2026-11-21 19:19:08,198 - logic_logger - INFO
-..Order[249] {AfterFlush Event} id: 249, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 110.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17240  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,198 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17790) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,203 - logic_logger - INFO
-..Item[370] {Update - client} id: 370, order_id:  [248-->] 249, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c274450  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,203 - logic_logger - INFO
-..Item[370] {Prune Formula: amount [['quantity', 'unit_price']]} id: 370, order_id:  [248-->] 249, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c274450  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,203 - logic_logger - INFO
-....Order[249] {Update - Adjusting order: amount_total, amount_total} id: 249, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [110.0000000000-->] 290.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7140  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,204 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 7, order_amount:  [2310.00-->] 2490.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,204 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 7, order_amount:  [2310.00-->] 2490.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,204 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 7, order_amount:  [2310.00-->] 2490.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,204 - logic_logger - INFO
-......Customer[80] {Update - Adjusting customer: balance} id: 80, name: Tara 1795317548181, balance:  [440.0000000000-->] 620.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10c28f0d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,204 - logic_logger - INFO
-....Order[248] {Update - Adjusting Old order} id: 248, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f70b0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,204 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 7, order_amount:  [2490.0000000000-->] 2310.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,205 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 7, order_amount:  [2490.0000000000-->] 2310.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,205 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 7, order_amount:  [2490.0000000000-->] 2310.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 9, request_processed: 7, request_rejected: 2, request_pending: 0  row: 0x10bf1c5d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,205 - logic_logger - INFO
-......Customer[80] {Update - Adjusting customer: balance} id: 80, name: Tara 1795317548181, balance:  [620.0000000000-->] 440.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10c28f0d0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,205 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17790)   										 - 2026-11-21 19:19:08,205 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17790)   										 - 2026-11-21 19:19:08,205 - logic_logger - INFO
-....Order[249] {AfterFlush Event} id: 249, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [110.0000000000-->] 290.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7140  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,206 - logic_logger - INFO
-....Order[248] {AfterFlush Event} id: 248, notes: behave test, customer_id: 80, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f70b0  session: 0x10bf17790  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,206 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Moving an order to another customer adjusts both balances ✅ (0.03 s)
-&emsp;  Scenario: Moving an order to another customer adjusts both balances  
-&emsp;&emsp;    Given a new customer "Uma" with credit limit 2000  
-&emsp;&emsp;    And a new customer "Vic" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Uma" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    When the order is moved to customer "Vic"  
-&emsp;&emsp;    Then the balance of "Uma" is 0  
-&emsp;&emsp;    And the balance of "Vic" is 330  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Moving an order to another customer adjusts both balances
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Moving an order to another customer adjusts both balances (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10cd25370) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,341 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Move 1795317553337", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c229850  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,341 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.341647, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Move 1795317553337", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c229850  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,341 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [22-->] 23, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,341 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [22-->] 23, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,342 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [22-->] 23, request_processed: 19, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,342 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd25370)   										 - 2026-11-21 19:19:13,342 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd25370)   										 - 2026-11-21 19:19:13,342 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10cd25370) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd39940  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..OrderB2bRequest[187] {Update - client} id: 187, CreatedOn: 2026-11-21 19:19:13.341647, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Move 1795317553337", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c229850  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed:  [19-->] 20, request_rejected: 3, request_pending: 1  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed:  [19-->] 20, request_rejected: 3, request_pending: 1  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed:  [19-->] 20, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 98, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10c22a450  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,345 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10c22a450  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,345 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10c22a450  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,345 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......Customer[98] {Update - Adjusting customer: balance} id: 98, name: Flow Move 1795317553337, balance:  [0E-10-->] 150.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd8e9d0  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd25370)   										 - 2026-11-21 19:19:13,345 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd25370)   										 - 2026-11-21 19:19:13,346 - logic_logger - INFO
-..Order[263] {AfterFlush Event} id: 263, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,346 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10cd248d0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,352 - logic_logger - INFO
-..Order[263] {Update - client} id: 263, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay:  [2026-11-21-->] 2000-01-01  row: 0x10cd347a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,352 - logic_logger - INFO
-....DailyFlow[2000-01-01] {Update - Adjusting daily_flow: order_count, order_count, order_amount, order_amount} day: 2000-01-01, order_count:  [2-->] 3, order_amount:  [300.00-->] 450.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 0, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1f5f0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,352 - logic_logger - INFO
-....DailyFlow[2000-01-01] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2000-01-01, order_count:  [2-->] 3, order_amount:  [300.00-->] 450.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 0, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1f5f0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2000-01-01] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2000-01-01, order_count:  [2-->] 3, order_amount:  [300.00-->] 450.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 0, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1f5f0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting Old daily_flow} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f6a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f6a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f6a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd248d0)   										 - 2026-11-21 19:19:13,353 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd248d0)   										 - 2026-11-21 19:19:13,353 - logic_logger - INFO
-..Order[263] {AfterFlush Event} id: 263, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay:  [2026-11-21-->] 2000-01-01  row: 0x10cd347a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Deleting an order reduces the balance ✅ (0.02 s)
-&emsp;  Scenario: Deleting an order reduces the balance  
-&emsp;&emsp;    Given a new customer "Wen" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Wen" with 1 Gadget  
-&emsp;&emsp;    When the order is deleted  
-&emsp;&emsp;    Then the balance of "Wen" is 0  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Deleting an order reduces the balance
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Deleting an order reduces the balance (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf16580) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,252 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Wen 1795317548248", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bedfbd0  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,252 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.252631, CreatedOnDay: 2026-11-21, payload: {"Account": "Wen 1795317548248", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bedfbd0  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,252 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [10-->] 11, request_processed: 8, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,253 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [10-->] 11, request_processed: 8, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,253 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [10-->] 11, request_processed: 8, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,253 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16580)   										 - 2026-11-21 19:19:08,253 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16580)   										 - 2026-11-21 19:19:08,253 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16580) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,255 - logic_logger - INFO
-..OrderB2bRequest[175] {Update - client} id: 175, CreatedOn: 2026-11-21 19:19:08.252631, CreatedOnDay: 2026-11-21, payload: {"Account": "Wen 1795317548248", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bedfbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,255 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed:  [8-->] 9, request_rejected: 2, request_pending: 1  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,255 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed:  [8-->] 9, request_rejected: 2, request_pending: 1  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,255 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed:  [8-->] 9, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,255 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c231710  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,255 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 83, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7800  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,255 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 83, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,255 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 83, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,255 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [8-->] 9, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [8-->] 9, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [8-->] 9, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bd1a8d0  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,256 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bd1a8d0  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,256 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bd1a8d0  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,256 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 83, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 9, order_amount:  [2640.00-->] 2790.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 9, order_amount:  [2640.00-->] 2790.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 9, order_amount:  [2640.00-->] 2790.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dbd0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-......Customer[83] {Update - Adjusting customer: balance} id: 83, name: Wen 1795317548248, balance:  [0E-10-->] 150.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10be9c0d0  session: 0x10bf16580  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,256 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16580)   										 - 2026-11-21 19:19:08,256 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16580)   										 - 2026-11-21 19:19:08,257 - logic_logger - INFO
-..Order[251] {AfterFlush Event} id: 251, notes: behave test, customer_id: 83, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7800  session: 0x10bf16580  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,257 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,260 - logic_logger - INFO
-..Order[251] {Delete - client} id: 251, notes: behave test, customer_id: 83, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf16be0  ins_upd_dlt: dlt, initial: dlt - 2026-11-21 19:19:08,260 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count, order_amount} day: 2026-11-21, order_count:  [9-->] 8, order_amount:  [2790.00-->] 2640.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,260 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [9-->] 8, order_amount:  [2790.00-->] 2640.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,260 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [9-->] 8, order_amount:  [2790.00-->] 2640.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 11, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,260 - logic_logger - INFO
-....Customer[83] {Update - Adjusting customer: balance} id: 83, name: Wen 1795317548248, balance:  [150.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c22bbd0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,260 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,260 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:08,261 - logic_logger - INFO
-..Order[251] {AfterFlush Event} id: 251, notes: behave test, customer_id: 83, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf16be0  ins_upd_dlt: dlt, initial: dlt - 2026-11-21 19:19:08,262 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Shipping an order removes it from the balance ✅ (0.54 s)
-&emsp;  Scenario: Shipping an order removes it from the balance  
-&emsp;&emsp;    Given a new customer "Xia" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Xia" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    When the order is shipped  
-&emsp;&emsp;    Then the balance of "Xia" is 0  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Shipping an order removes it from the balance
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Shipping an order removes it from the balance (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf17570) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,272 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Xia 1795317548268", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,272 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.273022, CreatedOnDay: 2026-11-21, payload: {"Account": "Xia 1795317548268", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,273 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [11-->] 12, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,273 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [11-->] 12, request_processed: 9, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,273 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [11-->] 12, request_processed: 9, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,273 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17570)   										 - 2026-11-21 19:19:08,273 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17570)   										 - 2026-11-21 19:19:08,273 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17570) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,276 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c232d60  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-..OrderB2bRequest[176] {Update - client} id: 176, CreatedOn: 2026-11-21 19:19:08.273022, CreatedOnDay: 2026-11-21, payload: {"Account": "Xia 1795317548268", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bda0ed0  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed:  [9-->] 10, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed:  [9-->] 10, request_rejected: 2, request_pending: 1  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 8, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed:  [9-->] 10, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 84, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7c80  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,276 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,276 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,276 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [8-->] 9, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [8-->] 9, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,276 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [8-->] 9, order_amount: 2640.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c206b50  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,277 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c206b50  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,277 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c206b50  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,277 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 9, order_amount:  [2640.00-->] 2820.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 9, order_amount:  [2640.00-->] 2820.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 9, order_amount:  [2640.00-->] 2820.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......Customer[84] {Update - Adjusting customer: balance} id: 84, name: Xia 1795317548268, balance:  [0E-10-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10be9c1d0  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bf95750  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,277 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bf95750  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,277 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bf95750  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,277 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 9, order_amount:  [2820.0000000000-->] 2970.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 9, order_amount:  [2820.0000000000-->] 2970.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 9, order_amount:  [2820.0000000000-->] 2970.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 12, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1dd30  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,277 - logic_logger - INFO
-......Customer[84] {Update - Adjusting customer: balance} id: 84, name: Xia 1795317548268, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10be9c1d0  session: 0x10bf17570  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,278 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17570)   										 - 2026-11-21 19:19:08,278 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17570)   										 - 2026-11-21 19:19:08,278 - logic_logger - INFO
-..Order[252] {AfterFlush Event} id: 252, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7c80  session: 0x10bf17570  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,278 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17240) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,282 - logic_logger - INFO
-..Order[252] {Update - client} id: 252, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,282 - logic_logger - INFO
-....Customer[84] {Update - Adjusting customer: balance} id: 84, name: Xia 1795317548268, balance:  [330.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c274350  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,282 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17240)   										 - 2026-11-21 19:19:08,283 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17240)   										 - 2026-11-21 19:19:08,283 - logic_logger - INFO
-..Order[252] {AfterFlush Event} id: 252, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,283 - logic_logger - INFO
-..Order[252] {publish_kafka_message: topic='order_shipping', key={'id': 252}} id: 252, notes: behave test, customer_id: 84, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17240  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,287 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Unshipping an order adds it back to the balance ✅ (0.56 s)
-&emsp;  Scenario: Unshipping an order adds it back to the balance  
-&emsp;&emsp;    Given a new customer "Yan" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Yan" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    And the order is shipped  
-&emsp;&emsp;    When the order is unshipped  
-&emsp;&emsp;    Then the balance of "Yan" is 330  
-
-<details markdown>
-<summary>Rules exercised and logic log (4 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Unshipping an order adds it back to the balance
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Unshipping an order adds it back to the balance (4 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf15480) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,832 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Yan 1795317548812", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c207550  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,832 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:08.832657, CreatedOnDay: 2026-11-21, payload: {"Account": "Yan 1795317548812", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c207550  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,832 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 9, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [12-->] 13, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,833 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 9, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [12-->] 13, request_processed: 10, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,833 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 9, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [12-->] 13, request_processed: 10, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,833 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15480)   										 - 2026-11-21 19:19:08,833 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 19:19:08,834 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf15480) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,838 - logic_logger - INFO
-..OrderB2bRequest[177] {Update - client} id: 177, CreatedOn: 2026-11-21 19:19:08.832657, CreatedOnDay: 2026-11-21, payload: {"Account": "Yan 1795317548812", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c207550  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,838 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 9, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed:  [10-->] 11, request_rejected: 2, request_pending: 1  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,838 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 9, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed:  [10-->] 11, request_rejected: 2, request_pending: 1  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,838 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 9, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed:  [10-->] 11, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,838 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c230670  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,838 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 85, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7530  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,838 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,839 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,839 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [9-->] 10, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,839 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [9-->] 10, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,839 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [9-->] 10, order_amount: 2970.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,839 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c1ba050  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,839 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c1ba050  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,839 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c1ba050  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,839 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,839 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 10, order_amount:  [2970.00-->] 3150.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,839 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 10, order_amount:  [2970.00-->] 3150.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 10, order_amount:  [2970.00-->] 3150.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-......Customer[85] {Update - Adjusting customer: balance} id: 85, name: Yan 1795317548812, balance:  [0E-10-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c1b9dd0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bfc61d0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,840 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bfc61d0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,840 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bfc61d0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,840 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 10, order_amount:  [3150.0000000000-->] 3300.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 10, order_amount:  [3150.0000000000-->] 3300.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 10, order_amount:  [3150.0000000000-->] 3300.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 13, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-......Customer[85] {Update - Adjusting customer: balance} id: 85, name: Yan 1795317548812, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c1b9dd0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,840 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15480)   										 - 2026-11-21 19:19:08,841 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 19:19:08,841 - logic_logger - INFO
-..Order[253] {AfterFlush Event} id: 253, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:08,842 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf17df0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:08,846 - logic_logger - INFO
-..Order[253] {Update - client} id: 253, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6ba0  session: 0x10bf17df0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,846 - logic_logger - INFO
-....Customer[85] {Update - Adjusting customer: balance} id: 85, name: Yan 1795317548812, balance:  [330.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c28d750  session: 0x10bf17df0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,846 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17df0)   										 - 2026-11-21 19:19:08,846 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17df0)   										 - 2026-11-21 19:19:08,847 - logic_logger - INFO
-..Order[253] {AfterFlush Event} id: 253, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6ba0  session: 0x10bf17df0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,847 - logic_logger - INFO
-..Order[253] {publish_kafka_message: topic='order_shipping', key={'id': 253}} id: 253, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f6ba0  session: 0x10bf17df0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:08,850 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf15480) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,357 - logic_logger - INFO
-..Order[253] {Update - client} id: 253, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped:  [2026-11-21-->] None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,358 - logic_logger - INFO
-....Customer[85] {Update - Adjusting customer: balance} id: 85, name: Yan 1795317548812, balance:  [0E-10-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c2754d0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,358 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15480)   										 - 2026-11-21 19:19:09,358 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 19:19:09,359 - logic_logger - INFO
-..Order[253] {AfterFlush Event} id: 253, notes: behave test, customer_id: 85, CreatedOn: 2026-11-21, date_shipped:  [2026-11-21-->] None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf09520  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,359 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Order exactly at the credit limit is accepted ✅ (0.02 s)
+#### Scenario: Order exactly at the credit limit is accepted ✅ (0.01 s)
 &emsp;  Scenario: Order exactly at the credit limit is accepted  
-&emsp;&emsp;    Given a new customer "Zed" with credit limit 300  
-&emsp;&emsp;    When a B2B order is placed for "Zed" with 2 Gadget  
+&emsp;&emsp;    Given a new customer with credit limit 300  
+&emsp;&emsp;    When an order is created with 2 Gadget  
 &emsp;&emsp;    Then the order is accepted  
-&emsp;&emsp;    And the balance of "Zed" is 300  
+&emsp;&emsp;    And the customer balance is 300  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1796,57 +1127,44 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 
 
 **Rules Used** in Scenario: Order exactly at the credit limit is accepted
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
 **Logic Log** in Scenario: Order exactly at the credit limit is accepted (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf15590) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,377 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Zed 1795317549371", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10baddfd0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,377 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:09.377520, CreatedOnDay: 2026-11-21, payload: {"Account": "Zed 1795317549371", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10baddfd0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,377 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 10, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [13-->] 14, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,378 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 10, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [13-->] 14, request_processed: 11, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,378 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 10, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [13-->] 14, request_processed: 11, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,378 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15590)   										 - 2026-11-21 19:19:09,378 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 19:19:09,378 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3130) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,852 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722851, customer_id: 111, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a664b00  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,852 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722851, customer_id: 111, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a664b00  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,852 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722851, customer_id: 111, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664b00  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,852 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [80-->] 81, order_amount: 22200.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,853 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [80-->] 81, order_amount: 22200.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,853 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [80-->] 81, order_amount: 22200.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,853 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3130)   										 - 2026-12-20 16:58:42,853 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3130)   										 - 2026-12-20 16:58:42,853 - logic_logger - INFO
+..Order[204] {AfterFlush Event} id: 204, notes: test order 1797814722851, customer_id: 111, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664b00  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,853 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf15590) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,381 - logic_logger - INFO
-..OrderB2bRequest[178] {Update - client} id: 178, CreatedOn: 2026-11-21 19:19:09.377520, CreatedOnDay: 2026-11-21, payload: {"Account": "Zed 1795317549371", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed:  [False-->] True, error_text: None  row: 0x10baddfd0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,381 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 10, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed:  [11-->] 12, request_rejected: 2, request_pending: 1  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,381 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 10, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed:  [11-->] 12, request_rejected: 2, request_pending: 1  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,381 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 10, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed:  [11-->] 12, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,381 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c231d30  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,381 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 86, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7530  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,381 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 86, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,381 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 86, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,382 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [10-->] 11, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [10-->] 11, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [10-->] 11, order_amount: 3300.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: None  row: 0x10be82550  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,382 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10be82550  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,382 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10be82550  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,382 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 86, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 300.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 11, order_amount:  [3300.00-->] 3600.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 11, order_amount:  [3300.00-->] 3600.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 11, order_amount:  [3300.00-->] 3600.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 14, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1d9c0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-......Customer[86] {Update - Adjusting customer: balance} id: 86, name: Zed 1795317549371, balance:  [0E-10-->] 300.0000000000, credit_limit: 300.0000000000, email: None, email_opt_out: None  row: 0x10bfc6bd0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,382 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15590)   										 - 2026-11-21 19:19:09,383 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 19:19:09,383 - logic_logger - INFO
-..Order[254] {AfterFlush Event} id: 254, notes: behave test, customer_id: 86, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,384 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3350) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,856 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 204, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a29e250  session: 0x10a3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,856 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 204, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a29e250  session: 0x10a3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,857 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 204, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a29e250  session: 0x10a3a3350  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,857 - logic_logger - INFO
+....Order[204] {Update - Adjusting order: amount_total} id: 204, notes: test order 1797814722851, customer_id: 111, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664cb0  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,857 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 81, order_amount:  [22200.00-->] 22500.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,857 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 81, order_amount:  [22200.00-->] 22500.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,857 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 81, order_amount:  [22200.00-->] 22500.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38ef10  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,857 - logic_logger - INFO
+......Customer[111] {Update - Adjusting customer: balance} id: 111, name: Test Customer 1797814722848, balance:  [0E-10-->] 300.0000000000, credit_limit: 300.0000000000, email: None, email_opt_out: None  row: 0x10a68b250  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,857 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3350)   										 - 2026-12-20 16:58:42,857 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3350)   										 - 2026-12-20 16:58:42,858 - logic_logger - INFO
+....Order[204] {AfterFlush Event} id: 204, notes: test order 1797814722851, customer_id: 111, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664cb0  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,858 - logic_logger - INFO
 
 ```
 </details>
@@ -1854,12 +1172,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Order over the credit limit is rejected ✅ (0.02 s)
+#### Scenario: Order over the credit limit is rejected ✅ (0.01 s)
 &emsp;  Scenario: Order over the credit limit is rejected  
-&emsp;&emsp;    Given a new customer "Abe" with credit limit 299  
-&emsp;&emsp;    When a B2B order is placed for "Abe" with 2 Gadget  
-&emsp;&emsp;    Then the order is rejected with "exceeds credit limit"  
-&emsp;&emsp;    And the balance of "Abe" is 0  
+&emsp;&emsp;    Given a new customer with credit limit 100  
+&emsp;&emsp;    When an order is created with 2 Gadget  
+&emsp;&emsp;    Then the order is rejected with "exceeds credit"  
+&emsp;&emsp;    And the customer balance is 0  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -1871,55 +1189,43 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 
 
 **Rules Used** in Scenario: Order over the credit limit is rejected
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Constraint Function: None  
-    8. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
-    10. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+    2. Constraint Customer.credit_limit_check  
+  DailyFlow  
+    3. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    4. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    5. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    6. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
 ```
 **Logic Log** in Scenario: Order over the credit limit is rejected (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,397 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Abe 1795317549392", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10bdbe0d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,397 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:09.398004, CreatedOnDay: 2026-11-21, payload: {"Account": "Abe 1795317549392", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10bdbe0d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,398 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [14-->] 15, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,398 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [14-->] 15, request_processed: 12, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,398 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [14-->] 15, request_processed: 12, request_rejected: 2, request_pending:  [0-->] 1  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,398 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16f10)   										 - 2026-11-21 19:19:09,398 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 19:19:09,399 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,867 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722866, customer_id: 112, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,867 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722866, customer_id: 112, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,867 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722866, customer_id: 112, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,867 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [81-->] 82, order_amount: 22500.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38efc0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,868 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [81-->] 82, order_amount: 22500.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38efc0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,868 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [81-->] 82, order_amount: 22500.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38efc0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,868 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:42,868 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:42,868 - logic_logger - INFO
+..Order[205] {AfterFlush Event} id: 205, notes: test order 1797814722866, customer_id: 112, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,868 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,401 - logic_logger - INFO
-..OrderB2bRequest[179] {Update - client} id: 179, CreatedOn: 2026-11-21 19:19:09.398004, CreatedOnDay: 2026-11-21, payload: {"Account": "Abe 1795317549392", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bdbe0d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,401 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed:  [12-->] 13, request_rejected: 2, request_pending: 1  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,401 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed:  [12-->] 13, request_rejected: 2, request_pending: 1  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,401 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed:  [12-->] 13, request_rejected: 2, request_pending:  [1-->] 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,401 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c232f90  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,401 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 87, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7890  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,401 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 87, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7890  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,401 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 87, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7890  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,402 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [11-->] 12, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed: 13, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [11-->] 12, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed: 13, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [11-->] 12, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed: 13, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: None  row: 0x10bd1ac50  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,402 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10bd1ac50  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,402 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10bd1ac50  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,402 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 87, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 300.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7890  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 12, order_amount:  [3600.00-->] 3900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed: 13, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3600.00-->] 3900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed: 13, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3600.00-->] 3900.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 15, request_processed: 13, request_rejected: 2, request_pending: 0  row: 0x10bf1db20  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-......Customer[87] {Update - Adjusting customer: balance} id: 87, name: Abe 1795317549392, balance:  [0E-10-->] 300.0000000000, credit_limit: 299.0000000000, email: None, email_opt_out: None  row: 0x10c2752d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
-......Customer[87] {Constraint Failure: Customer balance (300.0000000000) exceeds credit limit (299.0000000000)} id: 87, name: Abe 1795317549392, balance:  [0E-10-->] 300.0000000000, credit_limit: 299.0000000000, email: None, email_opt_out: None  row: 0x10c2752d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,402 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2be0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,871 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 205, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a68a850  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,871 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 205, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a68a850  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,871 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 205, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a68a850  session: 0x10a3a2be0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,871 - logic_logger - INFO
+....Order[205] {Update - Adjusting order: amount_total} id: 205, notes: test order 1797814722866, customer_id: 112, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664a70  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,871 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 82, order_amount:  [22500.00-->] 22800.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f280  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,871 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 82, order_amount:  [22500.00-->] 22800.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f280  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,872 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 82, order_amount:  [22500.00-->] 22800.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f280  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,872 - logic_logger - INFO
+......Customer[112] {Update - Adjusting customer: balance} id: 112, name: Test Customer 1797814722863, balance:  [0E-10-->] 300.0000000000, credit_limit: 100.0000000000, email: None, email_opt_out: None  row: 0x10a4177d0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,872 - logic_logger - INFO
+......Customer[112] {Constraint Failure (Customer.credit_limit_check): balance (300.0000000000) exceeds credit (100.0000000000)} id: 112, name: Test Customer 1797814722863, balance:  [0E-10-->] 300.0000000000, credit_limit: 100.0000000000, email: None, email_opt_out: None  row: 0x10a4177d0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,872 - logic_logger - INFO
 
 ```
 </details>
@@ -1927,14 +1233,13 @@ Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 20
 &nbsp;
 &nbsp;
 
-#### Scenario: Raising a quantity over the credit limit is rejected ✅ (0.03 s)
-&emsp;  Scenario: Raising a quantity over the credit limit is rejected  
-&emsp;&emsp;    Given a new customer "Bea" with credit limit 500  
-&emsp;&emsp;    And a B2B order is placed for "Bea" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    When the quantity of the first item is changed to 10  
-&emsp;&emsp;    Then the change is rejected with "exceeds credit limit"  
-&emsp;&emsp;    And the first item amount is 180  
-&emsp;&emsp;    And the balance of "Bea" is 330  
+#### Scenario: Raising an item quantity over the credit limit is rejected ✅ (0.02 s)
+&emsp;  Scenario: Raising an item quantity over the credit limit is rejected  
+&emsp;&emsp;    Given a new customer with credit limit 500  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    When the item quantity is changed to 10  
+&emsp;&emsp;    Then the change is rejected with "exceeds credit"  
+&emsp;&emsp;    And the customer balance is 300  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -1944,79 +1249,752 @@ Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 20
 &nbsp;
 
 
-**Rules Used** in Scenario: Raising a quantity over the credit limit is rejected
+**Rules Used** in Scenario: Raising an item quantity over the credit limit is rejected
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-    8. Constraint Function: None  
-  Item  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
-    10. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+    2. Constraint Customer.credit_limit_check  
+  DailyFlow  
+    3. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    4. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    12. RowEvent Order._send_order_to_shipping()  
+    5. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    6. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    7. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    8. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Raising a quantity over the credit limit is rejected (3 transactions)
+**Logic Log** in Scenario: Raising an item quantity over the credit limit is rejected (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10cd24490) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,420 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Bea 1795317549415", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c206c50  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,421 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:09.421044, CreatedOnDay: 2026-11-21, payload: {"Account": "Bea 1795317549415", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c206c50  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,421 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [15-->] 16, request_processed: 12, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,421 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [15-->] 16, request_processed: 12, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,421 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [15-->] 16, request_processed: 12, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,421 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd24490)   										 - 2026-11-21 19:19:09,421 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24490)   										 - 2026-11-21 19:19:09,422 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3df0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,881 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722880, customer_id: 113, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a666b10  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,881 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722880, customer_id: 113, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,881 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722880, customer_id: 113, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,881 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [82-->] 83, order_amount: 22500.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,882 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [82-->] 83, order_amount: 22500.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,882 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [82-->] 83, order_amount: 22500.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,882 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3df0)   										 - 2026-12-20 16:58:42,882 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3df0)   										 - 2026-12-20 16:58:42,882 - logic_logger - INFO
+..Order[206] {AfterFlush Event} id: 206, notes: test order 1797814722880, customer_id: 113, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,882 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10cd24490) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,424 - logic_logger - INFO
-..OrderB2bRequest[180] {Update - client} id: 180, CreatedOn: 2026-11-21 19:19:09.421044, CreatedOnDay: 2026-11-21, payload: {"Account": "Bea 1795317549415", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c206c50  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,424 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed:  [12-->] 13, request_rejected: 3, request_pending: 1  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,424 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed:  [12-->] 13, request_rejected: 3, request_pending: 1  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 11, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed:  [12-->] 13, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd1c3d0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 88, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd12690  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 88, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd12690  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 88, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd12690  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,425 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [11-->] 12, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [11-->] 12, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [11-->] 12, order_amount: 3600.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c22b4d0  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c22b4d0  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,425 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c22b4d0  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,425 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 88, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12690  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 12, order_amount:  [3600.00-->] 3780.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,425 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3600.00-->] 3780.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3600.00-->] 3780.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-......Customer[88] {Update - Adjusting customer: balance} id: 88, name: Bea 1795317549415, balance:  [0E-10-->] 180.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10c22a850  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bfc6fd0  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,426 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bfc6fd0  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,426 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bfc6fd0  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,426 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 88, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12690  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 12, order_amount:  [3780.0000000000-->] 3930.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3780.0000000000-->] 3930.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3780.0000000000-->] 3930.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eaf0  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-......Customer[88] {Update - Adjusting customer: balance} id: 88, name: Bea 1795317549415, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10c22a850  session: 0x10cd24490  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,426 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd24490)   										 - 2026-11-21 19:19:09,426 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24490)   										 - 2026-11-21 19:19:09,428 - logic_logger - INFO
-..Order[255] {AfterFlush Event} id: 255, notes: behave test, customer_id: 88, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12690  session: 0x10cd24490  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,428 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3f00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,885 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 206, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6bfdd0  session: 0x10a3a3f00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,885 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 206, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6bfdd0  session: 0x10a3a3f00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,885 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 206, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6bfdd0  session: 0x10a3a3f00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,885 - logic_logger - INFO
+....Order[206] {Update - Adjusting order: amount_total} id: 206, notes: test order 1797814722880, customer_id: 113, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,885 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 83, order_amount:  [22500.00-->] 22800.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,885 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 83, order_amount:  [22500.00-->] 22800.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,885 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 83, order_amount:  [22500.00-->] 22800.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,886 - logic_logger - INFO
+......Customer[113] {Update - Adjusting customer: balance} id: 113, name: Test Customer 1797814722877, balance:  [0E-10-->] 300.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10a6e9c50  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,886 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3f00)   										 - 2026-12-20 16:58:42,886 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3f00)   										 - 2026-12-20 16:58:42,886 - logic_logger - INFO
+....Order[206] {AfterFlush Event} id: 206, notes: test order 1797814722880, customer_id: 113, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,886 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,434 - logic_logger - INFO
-..Item[381] {Update - client} id: 381, order_id: 255, product_id: 2, quantity:  [2-->] 10, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10bfc74d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,434 - logic_logger - INFO
-..Item[381] {Formula amount} id: 381, order_id: 255, product_id: 2, quantity:  [2-->] 10, amount:  [180.0000000000-->] 900.0000000000, unit_price: 90.0000000000  row: 0x10bfc74d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
-....Order[255] {Update - Adjusting order: amount_total} id: 255, notes: behave test, customer_id: 88, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [330.0000000000-->] 1050.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12600  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 12, order_amount:  [3930.00-->] 4650.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3930.00-->] 4650.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 12, order_amount:  [3930.00-->] 4650.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 16, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
-......Customer[88] {Update - Adjusting customer: balance} id: 88, name: Bea 1795317549415, balance:  [330.0000000000-->] 1050.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10bda0ed0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
-......Customer[88] {Constraint Failure: Customer balance (1050.0000000000) exceeds credit limit (500.0000000000)} id: 88, name: Bea 1795317549415, balance:  [330.0000000000-->] 1050.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10bda0ed0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,435 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0050) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,889 - logic_logger - INFO
+..Item[282] {Update - client} id: 282, order_id: 206, product_id: 1, quantity:  [2-->] 10, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a689c50  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,889 - logic_logger - INFO
+..Item[282] {Formula amount} id: 282, order_id: 206, product_id: 1, quantity:  [2-->] 10, amount:  [300.0000000000-->] 1500.0000000000, unit_price: 150.0000000000  row: 0x10a689c50  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,889 - logic_logger - INFO
+....Order[206] {Update - Adjusting order: amount_total} id: 206, notes: test order 1797814722880, customer_id: 113, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 1500.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666ba0  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,890 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 83, order_amount:  [22800.00-->] 24000.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,890 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 83, order_amount:  [22800.00-->] 24000.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,890 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 83, order_amount:  [22800.00-->] 24000.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,890 - logic_logger - INFO
+......Customer[113] {Update - Adjusting customer: balance} id: 113, name: Test Customer 1797814722877, balance:  [300.0000000000-->] 1500.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10a6eb850  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,890 - logic_logger - INFO
+......Customer[113] {Constraint Failure (Customer.credit_limit_check): balance (1500.0000000000) exceeds credit (500.0000000000)} id: 113, name: Test Customer 1797814722877, balance:  [300.0000000000-->] 1500.0000000000, credit_limit: 500.0000000000, email: None, email_opt_out: None  row: 0x10a6eb850  session: 0x10a6f0050  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,890 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Changing an item quantity adjusts the totals ✅ (0.02 s)
+&emsp;  Scenario: Changing an item quantity adjusts the totals  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    When the item quantity is changed to 5  
+&emsp;&emsp;    Then the item amount is 750  
+&emsp;&emsp;    And the order total is 750  
+&emsp;&emsp;    And the customer balance is 750  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Changing an item quantity adjusts the totals
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Changing an item quantity adjusts the totals (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a38a0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,899 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722898, customer_id: 114, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a6671d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,899 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a6671d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,899 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a6671d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,899 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [83-->] 84, order_amount: 22800.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,899 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [83-->] 84, order_amount: 22800.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,899 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [83-->] 84, order_amount: 22800.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,900 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a38a0)   										 - 2026-12-20 16:58:42,900 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a38a0)   										 - 2026-12-20 16:58:42,900 - logic_logger - INFO
+..Order[207] {AfterFlush Event} id: 207, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a6671d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,900 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3df0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,902 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 207, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6ea8d0  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,902 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 207, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6ea8d0  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,903 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 207, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6ea8d0  session: 0x10a3a3df0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,903 - logic_logger - INFO
+....Order[207] {Update - Adjusting order: amount_total} id: 207, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6670b0  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,903 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 84, order_amount:  [22800.00-->] 23100.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,903 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 84, order_amount:  [22800.00-->] 23100.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,903 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 84, order_amount:  [22800.00-->] 23100.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,903 - logic_logger - INFO
+......Customer[114] {Update - Adjusting customer: balance} id: 114, name: Test Customer 1797814722895, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6bfbd0  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,903 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3df0)   										 - 2026-12-20 16:58:42,904 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3df0)   										 - 2026-12-20 16:58:42,904 - logic_logger - INFO
+....Order[207] {AfterFlush Event} id: 207, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6670b0  session: 0x10a3a3df0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,904 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a39b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,907 - logic_logger - INFO
+..Item[283] {Update - client} id: 283, order_id: 207, product_id: 1, quantity:  [2-->] 5, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6ea050  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,907 - logic_logger - INFO
+..Item[283] {Formula amount} id: 283, order_id: 207, product_id: 1, quantity:  [2-->] 5, amount:  [300.0000000000-->] 750.0000000000, unit_price: 150.0000000000  row: 0x10a6ea050  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,907 - logic_logger - INFO
+....Order[207] {Update - Adjusting order: amount_total} id: 207, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 750.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,907 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 84, order_amount:  [23100.00-->] 23550.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,908 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 84, order_amount:  [23100.00-->] 23550.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,908 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 84, order_amount:  [23100.00-->] 23550.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,908 - logic_logger - INFO
+......Customer[114] {Update - Adjusting customer: balance} id: 114, name: Test Customer 1797814722895, balance:  [300.0000000000-->] 750.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a65f450  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,908 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a39b0)   										 - 2026-12-20 16:58:42,908 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a39b0)   										 - 2026-12-20 16:58:42,908 - logic_logger - INFO
+....Order[207] {AfterFlush Event} id: 207, notes: test order 1797814722898, customer_id: 114, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 750.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,909 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Changing an item's product re-copies the price ✅ (0.02 s)
+&emsp;  Scenario: Changing an item's product re-copies the price  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    When the item's product is changed to Widget  
+&emsp;&emsp;    Then the item unit price is 90  
+&emsp;&emsp;    And the item amount is 180  
+&emsp;&emsp;    And the order total is 180  
+&emsp;&emsp;    And the customer balance is 180  
+
+_No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Adding an item adjusts the totals ✅ (0.02 s)
+&emsp;  Scenario: Adding an item adjusts the totals  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    When an item with 1 Doodad is added  
+&emsp;&emsp;    Then the order total is 410  
+&emsp;&emsp;    And the customer balance is 410  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Adding an item adjusts the totals
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Adding an item adjusts the totals (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,943 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722942, customer_id: 116, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a666cc0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,943 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a666cc0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,943 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666cc0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,943 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [85-->] 86, order_amount: 23730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,944 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [85-->] 86, order_amount: 23730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,944 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [85-->] 86, order_amount: 23730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,944 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:42,944 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:42,944 - logic_logger - INFO
+..Order[209] {AfterFlush Event} id: 209, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666cc0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,944 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2cf0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,947 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 209, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a68a8d0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,947 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 209, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a68a8d0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,947 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 209, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a68a8d0  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,947 - logic_logger - INFO
+....Order[209] {Update - Adjusting order: amount_total} id: 209, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667020  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,947 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 86, order_amount:  [23730.00-->] 24030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fe30  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,947 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 86, order_amount:  [23730.00-->] 24030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fe30  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,947 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 86, order_amount:  [23730.00-->] 24030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fe30  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,947 - logic_logger - INFO
+......Customer[116] {Update - Adjusting customer: balance} id: 116, name: Test Customer 1797814722939, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6bfa50  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,948 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:42,948 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:42,948 - logic_logger - INFO
+....Order[209] {AfterFlush Event} id: 209, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667020  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,948 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3460) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,951 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 209, product_id: 4, quantity: 1, amount: None, unit_price: None  row: 0x10a4169d0  session: 0x10a3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,951 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 209, product_id: 4, quantity: 1, amount: None, unit_price: 110.0000000000  row: 0x10a4169d0  session: 0x10a3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,951 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 209, product_id: 4, quantity: 1, amount: 110.0000000000, unit_price: 110.0000000000  row: 0x10a4169d0  session: 0x10a3a3460  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,951 - logic_logger - INFO
+....Order[209] {Update - Adjusting order: amount_total} id: 209, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 410.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,951 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 86, order_amount:  [24030.00-->] 24140.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,952 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 86, order_amount:  [24030.00-->] 24140.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,952 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 86, order_amount:  [24030.00-->] 24140.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,952 - logic_logger - INFO
+......Customer[116] {Update - Adjusting customer: balance} id: 116, name: Test Customer 1797814722939, balance:  [300.0000000000-->] 410.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6bfc50  session: 0x10a3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,952 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3460)   										 - 2026-12-20 16:58:42,952 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3460)   										 - 2026-12-20 16:58:42,953 - logic_logger - INFO
+....Order[209] {AfterFlush Event} id: 209, notes: test order 1797814722942, customer_id: 116, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 410.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3460  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,953 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Deleting an item adjusts the totals ✅ (0.02 s)
+&emsp;  Scenario: Deleting an item adjusts the totals  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget and 1 Widget  
+&emsp;&emsp;    When the first item is deleted  
+&emsp;&emsp;    Then the order total is 90  
+&emsp;&emsp;    And the customer balance is 90  
+
+<details markdown>
+<summary>Rules exercised and logic log (4 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Deleting an item adjusts the totals
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Deleting an item adjusts the totals (4 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a3bd0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,962 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722961, customer_id: 117, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a666b10  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,962 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,962 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,962 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [86-->] 87, order_amount: 24140.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f490  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,963 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [86-->] 87, order_amount: 24140.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f490  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,963 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [86-->] 87, order_amount: 24140.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f490  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,963 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3bd0)   										 - 2026-12-20 16:58:42,963 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3bd0)   										 - 2026-12-20 16:58:42,963 - logic_logger - INFO
+..Order[210] {AfterFlush Event} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,963 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a39b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,966 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 210, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6bfcd0  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,966 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 210, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6bfcd0  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,966 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 210, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6bfcd0  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,966 - logic_logger - INFO
+....Order[210] {Update - Adjusting order: amount_total} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6671d0  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,966 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 87, order_amount:  [24140.00-->] 24440.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,967 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 87, order_amount:  [24140.00-->] 24440.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,967 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 87, order_amount:  [24140.00-->] 24440.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,967 - logic_logger - INFO
+......Customer[117] {Update - Adjusting customer: balance} id: 117, name: Test Customer 1797814722959, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6eaad0  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,967 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a39b0)   										 - 2026-12-20 16:58:42,967 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a39b0)   										 - 2026-12-20 16:58:42,967 - logic_logger - INFO
+....Order[210] {AfterFlush Event} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6671d0  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,968 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a38a0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,970 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 210, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10a65f650  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,970 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 210, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10a65f650  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,970 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 210, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10a65f650  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,970 - logic_logger - INFO
+....Order[210] {Update - Adjusting order: amount_total} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 390.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666de0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,971 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 87, order_amount:  [24440.00-->] 24530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,971 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 87, order_amount:  [24440.00-->] 24530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,971 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 87, order_amount:  [24440.00-->] 24530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,971 - logic_logger - INFO
+......Customer[117] {Update - Adjusting customer: balance} id: 117, name: Test Customer 1797814722959, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6e9350  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,971 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a38a0)   										 - 2026-12-20 16:58:42,971 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a38a0)   										 - 2026-12-20 16:58:42,972 - logic_logger - INFO
+....Order[210] {AfterFlush Event} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 390.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666de0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,972 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3f00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,974 - logic_logger - INFO
+..Item[287] {Delete - client} id: 287, order_id: 210, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a68ad50  session: 0x10a3a3f00  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:42,974 - logic_logger - INFO
+....Order[210] {Update - Adjusting order: amount_total} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [390.0000000000-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664b90  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,975 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 87, order_amount:  [24530.00-->] 24230.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,975 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 87, order_amount:  [24530.00-->] 24230.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,975 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 87, order_amount:  [24530.00-->] 24230.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,975 - logic_logger - INFO
+......Customer[117] {Update - Adjusting customer: balance} id: 117, name: Test Customer 1797814722959, balance:  [390.0000000000-->] 90.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a7058d0  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,975 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3f00)   										 - 2026-12-20 16:58:42,975 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3f00)   										 - 2026-12-20 16:58:42,976 - logic_logger - INFO
+....Order[210] {AfterFlush Event} id: 210, notes: test order 1797814722961, customer_id: 117, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [390.0000000000-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664b90  session: 0x10a3a3f00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,976 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Moving an item to another order adjusts both orders ✅ (0.03 s)
+&emsp;  Scenario: Moving an item to another order adjusts both orders  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget and 1 Widget  
+&emsp;&emsp;    And a second unshipped order with 1 Doodad  
+&emsp;&emsp;    When the first item is moved to the second order  
+&emsp;&emsp;    Then the order total is 90  
+&emsp;&emsp;    And the second order total is 410  
+&emsp;&emsp;    And the customer balance is 500  
+
+<details markdown>
+<summary>Rules exercised and logic log (6 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Moving an item to another order adjusts both orders
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Moving an item to another order adjusts both orders (6 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a6f0380) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,985 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722984, customer_id: 118, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a666f90  session: 0x10a6f0380  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,985 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a666f90  session: 0x10a6f0380  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,985 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666f90  session: 0x10a6f0380  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,985 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [87-->] 88, order_amount: 24230.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a6f0380  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,985 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [87-->] 88, order_amount: 24230.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a6f0380  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,986 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [87-->] 88, order_amount: 24230.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a6f0380  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,986 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0380)   										 - 2026-12-20 16:58:42,986 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0380)   										 - 2026-12-20 16:58:42,986 - logic_logger - INFO
+..Order[211] {AfterFlush Event} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666f90  session: 0x10a6f0380  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,986 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f0270) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,989 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 211, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a361350  session: 0x10a6f0270  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,989 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 211, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a361350  session: 0x10a6f0270  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,989 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 211, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a361350  session: 0x10a6f0270  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,989 - logic_logger - INFO
+....Order[211] {Update - Adjusting order: amount_total} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666f00  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,989 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 88, order_amount:  [24230.00-->] 24530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f1d0  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,989 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 88, order_amount:  [24230.00-->] 24530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f1d0  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,989 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 88, order_amount:  [24230.00-->] 24530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f1d0  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,989 - logic_logger - INFO
+......Customer[118] {Update - Adjusting customer: balance} id: 118, name: Test Customer 1797814722981, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a705950  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,990 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0270)   										 - 2026-12-20 16:58:42,990 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0270)   										 - 2026-12-20 16:58:42,990 - logic_logger - INFO
+....Order[211] {AfterFlush Event} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666f00  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,990 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a38a0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,993 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 211, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10a6e83d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,993 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 211, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10a6e83d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,993 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 211, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10a6e83d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,993 - logic_logger - INFO
+....Order[211] {Update - Adjusting order: amount_total} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 390.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666f90  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,993 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 88, order_amount:  [24530.00-->] 24620.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,994 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 88, order_amount:  [24530.00-->] 24620.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,994 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 88, order_amount:  [24530.00-->] 24620.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fd80  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,994 - logic_logger - INFO
+......Customer[118] {Update - Adjusting customer: balance} id: 118, name: Test Customer 1797814722981, balance:  [300.0000000000-->] 390.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6eab50  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,994 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a38a0)   										 - 2026-12-20 16:58:42,994 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a38a0)   										 - 2026-12-20 16:58:42,995 - logic_logger - INFO
+....Order[211] {AfterFlush Event} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 390.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666f90  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,995 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a39b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:42,997 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814722996, customer_id: 118, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667140  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,997 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667140  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,997 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667140  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,997 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [88-->] 89, order_amount: 24620.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,998 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [88-->] 89, order_amount: 24620.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,998 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [88-->] 89, order_amount: 24620.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38c310  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:42,998 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a39b0)   										 - 2026-12-20 16:58:42,998 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a39b0)   										 - 2026-12-20 16:58:42,998 - logic_logger - INFO
+..Order[212] {AfterFlush Event} id: 212, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667140  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:42,998 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3bd0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,001 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 212, product_id: 4, quantity: 1, amount: None, unit_price: None  row: 0x10a6eb4d0  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,001 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 212, product_id: 4, quantity: 1, amount: None, unit_price: 110.0000000000  row: 0x10a6eb4d0  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,001 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 212, product_id: 4, quantity: 1, amount: 110.0000000000, unit_price: 110.0000000000  row: 0x10a6eb4d0  session: 0x10a3a3bd0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,001 - logic_logger - INFO
+....Order[212] {Update - Adjusting order: amount_total} id: 212, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 110.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664b00  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,001 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 89, order_amount:  [24620.00-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,001 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 89, order_amount:  [24620.00-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,002 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 89, order_amount:  [24620.00-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fc20  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,002 - logic_logger - INFO
+......Customer[118] {Update - Adjusting customer: balance} id: 118, name: Test Customer 1797814722981, balance:  [390.0000000000-->] 500.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6bfb50  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,002 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3bd0)   										 - 2026-12-20 16:58:43,002 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3bd0)   										 - 2026-12-20 16:58:43,002 - logic_logger - INFO
+....Order[212] {AfterFlush Event} id: 212, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 110.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664b00  session: 0x10a3a3bd0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,002 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2be0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,006 - logic_logger - INFO
+..Item[289] {Update - client} id: 289, order_id:  [211-->] 212, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6eabd0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+..Item[289] {Prune Formula: amount [['quantity', 'unit_price']]} id: 289, order_id:  [211-->] 212, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6eabd0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+....Order[212] {Update - Adjusting order: amount_total, amount_total} id: 212, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [110.0000000000-->] 410.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664b90  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 89, order_amount:  [24730.00-->] 25030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 89, order_amount:  [24730.00-->] 25030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 89, order_amount:  [24730.00-->] 25030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+......Customer[118] {Update - Adjusting customer: balance} id: 118, name: Test Customer 1797814722981, balance:  [500.0000000000-->] 800.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a68a250  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,006 - logic_logger - INFO
+....Order[211] {Update - Adjusting Old order} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [390.0000000000-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666de0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,007 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 89, order_amount:  [25030.0000000000-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,007 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 89, order_amount:  [25030.0000000000-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,007 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 89, order_amount:  [25030.0000000000-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fee0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,007 - logic_logger - INFO
+......Customer[118] {Update - Adjusting customer: balance} id: 118, name: Test Customer 1797814722981, balance:  [800.0000000000-->] 500.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a68a250  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,007 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2be0)   										 - 2026-12-20 16:58:43,007 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2be0)   										 - 2026-12-20 16:58:43,008 - logic_logger - INFO
+....Order[212] {AfterFlush Event} id: 212, notes: test order 1797814722996, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [110.0000000000-->] 410.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664b90  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,008 - logic_logger - INFO
+....Order[211] {AfterFlush Event} id: 211, notes: test order 1797814722984, customer_id: 118, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [390.0000000000-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666de0  session: 0x10a3a2be0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,008 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Deleting an order reduces the balance ✅ (0.02 s)
+&emsp;  Scenario: Deleting an order reduces the balance  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    When the order is deleted  
+&emsp;&emsp;    Then the customer balance is 0  
+
+<details markdown>
+<summary>Rules exercised and logic log (4 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Deleting an order reduces the balance
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Deleting an order reduces the balance (4 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a2cf0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,020 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814723019, customer_id: 119, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a664c20  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,020 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,020 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,020 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [89-->] 90, order_amount: 24730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,020 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [89-->] 90, order_amount: 24730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,020 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [89-->] 90, order_amount: 24730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a2cf0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,020 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:43,021 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2cf0)   										 - 2026-12-20 16:58:43,021 - logic_logger - INFO
+..Order[213] {AfterFlush Event} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a2cf0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,021 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,023 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 213, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6bf5d0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,024 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 213, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6bf5d0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,024 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 213, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6bf5d0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,024 - logic_logger - INFO
+....Order[213] {Update - Adjusting order: amount_total} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,024 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 90, order_amount:  [24730.00-->] 25030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fe30  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,024 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 90, order_amount:  [24730.00-->] 25030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fe30  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,024 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 90, order_amount:  [24730.00-->] 25030.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fe30  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,024 - logic_logger - INFO
+......Customer[119] {Update - Adjusting customer: balance} id: 119, name: Test Customer 1797814723016, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a705ad0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,025 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:43,025 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:43,025 - logic_logger - INFO
+....Order[213] {AfterFlush Event} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,025 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2470) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,028 - logic_logger - INFO
+..Item[292] {Delete - client} id: 292, order_id: 213, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6ebad0  session: 0x10a3a2470  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:43,028 - logic_logger - INFO
+....Order[213] {Update - Adjusting order: amount_total} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,028 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 90, order_amount:  [25030.00-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,028 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 90, order_amount:  [25030.00-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,029 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 90, order_amount:  [25030.00-->] 24730.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,029 - logic_logger - INFO
+......Customer[119] {Update - Adjusting customer: balance} id: 119, name: Test Customer 1797814723016, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a7069d0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,029 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2470)   										 - 2026-12-20 16:58:43,029 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2470)   										 - 2026-12-20 16:58:43,029 - logic_logger - INFO
+....Order[213] {AfterFlush Event} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,029 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f0380) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,031 - logic_logger - INFO
+..Order[213] {Delete - client} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a667020  session: 0x10a6f0380  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:43,031 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [90-->] 89, order_amount: 24730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f3e0  session: 0x10a6f0380  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,032 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [90-->] 89, order_amount: 24730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f3e0  session: 0x10a6f0380  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,032 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [90-->] 89, order_amount: 24730.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38f3e0  session: 0x10a6f0380  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,032 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0380)   										 - 2026-12-20 16:58:43,032 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0380)   										 - 2026-12-20 16:58:43,034 - logic_logger - INFO
+..Order[213] {AfterFlush Event} id: 213, notes: test order 1797814723019, customer_id: 119, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a667020  session: 0x10a6f0380  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:43,034 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Moving an order to another customer adjusts both balances ✅ (0.02 s)
+&emsp;  Scenario: Moving an order to another customer adjusts both balances  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    And a second new customer with credit limit 2000  
+&emsp;&emsp;    When the order is moved to the second customer  
+&emsp;&emsp;    Then the customer balance is 0  
+&emsp;&emsp;    And the second customer balance is 300  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Moving an order to another customer adjusts both balances
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Moving an order to another customer adjusts both balances (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a6f0f30) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,924 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814725923, customer_id: 132, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,924 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,924 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,924 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d020  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,924 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d020  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,924 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d020  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,924 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0f30)   										 - 2026-12-20 16:58:45,924 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0f30)   										 - 2026-12-20 16:58:45,925 - logic_logger - INFO
+..Order[224] {AfterFlush Event} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,925 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f1150) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,927 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 224, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a4177d0  session: 0x10a6f1150  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,927 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 224, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a4177d0  session: 0x10a6f1150  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,928 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 224, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a4177d0  session: 0x10a6f1150  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,928 - logic_logger - INFO
+....Order[224] {Update - Adjusting order: amount_total} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e97f0  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......Customer[132] {Update - Adjusting customer: balance} id: 132, name: Test Customer 1797814725920, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a688c50  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1150)   										 - 2026-12-20 16:58:45,928 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1150)   										 - 2026-12-20 16:58:45,929 - logic_logger - INFO
+....Order[224] {AfterFlush Event} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e97f0  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,929 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f0490) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,935 - logic_logger - INFO
+..Order[224] {Update - client} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay:  [2026-12-20-->] 2001-01-01  row: 0x10b0e9520  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,935 - logic_logger - INFO
+....DailyFlow[2001-01-01] {Update - Adjusting daily_flow: order_count, order_count, order_amount, order_amount} day: 2001-01-01, order_count:  [3-->] 4, order_amount:  [900.00-->] 1200.0000000000, message_received_count: 0, message_processed_count: 0, message_rejected_count: 0, message_pending_count: 0, request_received_count: 0, request_processed_count: 0, request_rejected_count: 0, request_pending_count: 0  row: 0x10a73cec0  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2001-01-01] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2001-01-01, order_count:  [3-->] 4, order_amount:  [900.00-->] 1200.0000000000, message_received_count: 0, message_processed_count: 0, message_rejected_count: 0, message_pending_count: 0, request_received_count: 0, request_processed_count: 0, request_rejected_count: 0, request_pending_count: 0  row: 0x10a73cec0  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2001-01-01] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2001-01-01, order_count:  [3-->] 4, order_amount:  [900.00-->] 1200.0000000000, message_received_count: 0, message_processed_count: 0, message_rejected_count: 0, message_pending_count: 0, request_received_count: 0, request_processed_count: 0, request_rejected_count: 0, request_pending_count: 0  row: 0x10a73cec0  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting Old daily_flow} day: 2026-12-20, order_count:  [99-->] 98, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 98, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 98, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0490)   										 - 2026-12-20 16:58:45,936 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0490)   										 - 2026-12-20 16:58:45,937 - logic_logger - INFO
+..Order[224] {AfterFlush Event} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay:  [2026-12-20-->] 2001-01-01  row: 0x10b0e9520  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,937 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Shipping an order removes it from the balance ✅ (0.03 s)
+&emsp;  Scenario: Shipping an order removes it from the balance  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    When the order is shipped  
+&emsp;&emsp;    Then the customer balance is 0  
+
+<details markdown>
+<summary>Rules exercised and logic log (3 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Shipping an order removes it from the balance
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Shipping an order removes it from the balance (3 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a39b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,063 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814723062, customer_id: 122, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a666e70  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,063 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,063 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,063 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [90-->] 91, order_amount: 25030.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,064 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [90-->] 91, order_amount: 25030.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,064 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [90-->] 91, order_amount: 25030.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fb70  session: 0x10a3a39b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,064 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a39b0)   										 - 2026-12-20 16:58:43,064 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a39b0)   										 - 2026-12-20 16:58:43,064 - logic_logger - INFO
+..Order[215] {AfterFlush Event} id: 215, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a666e70  session: 0x10a3a39b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,064 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a38a0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,067 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 215, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6bf1d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,067 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 215, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6bf1d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,067 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 215, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6bf1d0  session: 0x10a3a38a0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,067 - logic_logger - INFO
+....Order[215] {Update - Adjusting order: amount_total} id: 215, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6670b0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,067 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 91, order_amount:  [25030.00-->] 25330.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,068 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 91, order_amount:  [25030.00-->] 25330.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,068 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 91, order_amount:  [25030.00-->] 25330.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a38fcd0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,068 - logic_logger - INFO
+......Customer[122] {Update - Adjusting customer: balance} id: 122, name: Test Customer 1797814723060, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a3600d0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,068 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a38a0)   										 - 2026-12-20 16:58:43,068 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a38a0)   										 - 2026-12-20 16:58:43,068 - logic_logger - INFO
+....Order[215] {AfterFlush Event} id: 215, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6670b0  session: 0x10a3a38a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,069 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3350) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,072 - logic_logger - INFO
+..Order[215] {Update - client} id: 215, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,072 - logic_logger - INFO
+....Customer[122] {Update - Adjusting customer: balance} id: 122, name: Test Customer 1797814723060, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a707450  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,073 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3350)   										 - 2026-12-20 16:58:43,073 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3350)   										 - 2026-12-20 16:58:43,073 - logic_logger - INFO
+..Order[215] {AfterFlush Event} id: 215, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,073 - logic_logger - INFO
+..Order[215] {publish_kafka_message: topic='order_shipping', key={'id': 215}} id: 215, notes: test order 1797814723062, customer_id: 122, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a666b10  session: 0x10a3a3350  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,082 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Unshipping an order adds it back to the balance ✅ (0.03 s)
+&emsp;  Scenario: Unshipping an order adds it back to the balance  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
+&emsp;&emsp;    And the order is shipped  
+&emsp;&emsp;    When the order is unshipped  
+&emsp;&emsp;    Then the customer balance is 300  
+
+<details markdown>
+<summary>Rules exercised and logic log (4 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Unshipping an order adds it back to the balance
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Unshipping an order adds it back to the balance (4 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,090 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814723089, customer_id: 123, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,090 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,090 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,090 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [91-->] 92, order_amount: 25330.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,091 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [91-->] 92, order_amount: 25330.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,091 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [91-->] 92, order_amount: 25330.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,091 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:43,091 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:43,091 - logic_logger - INFO
+..Order[216] {AfterFlush Event} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,091 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a2470) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,094 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 216, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6bf5d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,094 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 216, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6bf5d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,094 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 216, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6bf5d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,095 - logic_logger - INFO
+....Order[216] {Update - Adjusting order: amount_total} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667890  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,095 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 92, order_amount:  [25330.00-->] 25630.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c3c0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,095 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 92, order_amount:  [25330.00-->] 25630.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c3c0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,095 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 92, order_amount:  [25330.00-->] 25630.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c3c0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,095 - logic_logger - INFO
+......Customer[123] {Update - Adjusting customer: balance} id: 123, name: Test Customer 1797814723087, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a706f50  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,095 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2470)   										 - 2026-12-20 16:58:43,095 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2470)   										 - 2026-12-20 16:58:43,096 - logic_logger - INFO
+....Order[216] {AfterFlush Event} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667890  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,096 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f08d0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,099 - logic_logger - INFO
+..Order[216] {Update - client} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667650  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,099 - logic_logger - INFO
+....Customer[123] {Update - Adjusting customer: balance} id: 123, name: Test Customer 1797814723087, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a705750  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,099 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f08d0)   										 - 2026-12-20 16:58:43,099 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f08d0)   										 - 2026-12-20 16:58:43,099 - logic_logger - INFO
+..Order[216] {AfterFlush Event} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667650  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,099 - logic_logger - INFO
+..Order[216] {publish_kafka_message: topic='order_shipping', key={'id': 216}} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667650  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,106 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f06b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,109 - logic_logger - INFO
+..Order[216] {Update - client} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped:  [2026-12-20-->] None, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667920  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,109 - logic_logger - INFO
+....Customer[123] {Update - Adjusting customer: balance} id: 123, name: Test Customer 1797814723087, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c4a50  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,109 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f06b0)   										 - 2026-12-20 16:58:43,109 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f06b0)   										 - 2026-12-20 16:58:43,109 - logic_logger - INFO
+..Order[216] {AfterFlush Event} id: 216, notes: test order 1797814723089, customer_id: 123, CreatedOn: 2026-12-20, date_shipped:  [2026-12-20-->] None, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667920  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,109 - logic_logger - INFO
 
 ```
 </details>
@@ -2029,13 +2007,12 @@ Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 20
 &nbsp;
 &nbsp;
 
-#### Scenario: Shipping an order publishes the shipping message ✅ (0.53 s)
-&emsp;  Scenario: Shipping an order publishes the shipping message  
-&emsp;&emsp;    Given a new customer "Ship Cust" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Ship Cust" with 2 Widget and 1 Gadget  
+#### Scenario: Shipping an order publishes it to order_shipping ✅ (0.52 s)
+&emsp;  Scenario: Shipping an order publishes it to order_shipping  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
 &emsp;&emsp;    When the order is shipped  
-&emsp;&emsp;    Then an order_shipping message is published for the order  
-&emsp;&emsp;    And the message has the order_shipping shape with total 330 and 2 items  
+&emsp;&emsp;    Then the order is published to order_shipping once  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -2045,76 +2022,55 @@ Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 20
 &nbsp;
 
 
-**Rules Used** in Scenario: Shipping an order publishes the shipping message
+**Rules Used** in Scenario: Shipping an order publishes it to order_shipping
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Shipping an order publishes the shipping message (3 transactions)
+**Logic Log** in Scenario: Shipping an order publishes it to order_shipping (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf15590) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,452 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Ship Cust 1795317549448", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10cd1a7d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,452 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:09.452795, CreatedOnDay: 2026-11-21, payload: {"Account": "Ship Cust 1795317549448", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10cd1a7d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,452 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 12, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [16-->] 17, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,453 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 12, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [16-->] 17, request_processed: 13, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,453 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 12, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [16-->] 17, request_processed: 13, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,453 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15590)   										 - 2026-11-21 19:19:09,453 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 19:19:09,453 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0af0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,117 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814723116, customer_id: 124, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667ad0  session: 0x10a6f0af0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,117 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667ad0  session: 0x10a6f0af0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,118 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667ad0  session: 0x10a6f0af0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,118 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [92-->] 93, order_amount: 25630.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c310  session: 0x10a6f0af0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,118 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [92-->] 93, order_amount: 25630.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c310  session: 0x10a6f0af0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,118 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [92-->] 93, order_amount: 25630.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c310  session: 0x10a6f0af0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,118 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0af0)   										 - 2026-12-20 16:58:43,118 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0af0)   										 - 2026-12-20 16:58:43,119 - logic_logger - INFO
+..Order[217] {AfterFlush Event} id: 217, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667ad0  session: 0x10a6f0af0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,119 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf15590) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,456 - logic_logger - INFO
-..OrderB2bRequest[181] {Update - client} id: 181, CreatedOn: 2026-11-21 19:19:09.452795, CreatedOnDay: 2026-11-21, payload: {"Account": "Ship Cust 1795317549448", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10cd1a7d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,456 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 12, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed:  [13-->] 14, request_rejected: 3, request_pending: 1  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,456 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 12, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed:  [13-->] 14, request_rejected: 3, request_pending: 1  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,456 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 12, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed:  [13-->] 14, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,456 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd39a20  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 89, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd34b90  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,457 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd34b90  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,457 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd34b90  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,457 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [12-->] 13, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [12-->] 13, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [12-->] 13, order_amount: 3930.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10be8fcd0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,457 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10be8fcd0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,457 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10be8fcd0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,457 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b90  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 13, order_amount:  [3930.00-->] 4110.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 13, order_amount:  [3930.00-->] 4110.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 13, order_amount:  [3930.00-->] 4110.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,457 - logic_logger - INFO
-......Customer[89] {Update - Adjusting customer: balance} id: 89, name: Ship Cust 1795317549448, balance:  [0E-10-->] 180.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c206b50  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,458 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10be9e3d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,458 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10be9e3d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,458 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10be9e3d0  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,458 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b90  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,458 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 13, order_amount:  [4110.0000000000-->] 4260.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,458 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 13, order_amount:  [4110.0000000000-->] 4260.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,458 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 13, order_amount:  [4110.0000000000-->] 4260.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 17, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f1d0  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,458 - logic_logger - INFO
-......Customer[89] {Update - Adjusting customer: balance} id: 89, name: Ship Cust 1795317549448, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c206b50  session: 0x10bf15590  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,458 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15590)   										 - 2026-11-21 19:19:09,458 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15590)   										 - 2026-11-21 19:19:09,459 - logic_logger - INFO
-..Order[256] {AfterFlush Event} id: 256, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b90  session: 0x10bf15590  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,459 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,121 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 217, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a7078d0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,121 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 217, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a7078d0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,122 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 217, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a7078d0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,122 - logic_logger - INFO
+....Order[217] {Update - Adjusting order: amount_total} id: 217, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a3e2180  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,122 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 93, order_amount:  [25630.00-->] 25930.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,122 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 93, order_amount:  [25630.00-->] 25930.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,122 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 93, order_amount:  [25630.00-->] 25930.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,122 - logic_logger - INFO
+......Customer[124] {Update - Adjusting customer: balance} id: 124, name: Test Customer 1797814723114, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6e8850  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,122 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:43,123 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:43,123 - logic_logger - INFO
+....Order[217] {AfterFlush Event} id: 217, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a3e2180  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,123 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf15480) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,462 - logic_logger - INFO
-..Order[256] {Update - client} id: 256, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12600  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,462 - logic_logger - INFO
-....Customer[89] {Update - Adjusting customer: balance} id: 89, name: Ship Cust 1795317549448, balance:  [330.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c2298d0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,463 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15480)   										 - 2026-11-21 19:19:09,463 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 19:19:09,463 - logic_logger - INFO
-..Order[256] {AfterFlush Event} id: 256, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12600  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,463 - logic_logger - INFO
-..Order[256] {publish_kafka_message: topic='order_shipping', key={'id': 256}} id: 256, notes: behave test, customer_id: 89, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd12600  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,465 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,126 - logic_logger - INFO
+..Order[217] {Update - client} id: 217, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667c80  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,126 - logic_logger - INFO
+....Customer[124] {Update - Adjusting customer: balance} id: 124, name: Test Customer 1797814723114, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a6eba50  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,126 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:43,126 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:43,127 - logic_logger - INFO
+..Order[217] {AfterFlush Event} id: 217, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667c80  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,127 - logic_logger - INFO
+..Order[217] {publish_kafka_message: topic='order_shipping', key={'id': 217}} id: 217, notes: test order 1797814723116, customer_id: 124, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667c80  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,128 - logic_logger - INFO
 
 ```
 </details>
@@ -2122,12 +2078,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Changing an order without shipping it publishes nothing ✅ (0.54 s)
-&emsp;  Scenario: Changing an order without shipping it publishes nothing  
-&emsp;&emsp;    Given a new customer "Noship Cust" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Noship Cust" with 1 Gadget  
-&emsp;&emsp;    When the order notes are changed  
-&emsp;&emsp;    Then no order_shipping message is published for the order  
+#### Scenario: An unshipped order is not published ✅ (0.54 s)
+&emsp;  Scenario: An unshipped order is not published  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    When an order is created with 2 Gadget  
+&emsp;&emsp;    And the order notes are changed  
+&emsp;&emsp;    Then the order is not published to order_shipping  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -2137,66 +2093,53 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: Changing an order without shipping it publishes nothing
+**Rules Used** in Scenario: An unshipped order is not published
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Changing an order without shipping it publishes nothing (3 transactions)
+**Logic Log** in Scenario: An unshipped order is not published (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,991 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Noship Cust 1795317549981", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c207e50  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,991 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:09.991767, CreatedOnDay: 2026-11-21, payload: {"Account": "Noship Cust 1795317549981", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c207e50  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,991 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 13, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [17-->] 18, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,992 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 13, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [17-->] 18, request_processed: 14, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,992 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 13, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [17-->] 18, request_processed: 14, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,992 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16f10)   										 - 2026-11-21 19:19:09,992 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 19:19:09,993 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f06b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,654 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814723652, customer_id: 125, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667920  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,654 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814723652, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667920  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,655 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814723652, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667920  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,655 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [93-->] 94, order_amount: 25930.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c3c0  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,656 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [93-->] 94, order_amount: 25930.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c3c0  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,656 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [93-->] 94, order_amount: 25930.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c3c0  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,656 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f06b0)   										 - 2026-12-20 16:58:43,656 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f06b0)   										 - 2026-12-20 16:58:43,657 - logic_logger - INFO
+..Order[218] {AfterFlush Event} id: 218, notes: test order 1797814723652, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667920  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,657 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:09,996 - logic_logger - INFO
-..OrderB2bRequest[182] {Update - client} id: 182, CreatedOn: 2026-11-21 19:19:09.991767, CreatedOnDay: 2026-11-21, payload: {"Account": "Noship Cust 1795317549981", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c207e50  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,996 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 13, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed:  [14-->] 15, request_rejected: 3, request_pending: 1  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,997 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 13, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed:  [14-->] 15, request_rejected: 3, request_pending: 1  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,997 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 13, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed:  [14-->] 15, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,997 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c2329e0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,997 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 90, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10bf0b2f0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,997 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 90, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,997 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 90, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,997 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [13-->] 14, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [13-->] 14, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [13-->] 14, order_amount: 4260.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bdbe0d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,998 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bdbe0d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,998 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bdbe0d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:09,998 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 90, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 14, order_amount:  [4260.00-->] 4410.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 14, order_amount:  [4260.00-->] 4410.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 14, order_amount:  [4260.00-->] 4410.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 18, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1f280  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,998 - logic_logger - INFO
-......Customer[90] {Update - Adjusting customer: balance} id: 90, name: Noship Cust 1795317549981, balance:  [0E-10-->] 150.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c1b98d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:09,999 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16f10)   										 - 2026-11-21 19:19:09,999 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 19:19:10,000 - logic_logger - INFO
-..Order[257] {AfterFlush Event} id: 257, notes: behave test, customer_id: 90, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,000 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f08d0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,662 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 218, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a414ed0  session: 0x10a6f08d0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,662 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 218, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a414ed0  session: 0x10a6f08d0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,663 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 218, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a414ed0  session: 0x10a6f08d0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:43,663 - logic_logger - INFO
+....Order[218] {Update - Adjusting order: amount_total} id: 218, notes: test order 1797814723652, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6679b0  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,663 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 94, order_amount:  [25930.00-->] 26230.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c470  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,663 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 94, order_amount:  [25930.00-->] 26230.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c470  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,664 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 94, order_amount:  [25930.00-->] 26230.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c470  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,664 - logic_logger - INFO
+......Customer[125] {Update - Adjusting customer: balance} id: 125, name: Test Customer 1797814723642, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a68b650  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,664 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f08d0)   										 - 2026-12-20 16:58:43,664 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f08d0)   										 - 2026-12-20 16:58:43,665 - logic_logger - INFO
+....Order[218] {AfterFlush Event} id: 218, notes: test order 1797814723652, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6679b0  session: 0x10a6f08d0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,665 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf17f00) (sqlalchemy before_flush)			 - 2026-11-21 19:19:10,007 - logic_logger - INFO
-..Order[257] {Update - client} id: 257, notes:  [behave test-->] edited 1795317550004, customer_id: 90, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,007 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17f00)   										 - 2026-11-21 19:19:10,007 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17f00)   										 - 2026-11-21 19:19:10,008 - logic_logger - INFO
-..Order[257] {AfterFlush Event} id: 257, notes:  [behave test-->] edited 1795317550004, customer_id: 90, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7a40  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,008 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0270) (sqlalchemy before_flush)			 - 2026-12-20 16:58:43,670 - logic_logger - INFO
+..Order[218] {Update - client} id: 218, notes:  [test order 1797814723652-->] changed notes 1797814723668, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667a40  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,670 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0270)   										 - 2026-12-20 16:58:43,670 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0270)   										 - 2026-12-20 16:58:43,671 - logic_logger - INFO
+..Order[218] {AfterFlush Event} id: 218, notes:  [test order 1797814723652-->] changed notes 1797814723668, customer_id: 125, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667a40  session: 0x10a6f0270  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:43,671 - logic_logger - INFO
 
 ```
 </details>
@@ -2204,13 +2147,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17f00)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Changing an already shipped order does not publish again ✅ (1.1 s)
-&emsp;  Scenario: Changing an already shipped order does not publish again  
-&emsp;&emsp;    Given a new customer "Reship Cust" with credit limit 2000  
-&emsp;&emsp;    And a B2B order is placed for "Reship Cust" with 1 Gadget  
+#### Scenario: Changing a shipped order does not publish it again ✅ (0.55 s)
+&emsp;  Scenario: Changing a shipped order does not publish it again  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
 &emsp;&emsp;    And the order is shipped  
 &emsp;&emsp;    When the order notes are changed  
-&emsp;&emsp;    Then exactly one order_shipping message is published for the order  
+&emsp;&emsp;    Then the order is published to order_shipping once  
 
 <details markdown>
 <summary>Rules exercised and logic log (4 transactions)</summary>
@@ -2220,75 +2163,62 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17f00)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: Changing an already shipped order does not publish again
+**Rules Used** in Scenario: Changing a shipped order does not publish it again
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Changing an already shipped order does not publish again (4 transactions)
+**Logic Log** in Scenario: Changing a shipped order does not publish it again (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10cd247c0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:10,532 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Reship Cust 1795317550522", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c1b92d0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,532 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:10.532504, CreatedOnDay: 2026-11-21, payload: {"Account": "Reship Cust 1795317550522", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c1b92d0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,532 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 14, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [18-->] 19, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,533 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 14, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [18-->] 19, request_processed: 15, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,533 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 14, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received:  [18-->] 19, request_processed: 15, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,533 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd247c0)   										 - 2026-11-21 19:19:10,533 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd247c0)   										 - 2026-11-21 19:19:10,534 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f1040) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,197 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814724194, customer_id: 126, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667890  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,197 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667890  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,197 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667890  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,197 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [94-->] 95, order_amount: 26230.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c520  session: 0x10a6f1040  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,198 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [94-->] 95, order_amount: 26230.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c520  session: 0x10a6f1040  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,198 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [94-->] 95, order_amount: 26230.00, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c520  session: 0x10a6f1040  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,198 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1040)   										 - 2026-12-20 16:58:44,198 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1040)   										 - 2026-12-20 16:58:44,199 - logic_logger - INFO
+..Order[219] {AfterFlush Event} id: 219, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667890  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,199 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10cd247c0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:10,537 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd397f0  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,537 - logic_logger - INFO
-..OrderB2bRequest[183] {Update - client} id: 183, CreatedOn: 2026-11-21 19:19:10.532504, CreatedOnDay: 2026-11-21, payload: {"Account": "Reship Cust 1795317550522", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c1b92d0  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,538 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 14, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed:  [15-->] 16, request_rejected: 3, request_pending: 1  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,538 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 14, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed:  [15-->] 16, request_rejected: 3, request_pending: 1  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,538 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 14, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed:  [15-->] 16, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,538 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 91, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10c1f7da0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,538 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10c1f7da0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,538 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10c1f7da0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,539 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [14-->] 15, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,539 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [14-->] 15, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,539 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [14-->] 15, order_amount: 4410.00, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,539 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10cd199d0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,539 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10cd199d0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,539 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10cd199d0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,539 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7da0  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,539 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 15, order_amount:  [4410.00-->] 4560.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,539 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 15, order_amount:  [4410.00-->] 4560.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,539 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 15, order_amount:  [4410.00-->] 4560.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,540 - logic_logger - INFO
-......Customer[91] {Update - Adjusting customer: balance} id: 91, name: Reship Cust 1795317550522, balance:  [0E-10-->] 150.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10c22a0d0  session: 0x10cd247c0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,540 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd247c0)   										 - 2026-11-21 19:19:10,540 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd247c0)   										 - 2026-11-21 19:19:10,541 - logic_logger - INFO
-..Order[258] {AfterFlush Event} id: 258, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7da0  session: 0x10cd247c0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:10,541 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f1260) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,204 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 219, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a6bf3d0  session: 0x10a6f1260  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,204 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 219, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a6bf3d0  session: 0x10a6f1260  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,205 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 219, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a6bf3d0  session: 0x10a6f1260  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,205 - logic_logger - INFO
+....Order[219] {Update - Adjusting order: amount_total} id: 219, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,205 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 95, order_amount:  [26230.00-->] 26530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c5d0  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,206 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 95, order_amount:  [26230.00-->] 26530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c5d0  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,206 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 95, order_amount:  [26230.00-->] 26530.0000000000, message_received_count: 17, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c5d0  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,206 - logic_logger - INFO
+......Customer[126] {Update - Adjusting customer: balance} id: 126, name: Test Customer 1797814724186, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c6a50  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,206 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1260)   										 - 2026-12-20 16:58:44,207 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1260)   										 - 2026-12-20 16:58:44,207 - logic_logger - INFO
+....Order[219] {AfterFlush Event} id: 219, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a664c20  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,208 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10cd24050) (sqlalchemy before_flush)			 - 2026-11-21 19:19:10,545 - logic_logger - INFO
-..Order[258] {Update - client} id: 258, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7890  session: 0x10cd24050  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,546 - logic_logger - INFO
-....Customer[91] {Update - Adjusting customer: balance} id: 91, name: Reship Cust 1795317550522, balance:  [150.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10cd581d0  session: 0x10cd24050  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,546 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd24050)   										 - 2026-11-21 19:19:10,546 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24050)   										 - 2026-11-21 19:19:10,547 - logic_logger - INFO
-..Order[258] {AfterFlush Event} id: 258, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7890  session: 0x10cd24050  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,547 - logic_logger - INFO
-..Order[258] {publish_kafka_message: topic='order_shipping', key={'id': 258}} id: 258, notes: behave test, customer_id: 91, CreatedOn: 2026-11-21, date_shipped:  [None-->] 2026-11-21 00:00:00, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7890  session: 0x10cd24050  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:10,549 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f1480) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,213 - logic_logger - INFO
+..Order[219] {Update - client} id: 219, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667650  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,213 - logic_logger - INFO
+....Customer[126] {Update - Adjusting customer: balance} id: 126, name: Test Customer 1797814724186, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c7b50  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,213 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1480)   										 - 2026-12-20 16:58:44,213 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1480)   										 - 2026-12-20 16:58:44,214 - logic_logger - INFO
+..Order[219] {AfterFlush Event} id: 219, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667650  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,214 - logic_logger - INFO
+..Order[219] {publish_kafka_message: topic='order_shipping', key={'id': 219}} id: 219, notes: test order 1797814724194, customer_id: 126, CreatedOn: 2026-12-20, date_shipped:  [None-->] 2026-12-20 00:00:00, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667650  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,217 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10cd24af0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:11,062 - logic_logger - INFO
-..Order[258] {Update - client} id: 258, notes:  [behave test-->] edited 1795317551057, customer_id: 91, CreatedOn: 2026-11-21, date_shipped: 2026-11-21, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10cd24af0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,063 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd24af0)   										 - 2026-11-21 19:19:11,063 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24af0)   										 - 2026-11-21 19:19:11,064 - logic_logger - INFO
-..Order[258] {AfterFlush Event} id: 258, notes:  [behave test-->] edited 1795317551057, customer_id: 91, CreatedOn: 2026-11-21, date_shipped: 2026-11-21, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10c1f7530  session: 0x10cd24af0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,064 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f16a0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,222 - logic_logger - INFO
+..Order[219] {Update - client} id: 219, notes:  [test order 1797814724194-->] changed notes 1797814724220, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: 2026-12-20, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667bf0  session: 0x10a6f16a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,222 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f16a0)   										 - 2026-12-20 16:58:44,222 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f16a0)   										 - 2026-12-20 16:58:44,222 - logic_logger - INFO
+..Order[219] {AfterFlush Event} id: 219, notes:  [test order 1797814724194-->] changed notes 1797814724220, customer_id: 126, CreatedOn: 2026-12-20, date_shipped: 2026-12-20, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667bf0  session: 0x10a6f16a0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,222 - logic_logger - INFO
 
 ```
 </details>
@@ -2301,13 +2231,12 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24af0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Order message for a known customer creates the order ✅ (0.57 s)
+#### Scenario: Order message for a known customer creates the order ✅ (0.56 s)
 &emsp;  Scenario: Order message for a known customer creates the order  
-&emsp;&emsp;    Given a new customer "Kafka Cust" with credit limit 5000  
-&emsp;&emsp;    When an order message for "Kafka Cust" with 1 Widget and 2 Gadget is delivered to topic order_b2b  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    When an order message for that customer with 1 Widget and 1 Gadget is delivered to topic order_b2b  
 &emsp;&emsp;    Then the message is processed  
-&emsp;&emsp;    And "Kafka Cust" has one order with total 390  
-&emsp;&emsp;    And the order items are 1 Widget and 2 Gadget  
+&emsp;&emsp;    And the customer balance is 240  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -2320,72 +2249,72 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24af0)   										 - 2026-11-21 
 **Rules Used** in Scenario: Order message for a known customer creates the order
 ```
   DailyFlow  
-    1. Derive DailyFlow.message_rejected as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.message_processed as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    3. Derive DailyFlow.message_received as Count(OrderB2bMessage Where  - None, insert_parent)  
-    4. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    1. Derive DailyFlow.message_processed_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.message_pending_count as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    3. Derive DailyFlow.message_received_count as Count(OrderB2bMessage Where  - None, insert_parent)  
+    4. Derive DailyFlow.message_rejected_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
     5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
     6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   OrderB2bMessage  
-    7. RowEvent OrderB2bMessage._publish_order_b2b()  
+    7. RowEvent OrderB2bMessage._publish_order_b2b() name: order_b2b_publish  
   Customer  
     8. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
   Item  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
-    10. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    10. Derive Item.unit_price as Copy(product.unit_price)  
   Order  
     11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    12. RowEvent Order._send_order_to_shipping()  
+    12. RowEvent Order.send_row_to_kafka() name: shipping_publish  
 ```
 **Logic Log** in Scenario: Order message for a known customer creates the order (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10cd25040) (sqlalchemy before_flush)			 - 2026-11-21 19:19:11,602 - logic_logger - INFO
-..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {..., is_processed: False, error_text: None  row: 0x10be9eed0  session: 0x10cd25040  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,602 - logic_logger - INFO
-..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:11.602498, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10be9eed0  session: 0x10cd25040  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,602 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_received} day: 2026-11-21, order_count: 15, order_amount: 4560.00, message_received:  [0-->] 1, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd25040  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,606 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 15, order_amount: 4560.00, message_received:  [0-->] 1, message_processed: 0, message_rejected: 0, message_pending:  [0-->] 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd25040  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,607 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 15, order_amount: 4560.00, message_received:  [0-->] 1, message_processed: 0, message_rejected: 0, message_pending:  [0-->] 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1db20  session: 0x10cd25040  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,607 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd25040)   										 - 2026-11-21 19:19:11,608 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd25040)   										 - 2026-11-21 19:19:11,613 - logic_logger - INFO
-..OrderB2bMessage[99] {AfterFlush Event} id: 99, CreatedOn: 2026-11-21 19:19:11.602498, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10be9eed0  session: 0x10cd25040  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,613 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,754 - logic_logger - INFO
+..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814724738", "Notes": "message 1797814724747", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a29e250  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,754 - logic_logger - INFO
+..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:44.754359, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814724738", "Notes": "message 1797814724747", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a29e250  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,754 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_received_count} day: 2026-12-20, order_count: 95, order_amount: 26530.00, message_received_count:  [17-->] 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c520  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,758 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 95, order_amount: 26530.00, message_received_count:  [17-->] 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c520  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,758 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 95, order_amount: 26530.00, message_received_count:  [17-->] 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c520  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,758 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:44,758 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:44,761 - logic_logger - INFO
+..OrderB2bMessage[71] {AfterFlush Event} id: 71, CreatedOn: 2026-12-20 16:58:44.754359, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814724738", "Notes": "message 1797814724747", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a29e250  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,761 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf15480) (sqlalchemy before_flush)			 - 2026-11-21 19:19:11,621 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave kafka message, customer_id: 92, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd34dd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,621 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave kafka message, customer_id: 92, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd34dd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,621 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave kafka message, customer_id: 92, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd34dd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,621 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [15-->] 16, order_amount: 4560.00, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,622 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [15-->] 16, order_amount: 4560.00, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,622 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [15-->] 16, order_amount: 4560.00, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,622 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10be81fd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,622 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10be81fd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,623 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10be81fd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,623 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave kafka message, customer_id: 92, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34dd0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,623 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 16, order_amount:  [4560.00-->] 4650.0000000000, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,623 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 16, order_amount:  [4560.00-->] 4650.0000000000, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,623 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount:  [4560.00-->] 4650.0000000000, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,623 - logic_logger - INFO
-......Customer[92] {Update - Adjusting customer: balance} id: 92, name: Kafka Cust 1795317551584, balance:  [0E-10-->] 90.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bfc7e50  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,623 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cd446d0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,623 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cd446d0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,624 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cd446d0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,624 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave kafka message, customer_id: 92, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34dd0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,624 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 16, order_amount:  [4650.0000000000-->] 4950.0000000000, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,624 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 16, order_amount:  [4650.0000000000-->] 4950.0000000000, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,624 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount:  [4650.0000000000-->] 4950.0000000000, message_received: 1, message_processed: 0, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,624 - logic_logger - INFO
-......Customer[92] {Update - Adjusting customer: balance} id: 92, name: Kafka Cust 1795317551584, balance:  [90.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bfc7e50  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,624 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15480)   										 - 2026-11-21 19:19:11,624 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 19:19:11,625 - logic_logger - INFO
-..Order[259] {AfterFlush Event} id: 259, notes: behave kafka message, customer_id: 92, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 390.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34dd0  session: 0x10bf15480  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:11,626 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2470) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,771 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: message 1797814724747, customer_id: 127, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667d10  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,771 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: message 1797814724747, customer_id: 127, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667d10  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,771 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: message 1797814724747, customer_id: 127, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667d10  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,771 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [95-->] 96, order_amount: 26530.00, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,772 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [95-->] 96, order_amount: 26530.00, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,772 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [95-->] 96, order_amount: 26530.00, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,772 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10a2345d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,772 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10a2345d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,773 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10a2345d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,773 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: message 1797814724747, customer_id: 127, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667d10  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,773 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 96, order_amount:  [26530.00-->] 26620.0000000000, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,773 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount:  [26530.00-->] 26620.0000000000, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,773 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount:  [26530.00-->] 26620.0000000000, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,773 - logic_logger - INFO
+......Customer[127] {Update - Adjusting customer: balance} id: 127, name: Test Customer 1797814724738, balance:  [0E-10-->] 90.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c5cd0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,773 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: 1, quantity: 1, amount: None, unit_price: None  row: 0x10a6bf8d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,773 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 1, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10a6bf8d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,774 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: 1, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10a6bf8d0  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,774 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: message 1797814724747, customer_id: 127, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [90.0000000000-->] 240.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667d10  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,774 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 96, order_amount:  [26620.0000000000-->] 26770.0000000000, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,774 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount:  [26620.0000000000-->] 26770.0000000000, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,774 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount:  [26620.0000000000-->] 26770.0000000000, message_received_count: 18, message_processed_count: 8, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,774 - logic_logger - INFO
+......Customer[127] {Update - Adjusting customer: balance} id: 127, name: Test Customer 1797814724738, balance:  [90.0000000000-->] 240.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c5cd0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,774 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2470)   										 - 2026-12-20 16:58:44,774 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2470)   										 - 2026-12-20 16:58:44,776 - logic_logger - INFO
+..Order[220] {AfterFlush Event} id: 220, notes: message 1797814724747, customer_id: 127, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 240.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667d10  session: 0x10a3a2470  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:44,776 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf15480) (sqlalchemy before_flush)			 - 2026-11-21 19:19:11,626 - logic_logger - INFO
-..OrderB2bMessage[99] {Update - client} id: 99, CreatedOn: 2026-11-21 19:19:11.602498, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [False-->] True, error_text: None  row: 0x10cd478d0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,627 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_processed} day: 2026-11-21, order_count: 16, order_amount: 4950.0000000000, message_received: 1, message_processed:  [0-->] 1, message_rejected: 0, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,627 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.0000000000, message_received: 1, message_processed:  [0-->] 1, message_rejected: 0, message_pending:  [1-->] 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,627 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.0000000000, message_received: 1, message_processed:  [0-->] 1, message_rejected: 0, message_pending:  [1-->] 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1eba0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,627 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15480)   										 - 2026-11-21 19:19:11,627 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 19:19:11,628 - logic_logger - INFO
-..OrderB2bMessage[99] {AfterFlush Event} id: 99, CreatedOn: 2026-11-21 19:19:11.602498, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [False-->] True, error_text: None  row: 0x10cd478d0  session: 0x10bf15480  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:11,628 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2470) (sqlalchemy before_flush)			 - 2026-12-20 16:58:44,777 - logic_logger - INFO
+..OrderB2bMessage[71] {Update - client} id: 71, CreatedOn: 2026-12-20 16:58:44.754359, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814724738", "Notes": "message 1797814724747", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a6e8650  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,777 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_processed_count} day: 2026-12-20, order_count: 96, order_amount: 26770.0000000000, message_received_count: 18, message_processed_count:  [8-->] 9, message_rejected_count: 3, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,777 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 96, order_amount: 26770.0000000000, message_received_count: 18, message_processed_count:  [8-->] 9, message_rejected_count: 3, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,777 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount: 26770.0000000000, message_received_count: 18, message_processed_count:  [8-->] 9, message_rejected_count: 3, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,777 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2470)   										 - 2026-12-20 16:58:44,777 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2470)   										 - 2026-12-20 16:58:44,778 - logic_logger - INFO
+..OrderB2bMessage[71] {AfterFlush Event} id: 71, CreatedOn: 2026-12-20 16:58:44.754359, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814724738", "Notes": "message 1797814724747", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a6e8650  session: 0x10a3a2470  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:44,778 - logic_logger - INFO
 
 ```
 </details>
@@ -2393,12 +2322,11 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Order message with an unknown product is rejected ✅ (0.55 s)
-&emsp;  Scenario: Order message with an unknown product is rejected  
-&emsp;&emsp;    Given a new customer "Kafka Bad" with credit limit 5000  
-&emsp;&emsp;    When an order message for "Kafka Bad" with 1 Sprocket is delivered to topic order_b2b  
-&emsp;&emsp;    Then the message is rejected with "Product"  
-&emsp;&emsp;    And "Kafka Bad" has no orders  
+#### Scenario: Order message for an unknown customer is kept with its error (live Kafka only) ✅ (0.54 s)
+&emsp;  Scenario: Order message for an unknown customer is kept with its error (live Kafka only)  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    When an order message for an unknown customer is delivered live to topic order_b2b  
+&emsp;&emsp;    Then the message is kept unprocessed with an error  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -2408,89 +2336,37 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15480)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: Order message with an unknown product is rejected
+**Rules Used** in Scenario: Order message for an unknown customer is kept with its error (live Kafka only)
 ```
   DailyFlow  
-    1. Derive DailyFlow.message_rejected as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.message_processed as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    3. Derive DailyFlow.message_received as Count(OrderB2bMessage Where  - None, insert_parent)  
-    4. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    1. Derive DailyFlow.message_processed_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.message_pending_count as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    3. Derive DailyFlow.message_received_count as Count(OrderB2bMessage Where  - None, insert_parent)  
+    4. Derive DailyFlow.message_rejected_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
   OrderB2bMessage  
-    5. RowEvent OrderB2bMessage._publish_order_b2b()  
+    5. RowEvent OrderB2bMessage._publish_order_b2b() name: order_b2b_publish  
 ```
-**Logic Log** in Scenario: Order message with an unknown product is rejected (2 transactions)
+**Logic Log** in Scenario: Order message for an unknown customer is kept with its error (live Kafka only) (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:12,163 - logic_logger - INFO
-..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {..., is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:12,163 - logic_logger - INFO
-..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:12.163963, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:12,164 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_received} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received:  [1-->] 2, message_processed: 1, message_rejected: 0, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,164 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received:  [1-->] 2, message_processed: 1, message_rejected: 0, message_pending:  [0-->] 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,164 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received:  [1-->] 2, message_processed: 1, message_rejected: 0, message_pending:  [0-->] 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,164 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:12,164 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:12,169 - logic_logger - INFO
-..OrderB2bMessage[100] {AfterFlush Event} id: 100, CreatedOn: 2026-11-21 19:19:12.163963, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:12,169 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3130) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,301 - logic_logger - INFO
+..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Unknown Partner 1797814725296", "Notes": "message 1797814725296", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a65fbd0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,301 - logic_logger - INFO
+..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:45.301858, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814725296", "Notes": "message 1797814725296", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a65fbd0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,301 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_received_count} day: 2026-12-20, order_count: 96, order_amount: 26770.00, message_received_count:  [18-->] 19, message_processed_count: 9, message_rejected_count: 3, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,302 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 96, order_amount: 26770.00, message_received_count:  [18-->] 19, message_processed_count: 9, message_rejected_count: 3, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,302 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount: 26770.00, message_received_count:  [18-->] 19, message_processed_count: 9, message_rejected_count: 3, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,302 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3130)   										 - 2026-12-20 16:58:45,303 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3130)   										 - 2026-12-20 16:58:45,306 - logic_logger - INFO
+..OrderB2bMessage[72] {AfterFlush Event} id: 72, CreatedOn: 2026-12-20 16:58:45.301858, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814725296", "Notes": "message 1797814725296", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a65fbd0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,308 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:12,176 - logic_logger - INFO
-..OrderB2bMessage[100] {Update - client} id: 100, CreatedOn: 2026-11-21 19:19:12.163963, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text:  [None-->] resolve_lookups: no Product found for fk_col='product_id' from source fields  row: 0x10cd1ae50  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,176 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_rejected} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 2, message_processed: 1, message_rejected:  [0-->] 1, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f8b0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,176 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 2, message_processed: 1, message_rejected:  [0-->] 1, message_pending:  [1-->] 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f8b0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,177 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 2, message_processed: 1, message_rejected:  [0-->] 1, message_pending:  [1-->] 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f8b0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,177 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:12,177 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:12,177 - logic_logger - INFO
-..OrderB2bMessage[100] {AfterFlush Event} id: 100, CreatedOn: 2026-11-21 19:19:12.163963, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text:  [None-->] resolve_lookups: no Product found for fk_col='product_id' from source fields  row: 0x10cd1ae50  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,177 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Rejected message stays on the blob with its error (live Kafka only) ✅ (0.55 s)
-&emsp;  Scenario: Rejected message stays on the blob with its error (live Kafka only)  
-&emsp;&emsp;    Given a new customer "Kafka Live Bad" with credit limit 5000  
-&emsp;&emsp;    When an order message for "Kafka Live Bad" with 1 Sprocket is delivered live to topic order_b2b  
-&emsp;&emsp;    Then the message blob is not processed and has error text  
-
-<details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Rejected message stays on the blob with its error (live Kafka only)
-```
-  DailyFlow  
-    1. Derive DailyFlow.message_rejected as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.message_processed as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    3. Derive DailyFlow.message_received as Count(OrderB2bMessage Where  - None, insert_parent)  
-    4. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
-  OrderB2bMessage  
-    5. RowEvent OrderB2bMessage._publish_order_b2b()  
-```
-**Logic Log** in Scenario: Rejected message stays on the blob with its error (live Kafka only) (2 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf17350) (sqlalchemy before_flush)			 - 2026-11-21 19:19:12,713 - logic_logger - INFO
-..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {..., is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:12,713 - logic_logger - INFO
-..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:12.713913, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:12,713 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_received} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received:  [2-->] 3, message_processed: 1, message_rejected: 1, message_pending: 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,714 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received:  [2-->] 3, message_processed: 1, message_rejected: 1, message_pending:  [0-->] 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,715 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received:  [2-->] 3, message_processed: 1, message_rejected: 1, message_pending:  [0-->] 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf17350  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,715 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17350)   										 - 2026-11-21 19:19:12,715 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17350)   										 - 2026-11-21 19:19:12,718 - logic_logger - INFO
-..OrderB2bMessage[101] {AfterFlush Event} id: 101, CreatedOn: 2026-11-21 19:19:12.713913, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf17350  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:12,718 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf157b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:12,727 - logic_logger - INFO
-..OrderB2bMessage[101] {Update - client} id: 101, CreatedOn: 2026-11-21 19:19:12.713913, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text:  [None-->] resolve_lookups: no Product found for fk_col='product_id' from source fields  row: 0x10cd44e50  session: 0x10bf157b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,727 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_rejected} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected:  [1-->] 2, message_pending: 1, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f5f0  session: 0x10bf157b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,727 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected:  [1-->] 2, message_pending:  [1-->] 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f5f0  session: 0x10bf157b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,728 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected:  [1-->] 2, message_pending:  [1-->] 0, request_received: 19, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f5f0  session: 0x10bf157b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,728 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf157b0)   										 - 2026-11-21 19:19:12,728 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf157b0)   										 - 2026-11-21 19:19:12,728 - logic_logger - INFO
-..OrderB2bMessage[101] {AfterFlush Event} id: 101, CreatedOn: 2026-11-21 19:19:12.713913, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text:  [None-->] resolve_lookups: no Product found for fk_col='product_id' from source fields  row: 0x10cd44e50  session: 0x10bf157b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:12,728 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f1260) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,314 - logic_logger - INFO
+..OrderB2bMessage[72] {Update - client} id: 72, CreatedOn: 2026-12-20 16:58:45.301858, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814725296", "Notes": "message 1797814725296", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] resolve_lookups: no Customer found for fk_col='customer_id' from source fields  row: 0x10a6e97d0  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,314 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_rejected_count} day: 2026-12-20, order_count: 96, order_amount: 26770.00, message_received_count: 19, message_processed_count: 9, message_rejected_count:  [3-->] 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,315 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 96, order_amount: 26770.00, message_received_count: 19, message_processed_count: 9, message_rejected_count:  [3-->] 4, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,315 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 96, order_amount: 26770.00, message_received_count: 19, message_processed_count: 9, message_rejected_count:  [3-->] 4, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,315 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1260)   										 - 2026-12-20 16:58:45,315 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1260)   										 - 2026-12-20 16:58:45,316 - logic_logger - INFO
+..OrderB2bMessage[72] {AfterFlush Event} id: 72, CreatedOn: 2026-12-20 16:58:45.301858, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814725296", "Notes": "message 1797814725296", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] resolve_lookups: no Customer found for fk_col='customer_id' from source fields  row: 0x10a6e97d0  session: 0x10a6f1260  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,316 - logic_logger - INFO
 
 ```
 </details>
@@ -2503,13 +2379,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf157b0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: A new order is dated today and counted in today's totals ✅ (0.04 s)
-&emsp;  Scenario: A new order is dated today and counted in today's totals  
-&emsp;&emsp;    Given a new customer "Flow Cust" with credit limit 5000  
+#### Scenario: A new order is counted in today's totals ✅ (0.03 s)
+&emsp;  Scenario: A new order is counted in today's totals  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
 &emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    When a B2B order is placed for "Flow Cust" with 2 Widget and 1 Gadget  
-&emsp;&emsp;    Then the order is dated today  
-&emsp;&emsp;    And today's order count rose by 1 and order amount by 330  
+&emsp;&emsp;    When an order is created with 2 Gadget  
+&emsp;&emsp;    Then today's order count rose by 1  
+&emsp;&emsp;    And today's order amount rose by 300  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -2519,67 +2395,46 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf157b0)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: A new order is dated today and counted in today's totals
+**Rules Used** in Scenario: A new order is counted in today's totals
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: A new order is dated today and counted in today's totals (2 transactions)
+**Logic Log** in Scenario: A new order is counted in today's totals (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,263 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Cust 1795317553249", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c207cd0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,264 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.264135, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Cust 1795317553249", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c207cd0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,264 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [19-->] 20, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,264 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [19-->] 20, request_processed: 16, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,264 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [19-->] 20, request_processed: 16, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,264 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,264 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,265 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3130) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,849 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814725848, customer_id: 129, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667ec0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,849 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814725848, customer_id: 129, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,849 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814725848, customer_id: 129, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,849 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [96-->] 97, order_amount: 26770.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,850 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [96-->] 97, order_amount: 26770.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,850 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [96-->] 97, order_amount: 26770.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,850 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3130)   										 - 2026-12-20 16:58:45,850 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3130)   										 - 2026-12-20 16:58:45,851 - logic_logger - INFO
+..Order[221] {AfterFlush Event} id: 221, notes: test order 1797814725848, customer_id: 129, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3130  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,851 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,269 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd3bbd0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,269 - logic_logger - INFO
-..OrderB2bRequest[184] {Update - client} id: 184, CreatedOn: 2026-11-21 19:19:13.264135, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Cust 1795317553249", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 2}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c207cd0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,269 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed:  [16-->] 17, request_rejected: 3, request_pending: 1  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,269 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed:  [16-->] 17, request_rejected: 3, request_pending: 1  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,269 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 16, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed:  [16-->] 17, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,270 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 95, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,270 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 95, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,270 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 95, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,270 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [16-->] 17, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,270 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [16-->] 17, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,270 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [16-->] 17, order_amount: 4950.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,270 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: None  row: 0x10c207550  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,270 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 2, amount: None, unit_price: 90.0000000000  row: 0x10c207550  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,270 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 2, amount: 180.0000000000, unit_price: 90.0000000000  row: 0x10c207550  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,270 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 95, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 180.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,270 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 17, order_amount:  [4950.00-->] 5130.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 17, order_amount:  [4950.00-->] 5130.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 17, order_amount:  [4950.00-->] 5130.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......Customer[95] {Update - Adjusting customer: balance} id: 95, name: Flow Cust 1795317553249, balance:  [0E-10-->] 180.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bfc4f50  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bfc71d0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,271 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bfc71d0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,271 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bfc71d0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,271 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 95, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [180.0000000000-->] 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 17, order_amount:  [5130.0000000000-->] 5280.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 17, order_amount:  [5130.0000000000-->] 5280.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 17, order_amount:  [5130.0000000000-->] 5280.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 20, request_processed: 17, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-......Customer[95] {Update - Adjusting customer: balance} id: 95, name: Flow Cust 1795317553249, balance:  [180.0000000000-->] 330.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bfc4f50  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,271 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,272 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,273 - logic_logger - INFO
-..Order[260] {AfterFlush Event} id: 260, notes: behave test, customer_id: 95, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 330.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,273 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,855 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 221, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a707dd0  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,855 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 221, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a707dd0  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,856 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 221, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a707dd0  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,856 - logic_logger - INFO
+....Order[221] {Update - Adjusting order: amount_total} id: 221, notes: test order 1797814725848, customer_id: 129, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6679b0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,856 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 97, order_amount:  [26770.00-->] 27070.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c5d0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,856 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 97, order_amount:  [26770.00-->] 27070.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c5d0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,856 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 97, order_amount:  [26770.00-->] 27070.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c5d0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,856 - logic_logger - INFO
+......Customer[129] {Update - Adjusting customer: balance} id: 129, name: Test Customer 1797814725834, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c4c50  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,857 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:45,857 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:45,857 - logic_logger - INFO
+....Order[221] {AfterFlush Event} id: 221, notes: test order 1797814725848, customer_id: 129, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6679b0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,858 - logic_logger - INFO
 
 ```
 </details>
@@ -2587,29 +2442,31 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Changing an order's value adjusts today's order amount ✅ (0.03 s)
-&emsp;  Scenario: Changing an order's value adjusts today's order amount  
-&emsp;&emsp;    Given a new customer "Flow Change" with credit limit 5000  
-&emsp;&emsp;    And a B2B order is placed for "Flow Change" with 2 Widget and 1 Gadget  
+#### Scenario: Changing an order's amount adjusts today's amount ✅ (0.03 s)
+&emsp;  Scenario: Changing an order's amount adjusts today's amount  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
 &emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    When the quantity of the first item is changed to 3  
-&emsp;&emsp;    Then today's order count rose by 0 and order amount by 90  
+&emsp;&emsp;    When the item quantity is changed to 3  
+&emsp;&emsp;    Then today's order count rose by 0  
+&emsp;&emsp;    And today's order amount rose by 150  
 
 _No logic log for this scenario: the test does not open one, so no rules are shown for it (see "How to add more tests")._
 
 &nbsp;
 &nbsp;
 
-#### Scenario: Deleting an order removes it from today's totals ✅ (0.02 s)
+#### Scenario: Deleting an order removes it from today's totals ✅ (0.03 s)
 &emsp;  Scenario: Deleting an order removes it from today's totals  
-&emsp;&emsp;    Given a new customer "Flow Delete" with credit limit 5000  
-&emsp;&emsp;    And a B2B order is placed for "Flow Delete" with 1 Gadget  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
 &emsp;&emsp;    And today's totals are noted  
 &emsp;&emsp;    When the order is deleted  
-&emsp;&emsp;    Then today's order count rose by -1 and order amount by -150  
+&emsp;&emsp;    Then today's order count rose by -1  
+&emsp;&emsp;    And today's order amount rose by -300  
 
 <details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
+<summary>Rules exercised and logic log (4 transactions)</summary>
 
 
 &nbsp;
@@ -2618,68 +2475,66 @@ _No logic log for this scenario: the test does not open one, so no rules are sho
 
 **Rules Used** in Scenario: Deleting an order removes it from today's totals
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Deleting an order removes it from today's totals (3 transactions)
+**Logic Log** in Scenario: Deleting an order removes it from today's totals (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,319 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Delete 1795317553315", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,319 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.319844, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Delete 1795317553315", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bda0ed0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,319 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [21-->] 22, request_processed: 18, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,320 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [21-->] 22, request_processed: 18, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,320 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [21-->] 22, request_processed: 18, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,320 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,320 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,320 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f06b0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,898 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814725897, customer_id: 131, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0e9400  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,898 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0e9400  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,898 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9400  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,898 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d180  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,898 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d180  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,898 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d180  session: 0x10a6f06b0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,898 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f06b0)   										 - 2026-12-20 16:58:45,899 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f06b0)   										 - 2026-12-20 16:58:45,899 - logic_logger - INFO
+..Order[223] {AfterFlush Event} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9400  session: 0x10a6f06b0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,899 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,322 - logic_logger - INFO
-..OrderB2bRequest[186] {Update - client} id: 186, CreatedOn: 2026-11-21 19:19:13.319844, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Delete 1795317553315", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bda0ed0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,322 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed:  [18-->] 19, request_rejected: 3, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed:  [18-->] 19, request_rejected: 3, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed:  [18-->] 19, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd3b770  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 97, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd357f0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,323 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 97, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd357f0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,323 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 97, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd357f0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,323 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,323 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10bde4050  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,323 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10bde4050  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,324 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10bde4050  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,324 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 97, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd357f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,324 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,324 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,324 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,324 - logic_logger - INFO
-......Customer[97] {Update - Adjusting customer: balance} id: 97, name: Flow Delete 1795317553315, balance:  [0E-10-->] 150.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10c1b9a50  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,324 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,324 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,325 - logic_logger - INFO
-..Order[262] {AfterFlush Event} id: 262, notes: behave test, customer_id: 97, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd357f0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,325 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3570) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,902 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 223, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10b0decd0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,902 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 223, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10b0decd0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,902 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 223, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10b0decd0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,902 - logic_logger - INFO
+....Order[223] {Update - Adjusting order: amount_total} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6679b0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,902 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d0d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,903 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d0d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,903 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d0d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,903 - logic_logger - INFO
+......Customer[131] {Update - Adjusting customer: balance} id: 131, name: Test Customer 1797814725894, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0dc450  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,903 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3570)   										 - 2026-12-20 16:58:45,903 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3570)   										 - 2026-12-20 16:58:45,904 - logic_logger - INFO
+....Order[223] {AfterFlush Event} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a6679b0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,904 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,329 - logic_logger - INFO
-..Order[262] {Delete - client} id: 262, notes: behave test, customer_id: 97, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34830  session: 0x10bf179b0  ins_upd_dlt: dlt, initial: dlt - 2026-11-21 19:19:13,329 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count, order_amount} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,330 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,330 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 22, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f120  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,330 - logic_logger - INFO
-....Customer[97] {Update - Adjusting customer: balance} id: 97, name: Flow Delete 1795317553315, balance:  [150.0000000000-->] 0E-10, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd44350  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,330 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,330 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,331 - logic_logger - INFO
-..Order[262] {AfterFlush Event} id: 262, notes: behave test, customer_id: 97, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34830  session: 0x10bf179b0  ins_upd_dlt: dlt, initial: dlt - 2026-11-21 19:19:13,331 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,910 - logic_logger - INFO
+..Item[303] {Delete - client} id: 303, order_id: 223, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10b0dedd0  session: 0x10a3a3020  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:45,910 - logic_logger - INFO
+....Order[223] {Update - Adjusting order: amount_total} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,910 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 99, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,911 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,911 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,911 - logic_logger - INFO
+......Customer[131] {Update - Adjusting customer: balance} id: 131, name: Test Customer 1797814725894, balance:  [300.0000000000-->] 0E-10, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c54d0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,911 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:45,911 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:45,911 - logic_logger - INFO
+....Order[223] {AfterFlush Event} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [300.0000000000-->] 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,912 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f1480) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,913 - logic_logger - INFO
+..Order[223] {Delete - client} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a667c80  session: 0x10a6f1480  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:45,914 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [99-->] 98, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,914 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 98, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,914 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 98, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,914 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1480)   										 - 2026-12-20 16:58:45,914 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1480)   										 - 2026-12-20 16:58:45,914 - logic_logger - INFO
+..Order[223] {AfterFlush Event} id: 223, notes: test order 1797814725897, customer_id: 131, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0E-10, CreatedOnDay: 2026-12-20  row: 0x10a667c80  session: 0x10a6f1480  ins_upd_dlt: dlt, initial: dlt - 2026-12-20 16:58:45,914 - logic_logger - INFO
 
 ```
 </details>
@@ -2689,13 +2544,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 
 
 #### Scenario: Moving an order to another day adjusts both days ✅ (0.03 s)
 &emsp;  Scenario: Moving an order to another day adjusts both days  
-&emsp;&emsp;    Given a new customer "Flow Move" with credit limit 5000  
-&emsp;&emsp;    And a B2B order is placed for "Flow Move" with 1 Gadget  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an unshipped order with 2 Gadget  
 &emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    And the totals of day "2000-01-01" are noted  
-&emsp;&emsp;    When the order is moved to day "2000-01-01"  
-&emsp;&emsp;    Then today's order count rose by -1 and order amount by -150  
-&emsp;&emsp;    And day "2000-01-01" order count rose by 1 and order amount by 150  
+&emsp;&emsp;    When the order is moved to day 2001-01-01  
+&emsp;&emsp;    Then today's order count rose by -1  
+&emsp;&emsp;    And today's order amount rose by -300  
+&emsp;&emsp;    And day 2001-01-01's order count rose by 1  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -2707,70 +2562,57 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 
 
 **Rules Used** in Scenario: Moving an order to another day adjusts both days
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
 **Logic Log** in Scenario: Moving an order to another day adjusts both days (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10cd25370) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,341 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Move 1795317553337", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c229850  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,341 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.341647, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Move 1795317553337", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c229850  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,341 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [22-->] 23, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,341 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [22-->] 23, request_processed: 19, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,342 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [22-->] 23, request_processed: 19, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,342 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd25370)   										 - 2026-11-21 19:19:13,342 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd25370)   										 - 2026-11-21 19:19:13,342 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0f30) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,924 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814725923, customer_id: 132, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,924 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,924 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,924 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d020  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,924 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d020  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,924 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d020  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,924 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0f30)   										 - 2026-12-20 16:58:45,924 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0f30)   										 - 2026-12-20 16:58:45,925 - logic_logger - INFO
+..Order[224] {AfterFlush Event} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,925 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10cd25370) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10cd39940  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..OrderB2bRequest[187] {Update - client} id: 187, CreatedOn: 2026-11-21 19:19:13.341647, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Move 1795317553337", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c229850  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed:  [19-->] 20, request_rejected: 3, request_pending: 1  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed:  [19-->] 20, request_rejected: 3, request_pending: 1  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed:  [19-->] 20, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 98, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,344 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,344 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10c22a450  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,345 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10c22a450  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,345 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10c22a450  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,345 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5850.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-......Customer[98] {Update - Adjusting customer: balance} id: 98, name: Flow Move 1795317553337, balance:  [0E-10-->] 150.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd8e9d0  session: 0x10cd25370  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,345 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd25370)   										 - 2026-11-21 19:19:13,345 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd25370)   										 - 2026-11-21 19:19:13,346 - logic_logger - INFO
-..Order[263] {AfterFlush Event} id: 263, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd359a0  session: 0x10cd25370  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,346 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f1150) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,927 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 224, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10a4177d0  session: 0x10a6f1150  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,927 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 224, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10a4177d0  session: 0x10a6f1150  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,928 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 224, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10a4177d0  session: 0x10a6f1150  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,928 - logic_logger - INFO
+....Order[224] {Update - Adjusting order: amount_total} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e97f0  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27820.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+......Customer[132] {Update - Adjusting customer: balance} id: 132, name: Test Customer 1797814725920, balance:  [0E-10-->] 300.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10a688c50  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,928 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1150)   										 - 2026-12-20 16:58:45,928 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1150)   										 - 2026-12-20 16:58:45,929 - logic_logger - INFO
+....Order[224] {AfterFlush Event} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e97f0  session: 0x10a6f1150  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,929 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10cd248d0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,352 - logic_logger - INFO
-..Order[263] {Update - client} id: 263, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay:  [2026-11-21-->] 2000-01-01  row: 0x10cd347a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,352 - logic_logger - INFO
-....DailyFlow[2000-01-01] {Update - Adjusting daily_flow: order_count, order_count, order_amount, order_amount} day: 2000-01-01, order_count:  [2-->] 3, order_amount:  [300.00-->] 450.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 0, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1f5f0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,352 - logic_logger - INFO
-....DailyFlow[2000-01-01] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2000-01-01, order_count:  [2-->] 3, order_amount:  [300.00-->] 450.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 0, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1f5f0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2000-01-01] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2000-01-01, order_count:  [2-->] 3, order_amount:  [300.00-->] 450.0000000000, message_received: 0, message_processed: 0, message_rejected: 0, message_pending: 0, request_received: 0, request_processed: 0, request_rejected: 0, request_pending: 0  row: 0x10bf1f5f0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting Old daily_flow} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f6a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f6a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [19-->] 18, order_amount:  [5850.00-->] 5700.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 23, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f6a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd248d0)   										 - 2026-11-21 19:19:13,353 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd248d0)   										 - 2026-11-21 19:19:13,353 - logic_logger - INFO
-..Order[263] {AfterFlush Event} id: 263, notes: behave test, customer_id: 98, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay:  [2026-11-21-->] 2000-01-01  row: 0x10cd347a0  session: 0x10cd248d0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,353 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0490) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,935 - logic_logger - INFO
+..Order[224] {Update - client} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay:  [2026-12-20-->] 2001-01-01  row: 0x10b0e9520  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,935 - logic_logger - INFO
+....DailyFlow[2001-01-01] {Update - Adjusting daily_flow: order_count, order_count, order_amount, order_amount} day: 2001-01-01, order_count:  [3-->] 4, order_amount:  [900.00-->] 1200.0000000000, message_received_count: 0, message_processed_count: 0, message_rejected_count: 0, message_pending_count: 0, request_received_count: 0, request_processed_count: 0, request_rejected_count: 0, request_pending_count: 0  row: 0x10a73cec0  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2001-01-01] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2001-01-01, order_count:  [3-->] 4, order_amount:  [900.00-->] 1200.0000000000, message_received_count: 0, message_processed_count: 0, message_rejected_count: 0, message_pending_count: 0, request_received_count: 0, request_processed_count: 0, request_rejected_count: 0, request_pending_count: 0  row: 0x10a73cec0  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2001-01-01] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2001-01-01, order_count:  [3-->] 4, order_amount:  [900.00-->] 1200.0000000000, message_received_count: 0, message_processed_count: 0, message_rejected_count: 0, message_pending_count: 0, request_received_count: 0, request_processed_count: 0, request_rejected_count: 0, request_pending_count: 0  row: 0x10a73cec0  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting Old daily_flow} day: 2026-12-20, order_count:  [99-->] 98, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 98, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 98, order_amount:  [27820.00-->] 27520.0000000000, message_received_count: 19, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,936 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0490)   										 - 2026-12-20 16:58:45,936 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0490)   										 - 2026-12-20 16:58:45,937 - logic_logger - INFO
+..Order[224] {AfterFlush Event} id: 224, notes: test order 1797814725923, customer_id: 132, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay:  [2026-12-20-->] 2001-01-01  row: 0x10b0e9520  session: 0x10a6f0490  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,937 - logic_logger - INFO
 
 ```
 </details>
@@ -2778,195 +2620,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd248d0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Accepted and rejected B2B requests are counted ✅ (0.03 s)
-&emsp;  Scenario: Accepted and rejected B2B requests are counted  
-&emsp;&emsp;    Given a new customer "Flow Req" with credit limit 5000  
+#### Scenario: A processed message is counted ✅ (0.86 s)
+&emsp;  Scenario: A processed message is counted  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
 &emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    When a B2B order is placed for "Flow Req" with 1 Widget  
-&emsp;&emsp;    And a B2B order is placed for "Flow Req" with 1 Sprocket  
-&emsp;&emsp;    Then today's requests rose by 2 received, 1 processed, 1 rejected and 0 not yet done  
-&emsp;&emsp;    And the B2B request is dated today  
-
-<details markdown>
-<summary>Rules exercised and logic log (4 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: Accepted and rejected B2B requests are counted
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: Accepted and rejected B2B requests are counted (4 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,370 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Req 1795317553364", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bdbf550  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,370 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.370473, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req 1795317553364", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bdbf550  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,370 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [23-->] 24, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,370 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [23-->] 24, request_processed: 20, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,371 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [23-->] 24, request_processed: 20, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,371 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,371 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,371 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,373 - logic_logger - INFO
-..OrderB2bRequest[188] {Update - client} id: 188, CreatedOn: 2026-11-21 19:19:13.370473, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req 1795317553364", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10bdbf550  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,373 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed:  [20-->] 21, request_rejected: 3, request_pending: 1  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed:  [20-->] 21, request_rejected: 3, request_pending: 1  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 18, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed:  [20-->] 21, request_rejected: 3, request_pending:  [1-->] 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Product[2] {Update - client} id: 2, name: Widget, count_suppliers: 0, unit_price: 90.0000000000  row: 0x10cd39780  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 99, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 99, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 99, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,374 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [18-->] 19, order_amount: 5700.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10cd454d0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10cd454d0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,374 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10cd454d0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,374 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 99, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,374 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5790.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,375 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5790.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,375 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 19, order_amount:  [5700.00-->] 5790.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 24, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f330  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,375 - logic_logger - INFO
-......Customer[99] {Update - Adjusting customer: balance} id: 99, name: Flow Req 1795317553364, balance:  [0E-10-->] 90.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd46150  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,375 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,375 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:13,375 - logic_logger - INFO
-..Order[264] {AfterFlush Event} id: 264, notes: behave test, customer_id: 99, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10bf0b2f0  session: 0x10bf179b0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,375 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,378 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Req 1795317553364", "Notes": "behave test", "Items": [{"Name": "Sprocket", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bdbd7d0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,378 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.378180, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req 1795317553364", "Notes": "behave test", "Items": [{"Name": "Sprocket", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10bdbd7d0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,378 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [24-->] 25, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f5f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,378 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [24-->] 25, request_processed: 21, request_rejected: 3, request_pending: 0  row: 0x10bf1f5f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,378 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [24-->] 25, request_processed: 21, request_rejected: 3, request_pending:  [0-->] 1  row: 0x10bf1f5f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,378 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,378 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,379 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,381 - logic_logger - INFO
-..OrderB2bRequest[189] {Update - client} id: 189, CreatedOn: 2026-11-21 19:19:13.378180, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req 1795317553364", "Notes": "behave test", "Items": [{"Name": "Sprocket", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] ('Lookup failed: missing parent', <Item (transient 4498102480)>, 'Product', "{'Name': 'Sprocket', 'QuantityOrdered': 1}")  row: 0x10bdbd7d0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,381 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_rejected} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 25, request_processed: 21, request_rejected:  [3-->] 4, request_pending: 1  row: 0x10bf1f5f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,381 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 25, request_processed: 21, request_rejected:  [3-->] 4, request_pending: 1  row: 0x10bf1f5f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,381 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 25, request_processed: 21, request_rejected:  [3-->] 4, request_pending:  [1-->] 0  row: 0x10bf1f5f0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,381 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,381 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,381 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: A request set back to not processed counts as not yet done ✅ (0.02 s)
-&emsp;  Scenario: A request set back to not processed counts as not yet done  
-&emsp;&emsp;    Given a new customer "Flow Req Undo" with credit limit 5000  
-&emsp;&emsp;    And a B2B order is placed for "Flow Req Undo" with 1 Widget  
-&emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    When the B2B request is set back to not processed  
-&emsp;&emsp;    Then today's requests rose by 0 received, -1 processed, 0 rejected and 1 not yet done  
-
-<details markdown>
-<summary>Rules exercised and logic log (3 transactions)</summary>
-
-
-&nbsp;
-&nbsp;
-
-
-**Rules Used** in Scenario: A request set back to not processed counts as not yet done
-```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
-  Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
-  Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
-```
-**Logic Log** in Scenario: A request set back to not processed counts as not yet done (3 transactions)
-```
-Logic Phase:		ROW LOGIC		(session=0x10bf16cf0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,397 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Req Undo 1795317553393", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10cd1af50  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,397 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.397629, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req Undo 1795317553393", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10cd1af50  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,397 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [25-->] 26, request_processed: 21, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,398 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [25-->] 26, request_processed: 21, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,398 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received:  [25-->] 26, request_processed: 21, request_rejected: 4, request_pending:  [0-->] 1  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,398 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16cf0)   										 - 2026-11-21 19:19:13,398 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16cf0)   										 - 2026-11-21 19:19:13,398 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10bf16cf0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,400 - logic_logger - INFO
-..Product[2] {Update - client} id: 2, name: Widget, count_suppliers: 0, unit_price: 90.0000000000  row: 0x10cda91d0  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,400 - logic_logger - INFO
-..OrderB2bRequest[190] {Update - client} id: 190, CreatedOn: 2026-11-21 19:19:13.397629, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req Undo 1795317553393", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10cd1af50  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,400 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed:  [21-->] 22, request_rejected: 4, request_pending: 1  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,400 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed:  [21-->] 22, request_rejected: 4, request_pending: 1  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,400 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 19, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed:  [21-->] 22, request_rejected: 4, request_pending:  [1-->] 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,400 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 100, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd36b10  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,400 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 100, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd36b10  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,400 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 100, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd36b10  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,400 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [19-->] 20, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 22, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [19-->] 20, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 22, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [19-->] 20, order_amount: 5790.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 22, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10c22a0d0  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,401 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10c22a0d0  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,401 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10c22a0d0  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,401 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 100, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36b10  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 20, order_amount:  [5790.00-->] 5880.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 22, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 20, order_amount:  [5790.00-->] 5880.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 22, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 20, order_amount:  [5790.00-->] 5880.0000000000, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 22, request_rejected: 4, request_pending: 0  row: 0x10bf1fb70  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-......Customer[100] {Update - Adjusting customer: balance} id: 100, name: Flow Req Undo 1795317553393, balance:  [0E-10-->] 90.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd44850  session: 0x10bf16cf0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,401 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16cf0)   										 - 2026-11-21 19:19:13,401 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16cf0)   										 - 2026-11-21 19:19:13,402 - logic_logger - INFO
-..Order[265] {AfterFlush Event} id: 265, notes: behave test, customer_id: 100, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36b10  session: 0x10bf16cf0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,402 - logic_logger - INFO
-
-
-Logic Phase:		ROW LOGIC		(session=0x10cd249e0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,407 - logic_logger - INFO
-..OrderB2bRequest[190] {Update - client} id: 190, CreatedOn: 2026-11-21 19:19:13.397629, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Req Undo 1795317553393", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [True-->] False, error_text: None  row: 0x10c228f50  session: 0x10cd249e0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,407 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 20, order_amount: 5880.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed:  [22-->] 21, request_rejected: 4, request_pending: 0  row: 0x10bf1fa10  session: 0x10cd249e0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,407 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 20, order_amount: 5880.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed:  [22-->] 21, request_rejected: 4, request_pending: 0  row: 0x10bf1fa10  session: 0x10cd249e0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,407 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 20, order_amount: 5880.00, message_received: 3, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed:  [22-->] 21, request_rejected: 4, request_pending:  [0-->] 1  row: 0x10bf1fa10  session: 0x10cd249e0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,407 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd249e0)   										 - 2026-11-21 19:19:13,407 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd249e0)   										 - 2026-11-21 19:19:13,408 - logic_logger - INFO
-
-```
-</details>
-
-&nbsp;
-&nbsp;
-
-#### Scenario: An accepted message is counted ✅ (0.54 s)
-&emsp;  Scenario: An accepted message is counted  
-&emsp;&emsp;    Given a new customer "Flow Msg" with credit limit 5000  
-&emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    When an order message for "Flow Msg" with 1 Widget and 2 Gadget is delivered to topic order_b2b  
+&emsp;&emsp;    When an order message for that customer with 1 Widget and 1 Gadget is delivered to topic order_b2b  
 &emsp;&emsp;    Then the message is processed  
-&emsp;&emsp;    And today's messages rose by 1 received, 1 processed, 0 rejected and 0 not yet done  
-&emsp;&emsp;    And the message is dated today  
+&emsp;&emsp;    And today's message counts rose by received 1, processed 1, rejected 0, pending 0  
 
 <details markdown>
 <summary>Rules exercised and logic log (3 transactions)</summary>
@@ -2976,75 +2636,75 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd249e0)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: An accepted message is counted
+**Rules Used** in Scenario: A processed message is counted
 ```
   DailyFlow  
-    1. Derive DailyFlow.message_rejected as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.message_processed as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    3. Derive DailyFlow.message_received as Count(OrderB2bMessage Where  - None, insert_parent)  
-    4. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    1. Derive DailyFlow.message_processed_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.message_pending_count as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    3. Derive DailyFlow.message_received_count as Count(OrderB2bMessage Where  - None, insert_parent)  
+    4. Derive DailyFlow.message_rejected_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
     5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
     6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   OrderB2bMessage  
-    7. RowEvent OrderB2bMessage._publish_order_b2b()  
+    7. RowEvent OrderB2bMessage._publish_order_b2b() name: order_b2b_publish  
   Customer  
     8. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
   Item  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
-    10. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    10. Derive Item.unit_price as Copy(product.unit_price)  
   Order  
     11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    12. RowEvent Order._send_order_to_shipping()  
+    12. RowEvent Order.send_row_to_kafka() name: shipping_publish  
 ```
-**Logic Log** in Scenario: An accepted message is counted (3 transactions)
+**Logic Log** in Scenario: A processed message is counted (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf15e10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,424 - logic_logger - INFO
-..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {..., is_processed: False, error_text: None  row: 0x10bede7d0  session: 0x10bf15e10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,424 - logic_logger - INFO
-..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.424123, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bede7d0  session: 0x10bf15e10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,424 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_received} day: 2026-11-21, order_count: 20, order_amount: 5880.00, message_received:  [3-->] 4, message_processed: 1, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f6a0  session: 0x10bf15e10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,424 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 20, order_amount: 5880.00, message_received:  [3-->] 4, message_processed: 1, message_rejected: 2, message_pending:  [0-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f6a0  session: 0x10bf15e10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,425 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 20, order_amount: 5880.00, message_received:  [3-->] 4, message_processed: 1, message_rejected: 2, message_pending:  [0-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f6a0  session: 0x10bf15e10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,425 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15e10)   										 - 2026-11-21 19:19:13,425 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15e10)   										 - 2026-11-21 19:19:13,426 - logic_logger - INFO
-..OrderB2bMessage[102] {AfterFlush Event} id: 102, CreatedOn: 2026-11-21 19:19:13.424123, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bede7d0  session: 0x10bf15e10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,426 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3020) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,955 - logic_logger - INFO
+..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814725945", "Notes": "message 1797814725952", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a273dd0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,955 - logic_logger - INFO
+..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:45.955556, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814725945", "Notes": "message 1797814725952", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a273dd0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,955 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_received_count} day: 2026-12-20, order_count: 98, order_amount: 27520.00, message_received_count:  [19-->] 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,955 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 98, order_amount: 27520.00, message_received_count:  [19-->] 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,956 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 98, order_amount: 27520.00, message_received_count:  [19-->] 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42fc0  session: 0x10a3a3020  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,956 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3020)   										 - 2026-12-20 16:58:45,956 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3020)   										 - 2026-12-20 16:58:45,957 - logic_logger - INFO
+..OrderB2bMessage[73] {AfterFlush Event} id: 73, CreatedOn: 2026-12-20 16:58:45.955556, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814725945", "Notes": "message 1797814725952", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a273dd0  session: 0x10a3a3020  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,957 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,430 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave kafka message, customer_id: 101, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd36cc0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,430 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave kafka message, customer_id: 101, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd36cc0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,431 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave kafka message, customer_id: 101, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd36cc0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,431 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [20-->] 21, order_amount: 5880.00, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,431 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [20-->] 21, order_amount: 5880.00, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,431 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [20-->] 21, order_amount: 5880.00, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,431 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10c1b9dd0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,431 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10c1b9dd0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,431 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10c1b9dd0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,431 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave kafka message, customer_id: 101, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36cc0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,431 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 21, order_amount:  [5880.00-->] 5970.0000000000, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 21, order_amount:  [5880.00-->] 5970.0000000000, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 21, order_amount:  [5880.00-->] 5970.0000000000, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......Customer[101] {Update - Adjusting customer: balance} id: 101, name: Flow Msg 1795317553416, balance:  [0E-10-->] 90.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd46150  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cd1a450  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,432 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cd1a450  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,432 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cd1a450  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,432 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave kafka message, customer_id: 101, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36cc0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 21, order_amount:  [5970.0000000000-->] 6270.0000000000, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 21, order_amount:  [5970.0000000000-->] 6270.0000000000, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 21, order_amount:  [5970.0000000000-->] 6270.0000000000, message_received: 4, message_processed: 1, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-......Customer[101] {Update - Adjusting customer: balance} id: 101, name: Flow Msg 1795317553416, balance:  [90.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd46150  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,432 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,432 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,433 - logic_logger - INFO
-..Order[266] {AfterFlush Event} id: 266, notes: behave kafka message, customer_id: 101, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 390.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36cc0  session: 0x10bf16be0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,433 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3570) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,962 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: message 1797814725952, customer_id: 133, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10a667ec0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,962 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: message 1797814725952, customer_id: 133, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,962 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: message 1797814725952, customer_id: 133, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,962 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,962 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,962 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [98-->] 99, order_amount: 27520.00, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,962 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10a20a050  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,962 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10a20a050  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,962 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10a20a050  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,963 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: message 1797814725952, customer_id: 133, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27610.0000000000, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27610.0000000000, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27520.00-->] 27610.0000000000, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......Customer[133] {Update - Adjusting customer: balance} id: 133, name: Test Customer 1797814725945, balance:  [0E-10-->] 90.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c48d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: 1, quantity: 1, amount: None, unit_price: None  row: 0x10a6bfe50  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,963 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 1, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10a6bfe50  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,963 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: 1, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10a6bfe50  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,963 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: message 1797814725952, customer_id: 133, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [90.0000000000-->] 240.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 99, order_amount:  [27610.0000000000-->] 27760.0000000000, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27610.0000000000-->] 27760.0000000000, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount:  [27610.0000000000-->] 27760.0000000000, message_received_count: 20, message_processed_count: 9, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+......Customer[133] {Update - Adjusting customer: balance} id: 133, name: Test Customer 1797814725945, balance:  [90.0000000000-->] 240.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c48d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,963 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3570)   										 - 2026-12-20 16:58:45,964 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3570)   										 - 2026-12-20 16:58:45,964 - logic_logger - INFO
+..Order[225] {AfterFlush Event} id: 225, notes: message 1797814725952, customer_id: 133, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 240.0000000000, CreatedOnDay: 2026-12-20  row: 0x10a667ec0  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:45,964 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16be0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,434 - logic_logger - INFO
-..OrderB2bMessage[102] {Update - client} id: 102, CreatedOn: 2026-11-21 19:19:13.424123, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [False-->] True, error_text: None  row: 0x10cd8ecd0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,434 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_processed} day: 2026-11-21, order_count: 21, order_amount: 6270.0000000000, message_received: 4, message_processed:  [1-->] 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,434 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 21, order_amount: 6270.0000000000, message_received: 4, message_processed:  [1-->] 2, message_rejected: 2, message_pending:  [1-->] 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,434 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 21, order_amount: 6270.0000000000, message_received: 4, message_processed:  [1-->] 2, message_rejected: 2, message_pending:  [1-->] 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f540  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,434 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,434 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 19:19:13,434 - logic_logger - INFO
-..OrderB2bMessage[102] {AfterFlush Event} id: 102, CreatedOn: 2026-11-21 19:19:13.424123, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [False-->] True, error_text: None  row: 0x10cd8ecd0  session: 0x10bf16be0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,434 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3570) (sqlalchemy before_flush)			 - 2026-12-20 16:58:45,965 - logic_logger - INFO
+..OrderB2bMessage[73] {Update - client} id: 73, CreatedOn: 2026-12-20 16:58:45.955556, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814725945", "Notes": "message 1797814725952", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a705950  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,965 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_processed_count} day: 2026-12-20, order_count: 99, order_amount: 27760.0000000000, message_received_count: 20, message_processed_count:  [9-->] 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,965 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 99, order_amount: 27760.0000000000, message_received_count: 20, message_processed_count:  [9-->] 10, message_rejected_count: 4, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,965 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount: 27760.0000000000, message_received_count: 20, message_processed_count:  [9-->] 10, message_rejected_count: 4, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73ce10  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,965 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3570)   										 - 2026-12-20 16:58:45,965 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3570)   										 - 2026-12-20 16:58:45,965 - logic_logger - INFO
+..OrderB2bMessage[73] {AfterFlush Event} id: 73, CreatedOn: 2026-12-20 16:58:45.955556, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814725945", "Notes": "message 1797814725952", "Items": [{"Name": "Widget", "QuantityOrdered": 1}, {"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a705950  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:45,965 - logic_logger - INFO
 
 ```
 </details>
@@ -3052,13 +2712,13 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: A message set back to not processed counts as not yet done ✅ (0.56 s)
-&emsp;  Scenario: A message set back to not processed counts as not yet done  
-&emsp;&emsp;    Given a new customer "Flow Msg Undo" with credit limit 5000  
-&emsp;&emsp;    And an order message for "Flow Msg Undo" with 1 Widget and 2 Gadget is delivered to topic order_b2b  
+#### Scenario: A message set back to not processed is pending ✅ (0.88 s)
+&emsp;  Scenario: A message set back to not processed is pending  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And an order message for that customer with 1 Widget is delivered to topic order_b2b  
 &emsp;&emsp;    And today's totals are noted  
 &emsp;&emsp;    When the message is set back to not processed  
-&emsp;&emsp;    Then today's messages rose by 0 received, -1 processed, 0 rejected and 1 not yet done  
+&emsp;&emsp;    Then today's message counts rose by received 0, processed -1, rejected 0, pending 1  
 
 <details markdown>
 <summary>Rules exercised and logic log (4 transactions)</summary>
@@ -3068,85 +2728,77 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16be0)   										 - 2026-11-21 
 &nbsp;
 
 
-**Rules Used** in Scenario: A message set back to not processed counts as not yet done
+**Rules Used** in Scenario: A message set back to not processed is pending
 ```
   DailyFlow  
-    1. Derive DailyFlow.message_rejected as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.message_processed as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    3. Derive DailyFlow.message_received as Count(OrderB2bMessage Where  - None, insert_parent)  
-    4. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    1. Derive DailyFlow.message_processed_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.message_pending_count as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    3. Derive DailyFlow.message_received_count as Count(OrderB2bMessage Where  - None, insert_parent)  
+    4. Derive DailyFlow.message_rejected_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
     5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
     6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   OrderB2bMessage  
-    7. RowEvent OrderB2bMessage._publish_order_b2b()  
+    7. RowEvent OrderB2bMessage._publish_order_b2b() name: order_b2b_publish  
   Customer  
     8. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
   Item  
-    9. Derive Item.unit_price as Copy(product.unit_price)  
-    10. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    10. Derive Item.unit_price as Copy(product.unit_price)  
   Order  
     11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    12. RowEvent Order._send_order_to_shipping()  
+    12. RowEvent Order.send_row_to_kafka() name: shipping_publish  
 ```
-**Logic Log** in Scenario: A message set back to not processed counts as not yet done (4 transactions)
+**Logic Log** in Scenario: A message set back to not processed is pending (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10cd24af0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,973 - logic_logger - INFO
-..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {..., is_processed: False, error_text: None  row: 0x10c1b9550  session: 0x10cd24af0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,973 - logic_logger - INFO
-..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:13.973406, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10c1b9550  session: 0x10cd24af0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,973 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_received} day: 2026-11-21, order_count: 21, order_amount: 6270.00, message_received:  [4-->] 5, message_processed: 2, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f5f0  session: 0x10cd24af0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,974 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 21, order_amount: 6270.00, message_received:  [4-->] 5, message_processed: 2, message_rejected: 2, message_pending:  [0-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f5f0  session: 0x10cd24af0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,974 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 21, order_amount: 6270.00, message_received:  [4-->] 5, message_processed: 2, message_rejected: 2, message_pending:  [0-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f5f0  session: 0x10cd24af0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,974 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10cd24af0)   										 - 2026-11-21 19:19:13,974 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10cd24af0)   										 - 2026-11-21 19:19:13,978 - logic_logger - INFO
-..OrderB2bMessage[103] {AfterFlush Event} id: 103, CreatedOn: 2026-11-21 19:19:13.973406, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10c1b9550  session: 0x10cd24af0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,979 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0f30) (sqlalchemy before_flush)			 - 2026-12-20 16:58:46,816 - logic_logger - INFO
+..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a300350  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,816 - logic_logger - INFO
+..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:46.816876, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a300350  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,816 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_received_count} day: 2026-12-20, order_count: 99, order_amount: 27760.00, message_received_count:  [20-->] 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,817 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 99, order_amount: 27760.00, message_received_count:  [20-->] 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,820 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 99, order_amount: 27760.00, message_received_count:  [20-->] 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c260  session: 0x10a6f0f30  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,820 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0f30)   										 - 2026-12-20 16:58:46,821 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0f30)   										 - 2026-12-20 16:58:46,823 - logic_logger - INFO
+..OrderB2bMessage[74] {AfterFlush Event} id: 74, CreatedOn: 2026-12-20 16:58:46.816876, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a300350  session: 0x10a6f0f30  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,824 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf17f00) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,985 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave kafka message, customer_id: 102, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd36960  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,985 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave kafka message, customer_id: 102, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd36960  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,985 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave kafka message, customer_id: 102, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd36960  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,985 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [21-->] 22, order_amount: 6270.00, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,986 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [21-->] 22, order_amount: 6270.00, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,986 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [21-->] 22, order_amount: 6270.00, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,986 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10cd8e4d0  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,986 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10cd8e4d0  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,987 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10cd8e4d0  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,987 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave kafka message, customer_id: 102, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36960  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,987 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 22, order_amount:  [6270.00-->] 6360.0000000000, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,987 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 22, order_amount:  [6270.00-->] 6360.0000000000, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,987 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 22, order_amount:  [6270.00-->] 6360.0000000000, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,987 - logic_logger - INFO
-......Customer[102] {Update - Adjusting customer: balance} id: 102, name: Flow Msg Undo 1795317553960, balance:  [0E-10-->] 90.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bdbe0d0  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,987 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: 1, quantity: 2, amount: None, unit_price: None  row: 0x10cd8d9d0  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,987 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 1, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10cd8d9d0  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,988 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: 1, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10cd8d9d0  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,988 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave kafka message, customer_id: 102, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [90.0000000000-->] 390.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36960  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,988 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 22, order_amount:  [6360.0000000000-->] 6660.0000000000, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,988 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 22, order_amount:  [6360.0000000000-->] 6660.0000000000, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,988 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 22, order_amount:  [6360.0000000000-->] 6660.0000000000, message_received: 5, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,988 - logic_logger - INFO
-......Customer[102] {Update - Adjusting customer: balance} id: 102, name: Flow Msg Undo 1795317553960, balance:  [90.0000000000-->] 390.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10bdbe0d0  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,988 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17f00)   										 - 2026-11-21 19:19:13,988 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17f00)   										 - 2026-11-21 19:19:13,989 - logic_logger - INFO
-..Order[267] {AfterFlush Event} id: 267, notes: behave kafka message, customer_id: 102, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 390.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd36960  session: 0x10bf17f00  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:13,989 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:46,830 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: message 1797814726811, customer_id: 134, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0e9a30  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,830 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: message 1797814726811, customer_id: 134, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0e9a30  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,830 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: message 1797814726811, customer_id: 134, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e9a30  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,830 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [99-->] 100, order_amount: 27760.00, message_received_count: 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,831 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 100, order_amount: 27760.00, message_received_count: 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,831 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [99-->] 100, order_amount: 27760.00, message_received_count: 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,831 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10a6bf1d0  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,831 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10a6bf1d0  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,832 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10a6bf1d0  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,832 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: message 1797814726811, customer_id: 134, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e9a30  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,832 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 100, order_amount:  [27760.00-->] 27850.0000000000, message_received_count: 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,832 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount:  [27760.00-->] 27850.0000000000, message_received_count: 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,832 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount:  [27760.00-->] 27850.0000000000, message_received_count: 21, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,832 - logic_logger - INFO
+......Customer[134] {Update - Adjusting customer: balance} id: 134, name: Test Customer 1797814726805, balance:  [0E-10-->] 90.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c4850  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,832 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:46,833 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:46,833 - logic_logger - INFO
+..Order[226] {AfterFlush Event} id: 226, notes: message 1797814726811, customer_id: 134, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e9a30  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:46,834 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf17f00) (sqlalchemy before_flush)			 - 2026-11-21 19:19:13,990 - logic_logger - INFO
-..OrderB2bMessage[103] {Update - client} id: 103, CreatedOn: 2026-11-21 19:19:13.973406, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [False-->] True, error_text: None  row: 0x10be837d0  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,990 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_processed} day: 2026-11-21, order_count: 22, order_amount: 6660.0000000000, message_received: 5, message_processed:  [2-->] 3, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,990 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 22, order_amount: 6660.0000000000, message_received: 5, message_processed:  [2-->] 3, message_rejected: 2, message_pending:  [1-->] 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,990 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 22, order_amount: 6660.0000000000, message_received: 5, message_processed:  [2-->] 3, message_rejected: 2, message_pending:  [1-->] 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,990 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17f00)   										 - 2026-11-21 19:19:13,990 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17f00)   										 - 2026-11-21 19:19:13,990 - logic_logger - INFO
-..OrderB2bMessage[103] {AfterFlush Event} id: 103, CreatedOn: 2026-11-21 19:19:13.973406, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [False-->] True, error_text: None  row: 0x10be837d0  session: 0x10bf17f00  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:13,990 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:46,834 - logic_logger - INFO
+..OrderB2bMessage[74] {Update - client} id: 74, CreatedOn: 2026-12-20 16:58:46.816876, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a6e8bd0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,834 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_processed_count} day: 2026-12-20, order_count: 100, order_amount: 27850.0000000000, message_received_count: 21, message_processed_count:  [10-->] 11, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,834 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 100, order_amount: 27850.0000000000, message_received_count: 21, message_processed_count:  [10-->] 11, message_rejected_count: 4, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,834 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount: 27850.0000000000, message_received_count: 21, message_processed_count:  [10-->] 11, message_rejected_count: 4, message_pending_count:  [7-->] 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d230  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,834 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:46,835 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:46,835 - logic_logger - INFO
+..OrderB2bMessage[74] {AfterFlush Event} id: 74, CreatedOn: 2026-12-20 16:58:46.816876, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a6e8bd0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:46,835 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf17680) (sqlalchemy before_flush)			 - 2026-11-21 19:19:14,503 - logic_logger - INFO
-..OrderB2bMessage[103] {Update - client} id: 103, CreatedOn: 2026-11-21 19:19:13.973406, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [True-->] False, error_text: None  row: 0x10cd8ced0  session: 0x10bf17680  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,503 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_processed} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 5, message_processed:  [3-->] 2, message_rejected: 2, message_pending: 0, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1fcd0  session: 0x10bf17680  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,503 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 5, message_processed:  [3-->] 2, message_rejected: 2, message_pending:  [0-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1fcd0  session: 0x10bf17680  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,504 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 5, message_processed:  [3-->] 2, message_rejected: 2, message_pending:  [0-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1fcd0  session: 0x10bf17680  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,504 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17680)   										 - 2026-11-21 19:19:14,504 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17680)   										 - 2026-11-21 19:19:14,504 - logic_logger - INFO
-..OrderB2bMessage[103] {AfterFlush Event} id: 103, CreatedOn: 2026-11-21 19:19:13.973406, CreatedOnDay: 2026-11-21, payload: {..., is_processed:  [True-->] False, error_text: None  row: 0x10cd8ced0  session: 0x10bf17680  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,505 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a3130) (sqlalchemy before_flush)			 - 2026-12-20 16:58:47,353 - logic_logger - INFO
+..OrderB2bMessage[74] {Update - client} id: 74, CreatedOn: 2026-12-20 16:58:46.816876, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [True-->] False, error_text: None  row: 0x10a688ad0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,353 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_processed_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 21, message_processed_count:  [11-->] 10, message_rejected_count: 4, message_pending_count: 6, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73cec0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,354 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 21, message_processed_count:  [11-->] 10, message_rejected_count: 4, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73cec0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,354 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 21, message_processed_count:  [11-->] 10, message_rejected_count: 4, message_pending_count:  [6-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73cec0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,354 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3130)   										 - 2026-12-20 16:58:47,354 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3130)   										 - 2026-12-20 16:58:47,355 - logic_logger - INFO
+..OrderB2bMessage[74] {AfterFlush Event} id: 74, CreatedOn: 2026-12-20 16:58:46.816876, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814726805", "Notes": "message 1797814726811", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [True-->] False, error_text: None  row: 0x10a688ad0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,355 - logic_logger - INFO
 
 ```
 </details>
@@ -3154,52 +2806,65 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17680)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: A rejected message is counted (live Kafka only) ✅ (0.55 s)
-&emsp;  Scenario: A rejected message is counted (live Kafka only)  
-&emsp;&emsp;    Given a new customer "Flow Msg Bad" with credit limit 5000  
+#### Scenario: A rejected message is counted, and clearing its error makes it pending (live Kafka only) ✅ (1.2 s)
+&emsp;  Scenario: A rejected message is counted, and clearing its error makes it pending (live Kafka only)  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
 &emsp;&emsp;    And today's totals are noted  
-&emsp;&emsp;    When an order message for "Flow Msg Bad" with 1 Sprocket is delivered live to topic order_b2b  
-&emsp;&emsp;    Then today's messages rose by 1 received, 0 processed, 1 rejected and 0 not yet done  
+&emsp;&emsp;    When an order message for an unknown customer is delivered live to topic order_b2b  
+&emsp;&emsp;    Then the message is kept unprocessed with an error  
+&emsp;&emsp;    And today's message counts rose by received 1, processed 0, rejected 1, pending 0  
+&emsp;&emsp;    When the message error is cleared  
+&emsp;&emsp;    Then today's message counts rose by received 1, processed 0, rejected 0, pending 1  
 
 <details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
+<summary>Rules exercised and logic log (3 transactions)</summary>
 
 
 &nbsp;
 &nbsp;
 
 
-**Rules Used** in Scenario: A rejected message is counted (live Kafka only)
+**Rules Used** in Scenario: A rejected message is counted, and clearing its error makes it pending (live Kafka only)
 ```
   DailyFlow  
-    1. Derive DailyFlow.message_rejected as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.message_processed as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    3. Derive DailyFlow.message_received as Count(OrderB2bMessage Where  - None, insert_parent)  
-    4. Derive DailyFlow.message_pending as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    1. Derive DailyFlow.message_processed_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_processed_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.message_pending_count as Formula (1): Rule.formula(derive=models.DailyFlow.message_pend [...]  
+    3. Derive DailyFlow.message_received_count as Count(OrderB2bMessage Where  - None, insert_parent)  
+    4. Derive DailyFlow.message_rejected_count as Count(OrderB2bMessage Where Rule.count(derive=models.DailyFlow.message_rejected_count, as_count_of=models.OrderB2bMessage, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
   OrderB2bMessage  
-    5. RowEvent OrderB2bMessage._publish_order_b2b()  
+    5. RowEvent OrderB2bMessage._publish_order_b2b() name: order_b2b_publish  
 ```
-**Logic Log** in Scenario: A rejected message is counted (live Kafka only) (2 transactions)
+**Logic Log** in Scenario: A rejected message is counted, and clearing its error makes it pending (live Kafka only) (3 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf15e10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:14,531 - logic_logger - INFO
-..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {..., is_processed: False, error_text: None  row: 0x10bd19fd0  session: 0x10bf15e10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:14,531 - logic_logger - INFO
-..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:14.532075, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bd19fd0  session: 0x10bf15e10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:14,532 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_received} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received:  [5-->] 6, message_processed: 2, message_rejected: 2, message_pending: 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f330  session: 0x10bf15e10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,532 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received:  [5-->] 6, message_processed: 2, message_rejected: 2, message_pending:  [1-->] 2, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f330  session: 0x10bf15e10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,532 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received:  [5-->] 6, message_processed: 2, message_rejected: 2, message_pending:  [1-->] 2, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f330  session: 0x10bf15e10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,532 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf15e10)   										 - 2026-11-21 19:19:14,533 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf15e10)   										 - 2026-11-21 19:19:14,535 - logic_logger - INFO
-..OrderB2bMessage[104] {AfterFlush Event} id: 104, CreatedOn: 2026-11-21 19:19:14.532075, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text: None  row: 0x10bd19fd0  session: 0x10bf15e10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:14,536 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f1040) (sqlalchemy before_flush)			 - 2026-12-20 16:58:47,702 - logic_logger - INFO
+..OrderB2bMessage[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a273dd0  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:47,702 - logic_logger - INFO
+..OrderB2bMessage[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:47.702277, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a273dd0  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:47,702 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_received_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count:  [21-->] 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42780  session: 0x10a6f1040  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,702 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count:  [21-->] 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count:  [7-->] 8, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42780  session: 0x10a6f1040  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,702 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count:  [21-->] 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count:  [7-->] 8, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x109e42780  session: 0x10a6f1040  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,703 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1040)   										 - 2026-12-20 16:58:47,703 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1040)   										 - 2026-12-20 16:58:47,706 - logic_logger - INFO
+..OrderB2bMessage[75] {AfterFlush Event} id: 75, CreatedOn: 2026-12-20 16:58:47.702277, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a273dd0  session: 0x10a6f1040  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:47,706 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf179b0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:14,542 - logic_logger - INFO
-..OrderB2bMessage[104] {Update - client} id: 104, CreatedOn: 2026-11-21 19:19:14.532075, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text:  [None-->] resolve_lookups: no Product found for fk_col='product_id' from source fields  row: 0x10be9e3d0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,542 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: message_rejected} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected:  [2-->] 3, message_pending: 2, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f8b0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,543 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula message_pending} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected:  [2-->] 3, message_pending:  [2-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f8b0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,543 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected:  [2-->] 3, message_pending:  [2-->] 1, request_received: 26, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f8b0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,543 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf179b0)   										 - 2026-11-21 19:19:14,543 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 19:19:14,543 - logic_logger - INFO
-..OrderB2bMessage[104] {AfterFlush Event} id: 104, CreatedOn: 2026-11-21 19:19:14.532075, CreatedOnDay: 2026-11-21, payload: {..., is_processed: False, error_text:  [None-->] resolve_lookups: no Product found for fk_col='product_id' from source fields  row: 0x10be9e3d0  session: 0x10bf179b0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:14,543 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:47,711 - logic_logger - INFO
+..OrderB2bMessage[75] {Update - client} id: 75, CreatedOn: 2026-12-20 16:58:47.702277, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] resolve_lookups: no Customer found for fk_col='customer_id' from source fields  row: 0x10b1264d0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,711 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_rejected_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count:  [4-->] 5, message_pending_count: 8, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,712 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count:  [4-->] 5, message_pending_count:  [8-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,712 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count:  [4-->] 5, message_pending_count:  [8-->] 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73c940  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,712 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:47,712 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:47,712 - logic_logger - INFO
+..OrderB2bMessage[75] {AfterFlush Event} id: 75, CreatedOn: 2026-12-20 16:58:47.702277, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [None-->] resolve_lookups: no Customer found for fk_col='customer_id' from source fields  row: 0x10b1264d0  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:47,712 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3130) (sqlalchemy before_flush)			 - 2026-12-20 16:58:48,550 - logic_logger - INFO
+..OrderB2bMessage[75] {Update - client} id: 75, CreatedOn: 2026-12-20 16:58:47.702277, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [resolve_lookups: no Customer found for fk_col='customer_id' from source fields-->] None  row: 0x10b127650  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,550 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: message_rejected_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count:  [5-->] 4, message_pending_count: 7, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,551 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula message_pending_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count:  [5-->] 4, message_pending_count:  [7-->] 8, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,551 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count:  [5-->] 4, message_pending_count:  [7-->] 8, request_received_count: 20, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,551 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3130)   										 - 2026-12-20 16:58:48,551 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3130)   										 - 2026-12-20 16:58:48,552 - logic_logger - INFO
+..OrderB2bMessage[75] {AfterFlush Event} id: 75, CreatedOn: 2026-12-20 16:58:47.702277, CreatedOnDay: 2026-12-20, payload: {"Account": "Unknown Partner 1797814727698", "Notes": "message 1797814727698", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text:  [resolve_lookups: no Customer found for fk_col='customer_id' from source fields-->] None  row: 0x10b127650  session: 0x10a3a3130  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,552 - logic_logger - INFO
 
 ```
 </details>
@@ -3207,89 +2872,213 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf179b0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: The chart shows the last 30 days with quiet days as zero ✅ (0.02 s)
-&emsp;  Scenario: The chart shows the last 30 days with quiet days as zero  
-&emsp;&emsp;    When the order volume chart is opened  
-&emsp;&emsp;    Then the chart shows 31 days ending today  
-&emsp;&emsp;    And every day with no totals shows zero  
-
-_No rules fired in this scenario's logic log._
-
-&nbsp;
-&nbsp;
-
-#### Scenario: The chart shows current data each time it is opened ✅ (0.03 s)
-&emsp;  Scenario: The chart shows current data each time it is opened  
-&emsp;&emsp;    Given a new customer "Flow Chart" with credit limit 5000  
-&emsp;&emsp;    And the order volume chart is opened  
-&emsp;&emsp;    When a B2B order is placed for "Flow Chart" with 1 Gadget  
-&emsp;&emsp;    And the order volume chart is opened again  
-&emsp;&emsp;    Then the chart's value for today rose by 1 and matches today's order count  
+#### Scenario: Accepted and rejected requests are counted ✅ (0.36 s)
+&emsp;  Scenario: Accepted and rejected requests are counted  
+&emsp;&emsp;    Given a new customer with credit limit 400  
+&emsp;&emsp;    And today's totals are noted  
+&emsp;&emsp;    When a partner posts an order with 2 Gadget  
+&emsp;&emsp;    And a partner posts an order with 1 Thingamajig  
+&emsp;&emsp;    Then today's request counts rose by received 2, processed 1, rejected 1, pending 0  
 
 <details markdown>
-<summary>Rules exercised and logic log (2 transactions)</summary>
+<summary>Rules exercised and logic log (5 transactions)</summary>
 
 
 &nbsp;
 &nbsp;
 
 
-**Rules Used** in Scenario: The chart shows current data each time it is opened
+**Rules Used** in Scenario: Accepted and rejected requests are counted
 ```
   DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    1. Derive DailyFlow.request_rejected_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.request_received_count as Count(OrderB2bRequest Where  - None, insert_parent)  
+    3. Derive DailyFlow.request_pending_count as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
+    4. Derive DailyFlow.request_processed_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
+    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Customer  
+    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+    8. Constraint Customer.credit_limit_check  
+  Item  
+    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    10. Derive Item.unit_price as Copy(product.unit_price)  
+  Order  
+    11. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+    12. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+```
+**Logic Log** in Scenario: Accepted and rejected requests are counted (5 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a6f1480) (sqlalchemy before_flush)			 - 2026-12-20 16:58:48,891 - logic_logger - INFO
+..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814728880", "Notes": "partner order 1797814728890", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10a65fbd0  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,891 - logic_logger - INFO
+..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:48.892004, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814728880", "Notes": "partner order 1797814728890", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed: False, error_text: None  row: 0x10a65fbd0  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,892 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_received_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [20-->] 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,892 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [20-->] 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,892 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 100, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [20-->] 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count:  [3-->] 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,892 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1480)   										 - 2026-12-20 16:58:48,892 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1480)   										 - 2026-12-20 16:58:48,893 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f1480) (sqlalchemy before_flush)			 - 2026-12-20 16:58:48,896 - logic_logger - INFO
+..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10a6d7c40  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,896 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: partner order 1797814728890, customer_id: 136, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0ea060  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,896 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: partner order 1797814728890, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0ea060  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,896 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: partner order 1797814728890, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0ea060  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,896 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [100-->] 101, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,897 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [100-->] 101, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,897 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [100-->] 101, order_amount: 27850.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,897 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: None  row: 0x10b1274d0  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,897 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 2, amount: None, unit_price: 150.0000000000  row: 0x10b1274d0  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,897 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 2, amount: 300.0000000000, unit_price: 150.0000000000  row: 0x10b1274d0  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,897 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: partner order 1797814728890, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0ea060  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,897 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 101, order_amount:  [27850.00-->] 28150.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,897 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 101, order_amount:  [27850.00-->] 28150.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,898 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 101, order_amount:  [27850.00-->] 28150.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count: 8, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,898 - logic_logger - INFO
+......Customer[136] {Update - Adjusting customer: balance} id: 136, name: Test Customer 1797814728880, balance:  [0E-10-->] 300.0000000000, credit_limit: 400.0000000000, email: None, email_opt_out: None  row: 0x10b0c4950  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,898 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1480)   										 - 2026-12-20 16:58:48,898 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1480)   										 - 2026-12-20 16:58:48,899 - logic_logger - INFO
+..Order[227] {AfterFlush Event} id: 227, notes: partner order 1797814728890, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 300.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0ea060  session: 0x10a6f1480  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,899 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f1480) (sqlalchemy before_flush)			 - 2026-12-20 16:58:48,899 - logic_logger - INFO
+..OrderB2bRequest[82] {Update - client} id: 82, CreatedOn: 2026-12-20 16:58:48.892004, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814728880", "Notes": "partner order 1797814728890", "Items": [{"Name": "Gadget", "QuantityOrdered": 2}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a65fbd0  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,899 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_processed_count} day: 2026-12-20, order_count: 101, order_amount: 28150.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count:  [8-->] 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,900 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 101, order_amount: 28150.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count:  [8-->] 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,900 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 101, order_amount: 28150.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 21, request_processed_count:  [8-->] 9, request_rejected_count: 9, request_pending_count:  [4-->] 3  row: 0x10a73cf70  session: 0x10a6f1480  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,900 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f1480)   										 - 2026-12-20 16:58:48,900 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f1480)   										 - 2026-12-20 16:58:48,900 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3570) (sqlalchemy before_flush)			 - 2026-12-20 16:58:48,906 - logic_logger - INFO
+..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814728880", "Notes": "partner order 1797814728905", "Items": [{"Name": "Thingamajig", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a68ad50  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,906 - logic_logger - INFO
+..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:48.906769, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814728880", "Notes": "partner order 1797814728905", "Items": [{"Name": "Thingamajig", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a68ad50  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,906 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_received_count} day: 2026-12-20, order_count: 101, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [21-->] 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,907 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 101, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [21-->] 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,907 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 101, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [21-->] 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count:  [3-->] 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,907 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3570)   										 - 2026-12-20 16:58:48,907 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3570)   										 - 2026-12-20 16:58:48,907 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3570) (sqlalchemy before_flush)			 - 2026-12-20 16:58:48,910 - logic_logger - INFO
+..Product[3] {Update - client} id: 3, name: Thingamajig, count_suppliers: 0, unit_price: 5075.0000000000  row: 0x10b0d31c0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,910 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: partner order 1797814728905, customer_id: 136, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0e8830  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,910 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: partner order 1797814728905, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0e8830  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,910 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: partner order 1797814728905, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0e8830  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,910 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [101-->] 102, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,910 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [101-->] 102, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,910 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [101-->] 102, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,910 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10a1e4050  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,911 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 5075.0000000000  row: 0x10a1e4050  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,911 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 5075.0000000000, unit_price: 5075.0000000000  row: 0x10a1e4050  session: 0x10a3a3570  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:48,911 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: partner order 1797814728905, customer_id: 136, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 5075.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e8830  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,911 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 102, order_amount:  [28150.00-->] 33225.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,911 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 102, order_amount:  [28150.00-->] 33225.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,911 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 102, order_amount:  [28150.00-->] 33225.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 22, request_processed_count: 9, request_rejected_count: 9, request_pending_count: 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,911 - logic_logger - INFO
+......Customer[136] {Update - Adjusting customer: balance} id: 136, name: Test Customer 1797814728880, balance:  [300.0000000000-->] 5375.0000000000, credit_limit: 400.0000000000, email: None, email_opt_out: None  row: 0x10a6bf7d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,911 - logic_logger - INFO
+......Customer[136] {Constraint Failure (Customer.credit_limit_check): balance (5375.0000000000) exceeds credit (400.0000000000)} id: 136, name: Test Customer 1797814728880, balance:  [300.0000000000-->] 5375.0000000000, credit_limit: 400.0000000000, email: None, email_opt_out: None  row: 0x10a6bf7d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:48,911 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: A request set back to not processed is pending ✅ (0.35 s)
+&emsp;  Scenario: A request set back to not processed is pending  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    And a partner posts an order with 1 Widget  
+&emsp;&emsp;    And today's totals are noted  
+&emsp;&emsp;    When the partner request is set back to not processed  
+&emsp;&emsp;    Then today's request counts rose by received 0, processed -1, rejected 0, pending 1  
+
+<details markdown>
+<summary>Rules exercised and logic log (4 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: A request set back to not processed is pending
+```
+  DailyFlow  
+    1. Derive DailyFlow.request_rejected_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
+    2. Derive DailyFlow.request_received_count as Count(OrderB2bRequest Where  - None, insert_parent)  
+    3. Derive DailyFlow.request_pending_count as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
+    4. Derive DailyFlow.request_processed_count as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed_count, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
     5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
     6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
     7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
   Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    8. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    9. Derive Item.unit_price as Copy(product.unit_price)  
   Order  
     10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    11. RowEvent Order.send_row_to_kafka() name: shipping_publish  
 ```
-**Logic Log** in Scenario: The chart shows current data each time it is opened (2 transactions)
+**Logic Log** in Scenario: A request set back to not processed is pending (4 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf17bd0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:15,096 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Flow Chart 1795317555086", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c22a5d0  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,096 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:15.096282, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Chart 1795317555086", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10c22a5d0  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,096 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received:  [26-->] 27, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,096 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received:  [26-->] 27, request_processed: 21, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,096 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received:  [26-->] 27, request_processed: 21, request_rejected: 4, request_pending:  [1-->] 2  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,097 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17bd0)   										 - 2026-11-21 19:19:15,097 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17bd0)   										 - 2026-11-21 19:19:15,097 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0160) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,243 - logic_logger - INFO
+..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Test Customer 1797814729238", "Notes": "partner order 1797814729242", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a689b50  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,243 - logic_logger - INFO
+..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-12-20 16:58:49.243945, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814729238", "Notes": "partner order 1797814729242", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10a689b50  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,243 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_received_count} day: 2026-12-20, order_count: 101, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [22-->] 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 3  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,244 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 101, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [22-->] 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 3  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,244 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 101, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count:  [22-->] 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count:  [3-->] 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,244 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0160)   										 - 2026-12-20 16:58:49,244 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0160)   										 - 2026-12-20 16:58:49,245 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf17bd0) (sqlalchemy before_flush)			 - 2026-11-21 19:19:15,100 - logic_logger - INFO
-..Product[1] {Update - client} id: 1, name: Gadget, count_suppliers: 0, unit_price: 150.0000000000  row: 0x10c231710  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,100 - logic_logger - INFO
-..OrderB2bRequest[191] {Update - client} id: 191, CreatedOn: 2026-11-21 19:19:15.096282, CreatedOnDay: 2026-11-21, payload: {"Account": "Flow Chart 1795317555086", "Notes": "behave test", "Items": [{"Name": "Gadget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10c22a5d0  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,100 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed:  [21-->] 22, request_rejected: 4, request_pending: 2  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,100 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed:  [21-->] 22, request_rejected: 4, request_pending: 2  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,100 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 22, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed:  [21-->] 22, request_rejected: 4, request_pending:  [2-->] 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,100 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 104, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd34b00  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,100 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 104, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,100 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 104, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,100 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [22-->] 23, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [22-->] 23, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [22-->] 23, order_amount: 6660.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10c28edd0  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,101 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 150.0000000000  row: 0x10c28edd0  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,101 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 150.0000000000, unit_price: 150.0000000000  row: 0x10c28edd0  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,101 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 104, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 23, order_amount:  [6660.00-->] 6810.0000000000, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 23, order_amount:  [6660.00-->] 6810.0000000000, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 23, order_amount:  [6660.00-->] 6810.0000000000, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 27, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1f120  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-......Customer[104] {Update - Adjusting customer: balance} id: 104, name: Flow Chart 1795317555086, balance:  [0E-10-->] 150.0000000000, credit_limit: 5000.0000000000, email: None, email_opt_out: None  row: 0x10cd8e050  session: 0x10bf17bd0  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,101 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf17bd0)   										 - 2026-11-21 19:19:15,101 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17bd0)   										 - 2026-11-21 19:19:15,102 - logic_logger - INFO
-..Order[268] {AfterFlush Event} id: 268, notes: behave test, customer_id: 104, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 150.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf17bd0  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,102 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f0160) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,247 - logic_logger - INFO
+..Product[2] {Update - client} id: 2, name: Widget, count_suppliers: 0, unit_price: 90.0000000000  row: 0x10b0d1550  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,247 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: partner order 1797814729242, customer_id: 137, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0ea330  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,247 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: partner order 1797814729242, customer_id: 137, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0ea330  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,247 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: partner order 1797814729242, customer_id: 137, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0ea330  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,248 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [101-->] 102, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,248 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [101-->] 102, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,248 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [101-->] 102, order_amount: 28150.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,248 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10a68a7d0  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,249 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10a68a7d0  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,249 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10a68a7d0  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,249 - logic_logger - INFO
+....Order[None] {Update - Adjusting order: amount_total} id: None, notes: partner order 1797814729242, customer_id: 137, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0ea330  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,249 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 102, order_amount:  [28150.00-->] 28240.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,249 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 102, order_amount:  [28150.00-->] 28240.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,249 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 102, order_amount:  [28150.00-->] 28240.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,249 - logic_logger - INFO
+......Customer[137] {Update - Adjusting customer: balance} id: 137, name: Test Customer 1797814729238, balance:  [0E-10-->] 90.0000000000, credit_limit: 2000.0000000000, email: None, email_opt_out: None  row: 0x10b0c6750  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,249 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0160)   										 - 2026-12-20 16:58:49,249 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0160)   										 - 2026-12-20 16:58:49,250 - logic_logger - INFO
+..Order[228] {AfterFlush Event} id: 228, notes: partner order 1797814729242, customer_id: 137, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0ea330  session: 0x10a6f0160  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,250 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f0160) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,251 - logic_logger - INFO
+..OrderB2bRequest[84] {Update - client} id: 84, CreatedOn: 2026-12-20 16:58:49.243945, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814729238", "Notes": "partner order 1797814729242", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10a689b50  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,251 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_processed_count} day: 2026-12-20, order_count: 102, order_amount: 28240.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count:  [9-->] 10, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,251 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 102, order_amount: 28240.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count:  [9-->] 10, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,251 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 102, order_amount: 28240.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count:  [9-->] 10, request_rejected_count: 10, request_pending_count:  [4-->] 3  row: 0x10a73c890  session: 0x10a6f0160  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,251 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f0160)   										 - 2026-12-20 16:58:49,251 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f0160)   										 - 2026-12-20 16:58:49,251 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a3a3570) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,262 - logic_logger - INFO
+..OrderB2bRequest[84] {Update - client} id: 84, CreatedOn: 2026-12-20 16:58:49.243945, CreatedOnDay: 2026-12-20, payload: {"Account": "Test Customer 1797814729238", "Notes": "partner order 1797814729242", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [True-->] False, error_text: None  row: 0x10b0c41d0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,262 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: request_processed_count} day: 2026-12-20, order_count: 102, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count:  [10-->] 9, request_rejected_count: 10, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,262 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 102, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count:  [10-->] 9, request_rejected_count: 10, request_pending_count: 3  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,263 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Formula request_pending_count} day: 2026-12-20, order_count: 102, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count:  [10-->] 9, request_rejected_count: 10, request_pending_count:  [3-->] 4  row: 0x10a73d2e0  session: 0x10a3a3570  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,263 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a3570)   										 - 2026-12-20 16:58:49,263 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a3570)   										 - 2026-12-20 16:58:49,263 - logic_logger - INFO
 
 ```
 </details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: The dashboard charts the last 30 days ✅ (0.02 s)
+&emsp;  Scenario: The dashboard charts the last 30 days  
+&emsp;&emsp;    Given a new customer with credit limit 2000  
+&emsp;&emsp;    Then the dashboard charts answer  
+
+_No rules fired in this scenario's logic log._
 
 &nbsp;
 &nbsp;
@@ -3299,23 +3088,10 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf17bd0)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Sales sees a customer with a credit limit of 3000 or more ✅ (0.05 s)
-&emsp;  Scenario: Sales sees a customer with a credit limit of 3000 or more  
-&emsp;&emsp;    Given a new customer "Sec High" with credit limit 5000  
-&emsp;&emsp;    When a sales user queries the Customer list  
-&emsp;&emsp;    Then the sales user sees "Sec High"  
-
-_No rules fired in this scenario's logic log._
-
-&nbsp;
-&nbsp;
-
-#### Scenario: Sales sees a low-limit customer who has a balance ✅ (0.02 s)
-&emsp;  Scenario: Sales sees a low-limit customer who has a balance  
-&emsp;&emsp;    Given a new customer "Sec Owing" with credit limit 1000  
-&emsp;&emsp;    And a B2B order is placed for "Sec Owing" with 1 Widget  
-&emsp;&emsp;    When a sales user queries the Customer list  
-&emsp;&emsp;    Then the sales user sees "Sec Owing"  
+#### Scenario: Sales sees customers with a high credit limit ✅ (0.04 s)
+&emsp;  Scenario: Sales sees customers with a high credit limit  
+&emsp;&emsp;    Given a new customer with credit limit 3000  
+&emsp;&emsp;    Then a sales user can see the customer  
 
 <details markdown>
 <summary>Rules exercised and logic log (2 transactions)</summary>
@@ -3325,59 +3101,46 @@ _No rules fired in this scenario's logic log._
 &nbsp;
 
 
-**Rules Used** in Scenario: Sales sees a low-limit customer who has a balance
+**Rules Used** in Scenario: Sales sees customers with a high credit limit
 ```
-  DailyFlow  
-    1. Derive DailyFlow.request_rejected as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_rejected, as_count_of=models.OrderB2bRequest, where=lambda row: row.error_text is not None, insert_parent=True), insert_parent)  
-    2. Derive DailyFlow.request_pending as Formula (2): Rule.formula(derive=models.DailyFlow.request_pend [...]  
-    3. Derive DailyFlow.request_received as Count(OrderB2bRequest Where  - None, insert_parent)  
-    4. Derive DailyFlow.request_processed as Count(OrderB2bRequest Where Rule.count(derive=models.DailyFlow.request_processed, as_count_of=models.OrderB2bRequest, where=lambda row: row.is_processed == True, insert_parent=True), insert_parent)  
-    5. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
-    6. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Customer  
-    7. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
-  Item  
-    8. Derive Item.unit_price as Copy(product.unit_price)  
-    9. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
   Order  
-    10. Derive Order.amount_total as Sum(Item.amount Where  - None)  
-    11. RowEvent Order._send_order_to_shipping()  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
 ```
-**Logic Log** in Scenario: Sales sees a low-limit customer who has a balance (2 transactions)
+**Logic Log** in Scenario: Sales sees customers with a high credit limit (2 transactions)
 ```
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:15,168 - logic_logger - INFO
-..OrderB2bRequest[None] {Insert - client} id: None, CreatedOn: None, CreatedOnDay: None, payload: {"Account": "Sec Owing 1795317555162", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10be9e3d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,168 - logic_logger - INFO
-..OrderB2bRequest[None] {early_row_event_all_classes - handle_all did stamping} id: None, CreatedOn: 2026-11-21 19:19:15.168628, CreatedOnDay: 2026-11-21, payload: {"Account": "Sec Owing 1795317555162", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed: False, error_text: None  row: 0x10be9e3d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,168 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_received} day: 2026-11-21, order_count: 23, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received:  [27-->] 28, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,169 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 23, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received:  [27-->] 28, request_processed: 22, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,169 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 23, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received:  [27-->] 28, request_processed: 22, request_rejected: 4, request_pending:  [1-->] 2  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,169 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16f10)   										 - 2026-11-21 19:19:15,169 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 19:19:15,170 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,665 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814729663, customer_id: 140, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,665 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,665 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,665 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [102-->] 103, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d910  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,666 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [102-->] 103, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d910  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,666 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [102-->] 103, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d910  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,666 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:49,666 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:49,666 - logic_logger - INFO
+..Order[229] {AfterFlush Event} id: 229, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,666 - logic_logger - INFO
 
 
-Logic Phase:		ROW LOGIC		(session=0x10bf16f10) (sqlalchemy before_flush)			 - 2026-11-21 19:19:15,172 - logic_logger - INFO
-..Product[2] {Update - client} id: 2, name: Widget, count_suppliers: 0, unit_price: 90.0000000000  row: 0x10c233690  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,172 - logic_logger - INFO
-..OrderB2bRequest[192] {Update - client} id: 192, CreatedOn: 2026-11-21 19:19:15.168628, CreatedOnDay: 2026-11-21, payload: {"Account": "Sec Owing 1795317555162", "Notes": "behave test", "Items": [{"Name": "Widget", "QuantityOrdered": 1}]}, is_processed:  [False-->] True, error_text: None  row: 0x10be9e3d0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,172 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: request_processed} day: 2026-11-21, order_count: 23, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed:  [22-->] 23, request_rejected: 4, request_pending: 2  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 23, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed:  [22-->] 23, request_rejected: 4, request_pending: 2  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Formula request_pending} day: 2026-11-21, order_count: 23, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed:  [22-->] 23, request_rejected: 4, request_pending:  [2-->] 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-..Order[None] {Insert - client} id: None, notes: behave test, customer_id: 106, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10cd34b00  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,173 - logic_logger - INFO
-..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: behave test, customer_id: 106, CreatedOn: 2026-11-21, date_shipped: None, amount_total: None, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,173 - logic_logger - INFO
-..Order[None] {server aggregate_defaults: amount_total } id: None, notes: behave test, customer_id: 106, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,173 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_count} day: 2026-11-21, order_count:  [23-->] 24, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed: 23, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count:  [23-->] 24, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed: 23, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-....DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count:  [23-->] 24, order_amount: 6810.00, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed: 23, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-..Item[None] {Insert - client} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: None  row: 0x10be9d9d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,173 - logic_logger - INFO
-..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: None, product_id: None, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10be9d9d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,173 - logic_logger - INFO
-..Item[None] {Formula amount} id: None, order_id: None, product_id: None, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10be9d9d0  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,173 - logic_logger - INFO
-....Order[None] {Update - Adjusting order: amount_total} id: None, notes: behave test, customer_id: 106, CreatedOn: 2026-11-21, date_shipped: None, amount_total:  [0-->] 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,173 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Update - Adjusting daily_flow: order_amount} day: 2026-11-21, order_count: 24, order_amount:  [6810.00-->] 6900.0000000000, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed: 23, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,174 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: message_pending [['message_received', 'message_processed', 'message_rejected']]} day: 2026-11-21, order_count: 24, order_amount:  [6810.00-->] 6900.0000000000, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed: 23, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,174 - logic_logger - INFO
-......DailyFlow[2026-11-21] {Prune Formula: request_pending [['request_received', 'request_processed', 'request_rejected']]} day: 2026-11-21, order_count: 24, order_amount:  [6810.00-->] 6900.0000000000, message_received: 6, message_processed: 2, message_rejected: 3, message_pending: 1, request_received: 28, request_processed: 23, request_rejected: 4, request_pending: 1  row: 0x10bf1fee0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,174 - logic_logger - INFO
-......Customer[106] {Update - Adjusting customer: balance} id: 106, name: Sec Owing 1795317555162, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10be81fd0  session: 0x10bf16f10  ins_upd_dlt: upd, initial: upd - 2026-11-21 19:19:15,174 - logic_logger - INFO
-Logic Phase:		COMMIT LOGIC		(session=0x10bf16f10)   										 - 2026-11-21 19:19:15,174 - logic_logger - INFO
-Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 19:19:15,175 - logic_logger - INFO
-..Order[269] {AfterFlush Event} id: 269, notes: behave test, customer_id: 106, CreatedOn: 2026-11-21, date_shipped: None, amount_total: 90.0000000000, CreatedOnDay: 2026-11-21  row: 0x10cd34b00  session: 0x10bf16f10  ins_upd_dlt: ins, initial: ins - 2026-11-21 19:19:15,175 - logic_logger - INFO
+Logic Phase:		ROW LOGIC		(session=0x10a6f07c0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,670 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 229, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10b124550  session: 0x10a6f07c0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,670 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 229, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10b124550  session: 0x10a6f07c0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,670 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 229, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10b124550  session: 0x10a6f07c0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,670 - logic_logger - INFO
+....Order[229] {Update - Adjusting order: amount_total} id: 229, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 103, order_amount:  [28240.00-->] 28330.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d9c0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 103, order_amount:  [28240.00-->] 28330.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d9c0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 103, order_amount:  [28240.00-->] 28330.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d9c0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......Customer[140] {Update - Adjusting customer: balance} id: 140, name: Test Customer 1797814729659, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10b0c5ad0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f07c0)   										 - 2026-12-20 16:58:49,671 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f07c0)   										 - 2026-12-20 16:58:49,672 - logic_logger - INFO
+....Order[229] {AfterFlush Event} id: 229, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,672 - logic_logger - INFO
 
 ```
 </details>
@@ -3385,17 +3148,79 @@ Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10bf16f10)   										 - 2026-11-21 
 &nbsp;
 &nbsp;
 
-#### Scenario: Sales does not see a low-limit customer with no balance ✅ (0.02 s)
-&emsp;  Scenario: Sales does not see a low-limit customer with no balance  
-&emsp;&emsp;    Given a new customer "Sec Low" with credit limit 1000  
-&emsp;&emsp;    When a sales user queries the Customer list  
-&emsp;&emsp;    Then the sales user does not see "Sec Low"  
-&emsp;&emsp;    And an admin user sees "Sec Low"  
+#### Scenario: Sales sees customers with a balance ✅ (0.02 s)
+&emsp;  Scenario: Sales sees customers with a balance  
+&emsp;&emsp;    Given a new customer with credit limit 1000  
+&emsp;&emsp;    And an unshipped order with 1 Widget  
+&emsp;&emsp;    Then a sales user can see the customer  
+
+<details markdown>
+<summary>Rules exercised and logic log (2 transactions)</summary>
+
+
+&nbsp;
+&nbsp;
+
+
+**Rules Used** in Scenario: Sales sees customers with a balance
+```
+  Customer  
+    1. Derive Customer.balance as Sum(Order.amount_total Where Rule.sum(derive=models.Customer.balance, as_sum_of=models.Order.amount_total, where=lambda row: row.date_shipped is None))  
+  DailyFlow  
+    2. Derive DailyFlow.order_amount as Sum(Order.amount_total Where  - None, insert_parent)  
+    3. Derive DailyFlow.order_count as Count(Order Where  - None, insert_parent)  
+  Order  
+    4. RowEvent Order.send_row_to_kafka() name: shipping_publish  
+    5. Derive Order.amount_total as Sum(Item.amount Where  - None)  
+  Item  
+    6. Derive Item.amount as Formula (1): Rule.formula(derive=models.Item.amount, as_expres [...]  
+    7. Derive Item.unit_price as Copy(product.unit_price)  
+```
+**Logic Log** in Scenario: Sales sees customers with a balance (2 transactions)
+```
+Logic Phase:		ROW LOGIC		(session=0x10a3a2e00) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,665 - logic_logger - INFO
+..Order[None] {Insert - client} id: None, notes: test order 1797814729663, customer_id: 140, CreatedOn: None, date_shipped: None, amount_total: None, CreatedOnDay: None  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,665 - logic_logger - INFO
+..Order[None] {early_row_event_all_classes - handle_all did stamping} id: None, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total: None, CreatedOnDay: 2026-12-20  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,665 - logic_logger - INFO
+..Order[None] {server aggregate_defaults: amount_total } id: None, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,665 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_count} day: 2026-12-20, order_count:  [102-->] 103, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d910  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,666 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count:  [102-->] 103, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d910  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,666 - logic_logger - INFO
+....DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count:  [102-->] 103, order_amount: 28240.00, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d910  session: 0x10a3a2e00  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,666 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a3a2e00)   										 - 2026-12-20 16:58:49,666 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a3a2e00)   										 - 2026-12-20 16:58:49,666 - logic_logger - INFO
+..Order[229] {AfterFlush Event} id: 229, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total: 0, CreatedOnDay: 2026-12-20  row: 0x10b0ea210  session: 0x10a3a2e00  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,666 - logic_logger - INFO
+
+
+Logic Phase:		ROW LOGIC		(session=0x10a6f07c0) (sqlalchemy before_flush)			 - 2026-12-20 16:58:49,670 - logic_logger - INFO
+..Item[None] {Insert - client} id: None, order_id: 229, product_id: 2, quantity: 1, amount: None, unit_price: None  row: 0x10b124550  session: 0x10a6f07c0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,670 - logic_logger - INFO
+..Item[None] {copy_rules for role: product - unit_price} id: None, order_id: 229, product_id: 2, quantity: 1, amount: None, unit_price: 90.0000000000  row: 0x10b124550  session: 0x10a6f07c0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,670 - logic_logger - INFO
+..Item[None] {Formula amount} id: None, order_id: 229, product_id: 2, quantity: 1, amount: 90.0000000000, unit_price: 90.0000000000  row: 0x10b124550  session: 0x10a6f07c0  ins_upd_dlt: ins, initial: ins - 2026-12-20 16:58:49,670 - logic_logger - INFO
+....Order[229] {Update - Adjusting order: amount_total} id: 229, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Update - Adjusting daily_flow: order_amount} day: 2026-12-20, order_count: 103, order_amount:  [28240.00-->] 28330.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d9c0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: message_pending_count [['message_received_count', 'message_processed_count', 'message_rejected_count']]} day: 2026-12-20, order_count: 103, order_amount:  [28240.00-->] 28330.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d9c0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......DailyFlow[2026-12-20] {Prune Formula: request_pending_count [['request_received_count', 'request_processed_count', 'request_rejected_count']]} day: 2026-12-20, order_count: 103, order_amount:  [28240.00-->] 28330.0000000000, message_received_count: 22, message_processed_count: 10, message_rejected_count: 4, message_pending_count: 8, request_received_count: 23, request_processed_count: 9, request_rejected_count: 10, request_pending_count: 4  row: 0x10a73d9c0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+......Customer[140] {Update - Adjusting customer: balance} id: 140, name: Test Customer 1797814729659, balance:  [0E-10-->] 90.0000000000, credit_limit: 1000.0000000000, email: None, email_opt_out: None  row: 0x10b0c5ad0  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,671 - logic_logger - INFO
+Logic Phase:		COMMIT LOGIC		(session=0x10a6f07c0)   										 - 2026-12-20 16:58:49,671 - logic_logger - INFO
+Logic Phase:		AFTER_FLUSH LOGIC	(session=0x10a6f07c0)   										 - 2026-12-20 16:58:49,672 - logic_logger - INFO
+....Order[229] {AfterFlush Event} id: 229, notes: test order 1797814729663, customer_id: 140, CreatedOn: 2026-12-20, date_shipped: None, amount_total:  [0E-10-->] 90.0000000000, CreatedOnDay: 2026-12-20  row: 0x10b0e9880  session: 0x10a6f07c0  ins_upd_dlt: upd, initial: upd - 2026-12-20 16:58:49,672 - logic_logger - INFO
+
+```
+</details>
+
+&nbsp;
+&nbsp;
+
+#### Scenario: Sales does not see low-limit customers with no balance ✅ (0.01 s)
+&emsp;  Scenario: Sales does not see low-limit customers with no balance  
+&emsp;&emsp;    Given a new customer with credit limit 1000  
+&emsp;&emsp;    Then a sales user cannot see the customer  
 
 _No rules fired in this scenario's logic log._
 &nbsp;&nbsp;  
-/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/samples/basic_demo_eai/test/api_logic_server_behave/behave_run.py completed at November 21, 2026 19:19:15  
-Behave run time: 7.443 s  
+/Users/val/dev/genai-logic/ApiLogicServer-dev/build_and_test/genai-logic/basic_demo_eai/test/api_logic_server_behave/behave_run.py completed at December 20, 2026 16:58:49  
+Behave run time: 7.130 s  
+
+</details>
+
 
 
 &nbsp;
@@ -3403,16 +3228,15 @@ Behave run time: 7.443 s
 
 ## Provenance
 
-| | |
+| Item | Value |
 |---|---|
-| Generated | November 22, 2026 17:17 |
-| Generator | `requirements_traceability_report.py` 2.17 |
-| Report text from | reports/Requirements Traceability Report Template.md (sha256 a19673a13fa0) |
-| Tests last ran | November 21, 2026 19:19 |
+| Generated | December 20, 2026 16:58 |
+| Generator | `requirements_traceability_report.py` 2.42 |
+| Report text from | reports/Requirements Traceability Report Template.md (sha256 9cb7ea3d8f0e) |
+| Tests last ran | December 20, 2026 16:58 |
 | Project | basic_demo_eai |
-| Source commit | b02aa153 (uncommitted changes) |
-| Project created | November 19, 2026 18:49:15 |
-| Requirement files read | `docs/requirements/check_credit/requirements.md` (sha256 3ed113d5)<br>`docs/requirements/demo_eai/requirements.md` (sha256 5f955924)<br>`docs/requirements/order_b2b_consume/requirements.md` (sha256 8aa5249b)<br>`docs/requirements/order_flow_dashboard/requirements.md` (sha256 e5d1d5fa)<br>`docs/requirements/shipping_notification/requirements.md` (sha256 ebe2f99c) |
+| Project created | December 20, 2026 16:32:26 |
+| Requirement files read | `docs/requirements/check_credit/requirements.md` (sha256 e1bb6df8)<br>`docs/requirements/demo_eai/requirements.md` (sha256 b3365025)<br>`docs/requirements/order_b2b_consume/requirements.md` (sha256 c0df187d)<br>`docs/requirements/order_flow_dashboard/requirements.md` (sha256 84fa5a9b)<br>`docs/requirements/shipping_notification/requirements.md` (sha256 ac337b4b) |
 | Regenerate | `python requirements_traceability_report.py run`, from `test/api_logic_server_behave` |
 
 _The report is derived from the project's files and the last test run; nothing in it is stored anywhere else, so regenerating it always reflects the project as it is now._

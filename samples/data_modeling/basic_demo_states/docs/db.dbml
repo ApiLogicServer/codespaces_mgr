@@ -1,0 +1,112 @@
+// Copy this text, paste to https://dbdiagram.io/d
+// Or, https://databasediagram.com/app
+// Or, view in VSCode with extension: "DBML Live Preview"
+
+Table Customer {
+    id INTEGER [primary key]
+    name VARCHAR 
+    balance DECIMAL 
+    credit_limit DECIMAL 
+    email VARCHAR 
+    email_opt_out BOOLEAN 
+    }
+
+Table Item {
+    id INTEGER [primary key]
+    order_id INTEGER 
+    product_id INTEGER 
+    quantity INTEGER 
+    amount DECIMAL 
+    unit_price DECIMAL 
+    green BOOLEAN 
+    discount_percent NUMERIC(7, 4) 
+    }
+
+Table Order {
+    id INTEGER [primary key]
+    notes VARCHAR 
+    customer_id INTEGER 
+    CreatedOn DATE 
+    date_shipped DATE 
+    amount_total DECIMAL 
+    fulfillment_status TEXT 
+    payment_status TEXT 
+    item_count INTEGER 
+    green_quantity INTEGER 
+    date_submitted DATETIME 
+    approved_by VARCHAR 
+    date_approved DATETIME 
+    discount_percent NUMERIC(7, 4) 
+    }
+
+Table Product {
+    id INTEGER [primary key]
+    name VARCHAR 
+    count_suppliers INTEGER 
+    unit_price DECIMAL 
+    green BOOLEAN 
+    }
+
+Table SysFulfillmentState {
+    name TEXT [primary key]
+    }
+
+Table SysPaymentState {
+    name TEXT [primary key]
+    }
+
+Table ProductSupplier {
+    id INTEGER [primary key]
+    product_id INTEGER 
+    supplier_id INTEGER 
+    supplier_part_number VARCHAR 
+    unit_cost DECIMAL 
+    lead_time_days INTEGER 
+    }
+
+Table Supplier {
+    id INTEGER [primary key]
+    name VARCHAR 
+    contact_name VARCHAR 
+    phone VARCHAR 
+    email VARCHAR 
+    region VARCHAR 
+    }
+
+Table SysConfig {
+    id INTEGER [primary key]
+    name TEXT 
+    discount_review_quantity INTEGER 
+    green_discount_percent NUMERIC(7, 4) 
+    }
+
+Table SysFulfillmentTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
+Table SysPaymentTransition {
+    id INTEGER [primary key]
+    from_state TEXT 
+    action TEXT 
+    to_state TEXT 
+    condition TEXT 
+    }
+
+
+
+// Relationships
+    Ref: Item.(order_id) > Order.(id)
+    Ref: Item.(product_id) > Product.(id)
+    Ref: Order.(customer_id) > Customer.(id)
+    Ref: Order.(fulfillment_status) > SysFulfillmentState.(name)
+    Ref: Order.(payment_status) > SysPaymentState.(name)
+    Ref: ProductSupplier.(product_id) > Product.(id)
+    Ref: ProductSupplier.(supplier_id) > Supplier.(id)
+    Ref: SysFulfillmentTransition.(from_state) > SysFulfillmentState.(name)
+    Ref: SysFulfillmentTransition.(to_state) > SysFulfillmentState.(name)
+    Ref: SysPaymentTransition.(from_state) > SysPaymentState.(name)
+    Ref: SysPaymentTransition.(to_state) > SysPaymentState.(name)

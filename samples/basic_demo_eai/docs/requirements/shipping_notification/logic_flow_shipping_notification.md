@@ -1,4 +1,4 @@
-# Logic Flow — demo_eai [shipping_notification]
+# Logic Flow — basic_demo_eai [shipping_notification]
 
 > Scoped to requirement: **shipping_notification**
 
@@ -13,7 +13,7 @@
 
 ### Rules
 
-1. `Order` → `_send_order_to_shipping` (after_flush) — Order publish: sends the Order to Kafka topic order_shipping when date_shipped is set (insert with a value,
+1. `Order` → `send_row_to_kafka` (after_flush)
 
 </td>
 </tr>
@@ -30,11 +30,7 @@ Feature: Kafka Publish Shipping Notification
     Then publish to Kafka topic order_shipping
     And use message_formats/order_shipping.json as the message shape
     And use by-example publish rather than key-only publish
-
-version: 1.0
-created: 2026-11-19T19:00:00
-created_by: claude-opus-5-5 (valjhuber@gmail.com)
 ```
 
 ---
-_Generated 2026-11-19 18:57_
+_Generated 2026-12-20 16:58_

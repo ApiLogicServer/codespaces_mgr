@@ -1,0 +1,18 @@
+{
+  "App Integration": {
+    "logic": "f040de56fa08b4d6",
+    "requirement": "82f5f12b62a4b4a1"
+  },
+  "Check Credit": {
+    "logic": "aa3d1879c65f368e",
+    "requirement": "0eeb79807c89b743"
+  },
+  "Order Approval": {
+    "logic": "79f0e255357ecc19",
+    "requirement": "524224cfd5cbeb86"
+  },
+  "Order Fulfillment": {
+    "logic": "5fd2f36969b981a9",
+    "requirement": "f8708549f9682fd2"
+  }
+}

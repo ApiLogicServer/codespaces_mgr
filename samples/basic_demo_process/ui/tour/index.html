@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Order to Cash: Live Demo</title>
+<style>
+  :root { --on:#4a148c; --tint:#ede7f6; --line:#b8b8c4; --ink:#26232e; --soft:#69657a; --token:#e65100; }
+  * { box-sizing:border-box }
+  body { margin:0; height:100vh; display:grid; grid-template-columns:minmax(0,1fr) 430px; font:15px/1.5 Roboto,Helvetica,Arial,sans-serif; color:var(--ink) }
+  iframe { width:100%; height:100%; border:0; grid-column:1 } iframe[hidden] { display:none } aside { grid-column:2 }
+  aside { border-left:3px solid var(--on); display:flex; flex-direction:column; min-height:0; background:#fff }
+  #map { padding:10px 14px 4px; border-bottom:1px solid #ddd; background:#faf9fc }
+  #map svg { width:100%; height:auto; display:block; max-height:44vh }
+  .box rect { fill:#fff; stroke:var(--line); stroke-width:1.5; transition:all .4s }
+  .box text { text-anchor:middle; fill:var(--soft); font-size:12px } .box .t { font-weight:600; font-size:14px; fill:var(--ink) }
+  .box.on rect { fill:var(--tint); stroke:var(--on); stroke-width:3 } .box.on .t { fill:var(--on) }
+  .arrow path { fill:none; stroke:var(--line); stroke-width:1.5; marker-end:url(#a) } .arrow text { font-size:11px; fill:var(--soft) }
+  .arrow.on path { stroke:var(--on); stroke-width:3; marker-end:url(#b) } .arrow.on text { fill:var(--on); font-weight:600 }
+  #token { transition:transform 1.2s ease-in-out, opacity .4s; opacity:0 } #token rect { fill:var(--token) } #token text { fill:#fff; font-size:12px; font-weight:600; text-anchor:middle }
+  #guide { padding:14px 18px; overflow:auto; flex:1 } #where { color:var(--soft); font-size:13px } h1 { font-size:19px; margin:2px 0 8px; line-height:1.3 } p { margin:0 0 10px } #guide ul { margin:0 0 10px; padding-left:20px } #guide li { margin:0 0 5px }
+  .see { background:var(--tint); border-left:4px solid var(--on); padding:8px 12px; margin:0 0 10px } .note { background:#fff3e0; border-left:4px solid var(--token); padding:8px 12px; margin:0 0 10px }
+  #bar { padding:12px 18px; border-top:1px solid #ddd; display:flex; gap:10px; flex-wrap:wrap }
+  button { font:inherit; font-weight:600; padding:9px 16px; border-radius:8px; border:1.5px solid var(--on); background:#fff; color:var(--on); cursor:pointer }
+  button.main { background:var(--on); color:#fff } button.quiet { border-color:transparent; background:none; padding:9px 4px; font-weight:400; text-decoration:underline } button:disabled { opacity:.45; cursor:default } button:focus-visible { outline:3px solid var(--token); outline-offset:2px }
+  @media (prefers-reduced-motion:reduce) { #token,.box rect { transition:none } }
+  main { position:relative; min-height:0; min-width:0 } iframe { position:absolute; inset:0 }
+  #doc { position:absolute; left:0; right:0; bottom:0; height:52%; overflow:auto; background:#fff; border-top:4px solid var(--on); padding:14px 22px; box-shadow:0 -6px 18px #0003 } #doc.full { height:100%; border:0; box-shadow:none; padding:22px 32px } #doc[hidden],#map svg[hidden] { display:none }
+  #doc h2 { font-size:17px; margin:0 0 10px } #doc .part { border-left:5px solid #ddd; padding:2px 0 2px 14px; margin:0 0 14px } #doc .part.transaction { border-color:#00796b } #doc .part.integration { border-color:#1565c0 } #doc .part.process { border-color:var(--on) } #doc ol { margin:4px 0; padding-left:22px } #doc pre { background:#f6f5f9; padding:10px 14px; margin:0 0 16px; white-space:pre-wrap; font-size:13px; border-radius:6px }
+  .rule { margin:0 0 9px } .rule b { display:block } .rule code { display:block; background:#f6f5f9; padding:6px 10px; border-radius:6px; font:12.5px/1.45 Menlo,Consolas,monospace; overflow-wrap:anywhere }
+  #doc table { border-collapse:collapse; width:100%; font-size:14px } #doc th { text-align:left; color:var(--soft); font-weight:600; font-size:12.5px } #doc td,#doc th { padding:5px 10px 5px 0; border-bottom:1px solid #e6e4ec; vertical-align:top } #doc tr.wait td { color:#a5a2b0 } #doc td.new { color:var(--token); font-weight:600 }
+  #doc tr.look td { background:var(--tint) } #doc td.missed { color:#b71c1c; font-weight:600 } #doc td,#doc th { white-space:nowrap }
+  .kind { display:inline-block; font-size:12px; font-weight:600; padding:1px 9px; border-radius:10px; color:#fff; background:var(--on) } .kind.transaction { background:#00796b } .kind.integration { background:#1565c0 }
+  #db .box text { text-anchor:start } #db .box .new { fill:var(--token); font-weight:600 } #db .quiet:not(.on) { opacity:0 }
+  .compare { display: flex; gap: 8px; margin: 10px 0; }
+  .compare div { flex: 1; padding: 8px 10px; border: 1px solid #c9c4d6; border-radius: 6px; line-height: 1.35; }
+  .compare div:last-child { border: 2px solid #4a148c; background: #ede7f6; }
+  .compare b { display: block; margin-bottom: 2px; }
+</style></head><body>
+<main><iframe id="app" title="Admin App" src="/admin-app/index.html" hidden></iframe><section id="doc" hidden></section></main>
+<aside>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#b8b8c4"/></marker>
+      <marker id="b" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" fill="#4a148c"/></marker></defs></svg>
+  <div id="map"><svg id="flow" viewBox="0 0 400 338" role="img" aria-label="Order to Cash workflow">
+    <g class="arrow" id="submit"><path d="M130 58V112"/><text x="137" y="76">Submit, over 1,000</text></g>
+    <g class="arrow" id="small"><path d="M65 58V222"/><text x="4" y="186">1,000</text><text x="4" y="199">or less</text></g>
+    <g class="arrow" id="approve"><path d="M130 164V222"/><text x="137" y="198">Approve</text></g>
+    <g class="arrow" id="escalate"><path d="M200 130H272"/><text x="205" y="109">Timer,</text><text x="205" y="123">2 days</text></g>
+    <g class="arrow" id="dapprove"><path d="M330 164V248H202"/><text x="262" y="242">Approve</text></g>
+    <g class="arrow" id="ship"><path d="M120 274V300"/><text x="127" y="291">Ship</text></g>
+    <g class="arrow" id="notify"><path d="M170 317H272"/><text x="196" y="311">Message</text></g>
+    <g class="arrow" id="cancel"><path d="M200 32H272"/><text x="212" y="26">Cancel</text></g>
+    <g class="arrow" id="reject"><path d="M185 114V88H330V49"/><text x="262" y="82">Reject</text></g>
+    <g class="box" id="order"><rect x="40" y="8" width="160" height="50" rx="8"/><text class="t" x="120" y="29">Order</text><text x="120" y="47">sam, sales</text></g>
+    <g class="box" id="approval"><rect x="92" y="114" width="108" height="50" rx="8"/><text class="t" x="146" y="135">Approval</text><text x="146" y="153">joe, ann</text></g>
+    <g class="box" id="director"><rect x="274" y="114" width="112" height="50" rx="8"/><text class="t" x="330" y="135">Director</text><text x="330" y="153">pat</text></g>
+    <g class="box" id="warehouse"><rect x="40" y="224" width="160" height="50" rx="8"/><text class="t" x="120" y="245">Warehouse</text><text x="120" y="263">wes, kim</text></g>
+    <g class="box" id="shipped"><rect x="70" y="302" width="100" height="30" rx="15"/><text class="t" x="120" y="322">Shipped</text></g>
+    <g class="box" id="others"><rect x="274" y="302" width="112" height="30" rx="8"/><text class="t" x="330" y="322">Other systems</text></g>
+    <g class="box" id="cancelled"><rect x="274" y="17" width="112" height="30" rx="15"/><text class="t" x="330" y="37">Cancelled</text></g>
+    <g id="token"><rect x="-37" y="-11" width="74" height="22" rx="11"/><text y="4">Order</text></g>
+  </svg>
+  <svg id="db" viewBox="0 0 400 312" role="img" aria-label="Database tables, with live values" hidden>
+    <g class="arrow" id="copy"><path d="M262 262H214"/><text x="219" y="256">5 copy</text></g>
+    <g class="arrow" id="sumitem"><path d="M112 224V188"/><text x="120" y="210">3 sum</text></g>
+    <g class="arrow" id="sumorder"><path d="M112 114V76"/><text x="120" y="99">2 sum</text></g>
+    <g class="arrow quiet" id="decide"><path d="M262 130H214"/><text x="217" y="124">decides</text></g>
+    <g class="arrow quiet" id="create"><path d="M212 172H260"/><text x="217" y="166">creates</text></g>
+    <g class="arrow quiet" id="shipit"><path d="M262 182H214"/><text x="224" y="198">ships</text></g>
+    <g class="box" id="tCustomer"><rect x="12" y="6" width="200" height="66" rx="8"/><text class="t" x="24" y="26">Customer</text><text x="24" y="44"></text><text x="24" y="61"></text></g>
+    <g class="box" id="tOrder"><rect x="12" y="116" width="200" height="68" rx="8"/><text class="t" x="24" y="136">Order</text><text x="24" y="154"></text><text x="24" y="172"></text></g>
+    <g class="box" id="tItem"><rect x="12" y="226" width="200" height="80" rx="8"/><text class="t" x="24" y="246">Item</text><text x="24" y="263"></text><text x="24" y="279"></text><text x="24" y="296"></text></g>
+    <g class="box" id="tProduct"><rect x="264" y="234" width="128" height="50" rx="8"/><text class="t" x="274" y="254">Product</text><text x="274" y="272"></text></g>
+    <g class="box" id="tApproval"><rect x="264" y="92" width="128" height="52" rx="8"/><text class="t" x="274" y="112">Approval Task</text><text x="274" y="131"></text></g>
+    <g class="box" id="tShip"><rect x="264" y="154" width="128" height="52" rx="8"/><text class="t" x="274" y="174">Warehouse Task</text><text x="274" y="193"></text></g>
+  </svg></div>
+  <div id="guide" aria-live="polite"><div id="where"></div><h1 id="title"></h1><div id="text"></div></div>
+  <div id="bar"></div>
+</aside>
+<script>
+const $ = id => document.getElementById(id), frame = $('app'), sleep = ms => new Promise(r => setTimeout(r, ms));
+const LOGIN = 'genai-logic-admin.login.';            // the Admin App's own localStorage key (prefix)
+const S = { changes: [], beat: 0, done: false, busy: false, order: null, status: null, task: null, ship: null, note: '' };
+
+/* ---------- the Admin App, driven as a person would: find, highlight, press ---------- */
+const doc = () => frame.contentDocument, win = () => frame.contentWindow;
+async function until(what, fn, ms = 12000) {
+  for (const end = Date.now() + ms; Date.now() < end; await sleep(120)) { try { const r = await fn(); if (r) return r } catch (e) {} }
+  throw Error('I could not find ' + what + ' in the app');
+}
+const shown = el => el && el.getClientRects().length > 0;
+const button = name => [...doc().querySelectorAll('button')].find(b => shown(b) && !b.disabled && (b.textContent.trim() === name || b.getAttribute('aria-label') === name));
+function ring(el) {
+  const d = doc(), r = el.getBoundingClientRect(), o = d.createElement('div'); d.querySelectorAll('.tour-ring').forEach(e => e.remove()); o.className = 'tour-ring';
+  o.style.cssText = `position:fixed;z-index:99999;pointer-events:none;left:${r.left - 6}px;top:${r.top - 6}px;width:${r.width + 12}px;height:${r.height + 12}px;border:4px solid #e65100;border-radius:12px`;
+  d.body.append(o); setTimeout(() => o.remove(), 1100);
+}
+async function press(name, find = button) {
+  const el = await until(`"${name}"`, () => find(name)); el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  await sleep(250); ring(el); await sleep(900); el.click();
+}
+const input = name => [...doc().querySelectorAll('input')].find(i => shown(i) && [i.placeholder, i.getAttribute('aria-label')].includes(name));
+function put(el, value) {
+  el.focus(); Object.getOwnPropertyDescriptor(win().HTMLInputElement.prototype, 'value').set.call(el, value);
+  el.dispatchEvent(new (win().Event)('input', { bubbles: true }));
+}
+async function save() {                              // the checkmark: the grid draws it only once scrolled to
+  doc().querySelectorAll('.MuiDataGrid-virtualScroller').forEach(s => s.scrollLeft = s.scrollWidth); doc().querySelectorAll('.tour-ring').forEach(e => e.remove()); await sleep(500); await press('Save');
+}
+async function type(name, value) { const el = await until(name, () => input(name)); el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); ring(el); await sleep(400); put(el, value); await sleep(300) }
+async function choose(name, value) {
+  await type(name, value);
+  (await until(value, () => [...doc().querySelectorAll('[role=option]')].find(o => o.textContent.includes(value)))).click(); await sleep(300);
+}
+// Signing in: get a token from the API and store it where the Admin App keeps its own. The login form is never shown or
+// filled in, so password managers have nothing to offer or save.
+let KEY = null;                                      // the app's key: learned by watching the app read it (it differs per project)
+const login = () => KEY && JSON.parse(localStorage.getItem(KEY) || 'null');
+async function token(user) {
+  const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ username: user, password: 'p' }) });
+  if (!r.ok) throw Error(`Could not log in as ${user}`); return (await r.json()).access_token;
+}
+async function open() {                              // at page load: learn the key while the app is hidden, then sign in as sam
+  S.doing = 'Opening the app…'; draw();
+  await until('the Admin App', () => win().location.pathname.includes('admin-app') && doc().readyState === 'complete');
+  const proto = win().Storage.prototype, real = proto.getItem;
+  proto.getItem = function (k) { if (String(k).startsWith(LOGIN)) KEY = k; return real.apply(this, arguments) };
+  await until('its login', async () => { if (!KEY) { win().location.hash = '#/Order'; await sleep(200); win().location.hash = '#/' } return KEY });
+  await go('sam', '#/');
+}
+async function go(user, hash) {                      // be this person, on this page
+  if (login()?.user !== user || frame.hidden) {
+    S.doing = `Logging in as ${user}…`; draw(); localStorage.setItem(KEY, JSON.stringify({ token: await token(user), user }));
+    const loaded = new Promise(r => frame.addEventListener('load', r, { once: true })); win().location.reload(); await loaded; frame.hidden = false;
+    await until('the app, logged in', () => doc().querySelector('[role=menuitem]') && !doc().querySelector('input[type=password]'));
+  }
+  S.doing = ''; draw(); win().location.hash = '#/'; await sleep(150); win().location.hash = hash; await sleep(900);
+  if (button('Close menu')) { button('Close menu').click(); await sleep(400) }      // more room for the page
+}
+function listen() {                                  // after each change the app makes, look at the data again (no polling)
+  const w = win(); if (!w || w.tourListens) return; w.tourListens = true; const real = w.fetch.bind(w);
+  w.fetch = async (...a) => { const r = await real(...a), m = (a[1]?.method || a[0]?.method || 'GET').toUpperCase(); if (m !== 'GET' && login()) setTimeout(look, 150); return r };
+}
+frame.addEventListener('load', listen);
+
+/* ---------- the data: where is the Order now? ---------- */
+async function get(path) {
+  const r = await fetch('/api/' + path, { headers: { Authorization: 'Bearer ' + login().token } }); if (!r.ok) throw Error(path + ': ' + r.status);
+  return (await r.json()).data;
+}
+async function post(user, path, body = {}) {         // as this person, without switching the app to them
+  const send = (url, b, h) => fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/vnd.api+json', ...h }, body: JSON.stringify(b) });
+  const r = await send(path, body, { Authorization: 'Bearer ' + await token(user) }), j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Error(j.errors?.[0]?.title || j.error || path + ': ' + r.status); return j.data;
+}
+const NOTES = 'live demo', OURS = /^(live demo|guided tour)/;      // Orders this page made (it was called the guided tour until Dec 26 2026)
+async function tidy() {                              // cancel Orders left by earlier runs: Alice has a credit limit
+  for (const o of await get('Order?sort=-id&page[limit]=50'))
+    if (OURS.test(o.attributes.notes) && !['Shipped', 'Cancelled'].includes(o.attributes.order_status)) await post('sam', `/api/Order/${o.id}/cancel`);
+}
+async function look() {
+  try {
+    if (!S.order) return;
+    const a = (await get('Order/' + S.order)).attributes; S.status = a.order_status; S.total = +a.amount_total;
+    const c = await get('Customer/' + (a.customer_id || 1)), bal = +c.attributes.balance; S.limit = +c.attributes.credit_limit;
+    if (S.customer && S.customer !== c.attributes.name) S.bal = S.was = bal; S.customer = c.attributes.name;   // moved to another customer
+    if (bal !== S.bal) { S.was = S.bal; S.bal = bal } S.item = (await get(`Order/${S.order}/ItemList`)).at(-1)?.attributes;
+    S.task = (await get(`Order/${S.order}/SysTaskOrderApprovalList`)).at(-1); S.ship = (await get(`Order/${S.order}/SysTaskOrderFulfillmentList`)).at(-1);
+  } catch (e) { console.log('tour: ' + e.message); return }
+  if (!S.done && !S.busy && BEATS[S.beat].isDone?.()) S.done = true;
+  draw();
+}
+const AT = { order: [44, 33], approval: [74, 139], director: [262, 153], warehouse: [44, 249], shipped: [36, 317], cancelled: [330, 52] };
+const place = () => ({ Started: 'order', 'Awaiting Approval': S.task?.attributes.assigned_role === 'sales_director' ? 'director' : 'approval', 'Ready to Ship': 'warehouse', Shipped: 'shipped', Cancelled: 'cancelled' })[S.status];
+
+/* ---------- the prompt and the rules: the project's own files, from /tour/source ---------- */
+let SRC = {};
+const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;'), bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>'), num = n => (+n || 0).toLocaleString();
+const KINDS = { 'Check Credit': 'transaction', 'Order Approval': 'process', 'Order Fulfillment': 'process', 'App Integration': 'integration' }, LABEL = { process: 'Process', transaction: 'Transactions', integration: 'Integration' };
+const chip = k => `<span class="kind ${k}">${LABEL[k]}</span>`;
+function prompt() {                                  // the whole prompt: light markdown, each requirement marked with its kind
+  const md = t => bold(t).replace(/`(.+?)`/g, '<code>$1</code>'), list = t => { const [head, ...items] = t.trim().split(/\n+(?=\d+\. )/); if (/^\d+\. /.test(head)) items.unshift(head);
+    const last = items.length ? items[items.length - 1].split(/\n\n/) : [], tail = last.slice(1).join(' '); if (last.length) items[items.length - 1] = last[0];
+    return (/^\d+\. /.test(head) ? '' : md(head)) + (items.length ? '<ol>' + items.map(i => `<li>${md(i.replace(/^\d+\. /, ''))}</li>`).join('') + '</ol>' : '') + (tail ? `<p>${md(tail)}</p>` : '') };
+  const [intro, reqs, steps] = SRC.prompt.replace(/^# .*$/m, '').split(/^## .*$/m);
+  const body = reqs.trim().split(/\n(?=\*\*)/).map(part => { const kind = KINDS[part.match(/^\*\*(.+?):?\*\*/)?.[1]] || '';
+    return `<div class="part ${kind}">${kind ? chip(kind) + ' ' : ''}${list(part)}</div>` }).join('');
+  return `<h2>The prompt: one page, everything the AI was given</h2><p>${md(intro.trim())}</p>${body}<h2>Build steps</h2><div class="part">${list(steps)}</div>`;
+}
+function ruleText(file, key) {                       // the whole rule, even when it is written over several lines
+  const lines = SRC[file].split('\n'), i = lines.findIndex(l => l.includes(key) && l.includes('Rule.')); if (i < 0) return key + ': not found in ' + file;
+  let t = lines[i].trim(), n = i; const open = () => t.split('(').length > t.split(')').length; while (open() && ++n < lines.length) t += ' ' + lines[n].trim(); return t;
+}
+function rules(title, list) {                        // [what it means, file, text that finds the rule in that file]
+  return `<h2>${title}</h2>` + list.map(([say, file, key]) => `<div class="rule"><b>${say}</b><code>${esc(ruleText(file, key))}</code></div>`).join('');
+}
+const CREDIT = () => rules('Five requirements, five rules (check_credit.py)', [
+  ['5. The unit price is copied from the Product', 'check_credit', 'derive=models.Item.unit_price'], ['4. The Item amount is quantity * unit price', 'check_credit', 'derive=models.Item.amount'],
+  ['3. The Order total is the sum of its Items', 'check_credit', 'derive=models.Order.amount_total'], ["2. The Customer's balance is the sum of unshipped, not Cancelled, Orders", 'check_credit', 'derive=models.Customer.balance'],
+  ['1. The balance stays within the credit limit', 'check_credit', 'validate=models.Customer']]);
+
+/* ---------- the same five rules, for changes nobody wrote a rule for ---------- */
+const CHANGES = ['Enter an Item', 'Quantity: 10 to 5', 'Product: Gadget to Widget', 'Move the Order to Bob', 'Delete the Item', 'Ask for 100 Gadgets'];
+const MOVE = 3;                                      // the row the guide points to, shaded once all the changes are made
+const MISSED = { 2: 'Missed: old price kept', 3: 'Missed: old balance wrong' };      // what AI-written code did, from the A/B test (linked on the last page)
+const changes = () => `<h2>The same five rules, for every kind of change</h2><table><tr><th></th><th>Order total</th><th>Alice's balance</th><th>Bob's balance</th><th>AI alone, in our test</th></tr>` + CHANGES.map((c, i) => {
+  const now = S.changes[i], was = S.changes[i - 1]; if (!now) return `<tr class="wait"><td>${c}</td><td></td><td></td><td></td><td></td></tr>`;
+  const cell = k => !was || was[k] === now[k] ? `<td>${num(now[k])}</td>` : `<td class="new">${num(was[k])} → ${num(now[k])}</td>`;
+  return `<tr${i === MOVE && S.changes.length === CHANGES.length ? ' class="look"' : ''}><td>${c}</td>${now.refused ? '<td class="new" colspan="3">Refused: over the credit limit</td>' : cell('total') + cell('alice') + cell('bob')}<td class="missed">${MISSED[i] || ''}</td></tr>` }).join('') + '</table>';
+async function change(method, path, type, id, attributes) {      // as the person logged in; returns the refusal, if any
+  const r = await fetch('/api/' + path, { method, headers: { 'Content-Type': 'application/vnd.api+json', Authorization: 'Bearer ' + login().token }, body: attributes && JSON.stringify({ data: { type, id, attributes } }) });
+  if (r.ok) return ''; const j = await r.json().catch(() => ({})); return (j.errors?.[0]?.title || path + ': ' + r.status).replace(/(\d)\.0+\b/g, '$1');
+}
+const must = async (...a) => { const no = await change(...a); if (no) throw Error(no) };
+const balance = async id => +(await get('Customer/' + id)).attributes.balance;
+async function restore() {                           // back to one Item, 10 Gadgets, for Alice
+  for (const i of await get(`Order/${S.order}/ItemList`)) await must('DELETE', 'Item/' + i.id);
+  await must('PATCH', 'Order/' + S.order, 'Order', String(S.order), { customer_id: 1 });
+  await must('POST', 'Item', 'Item', undefined, { order_id: S.order, product_id: 1, quantity: 10 });
+}
+async function everyChange() {
+  if (S.changes.length > 1) { S.changes.length = 1; await restore() }              // a second try starts clean
+  const id = () => get(`Order/${S.order}/ItemList`).then(l => l.at(-1).id), item = async a => { const i = await id(); return change('PATCH', 'Item/' + i, 'Item', i, a) };
+  const steps = [() => item({ quantity: 5 }), () => item({ product_id: 2 }), () => change('PATCH', 'Order/' + S.order, 'Order', String(S.order), { customer_id: 2 }), async () => change('DELETE', 'Item/' + await id())];
+  for (const step of steps) {
+    const no = await step(); if (no) throw Error(no); await look(); button('Refresh')?.click();
+    S.changes.push({ total: S.total, alice: await balance(1), bob: await balance(2) }); draw(); await sleep(1200);
+  }
+  await restore(); const no = await item({ quantity: 100 }); if (!no.includes('credit limit')) throw Error('The big Order was not refused: ' + no);
+  await look(); S.changes.push({ refused: no }); await go('sam', `#/Order/${S.order}/show`);
+}
+
+/* ---------- the story ---------- */
+const task = () => `<b>task ${S.task?.id ?? ''}</b>`, taskPage = () => `#/SysTaskOrderApproval/${S.task.id}/show`;
+const begin = async () => {                          // a fresh start: cancel what earlier runs left open, note the balances
+  await go('sam', '#/Order'); await tidy(); button('Refresh')?.click(); S.sent = false; S.changes = []; S.item = null; S.customer = null;
+  S.bal = S.was = +(await get('Customer/1')).attributes.balance;
+};
+const again = async () => { Object.assign(S, { beat: -1, from: null, order: null, status: null, task: null, ship: null }) };
+const COMPARE = `<div class="compare"><div><b>In code</b>Each change is another case to write and test</div><div><b>In GenAI-Logic</b>The same five rules govern every path, automatically and consistently</div></div>`;      // step 2: in view before and after the changes
+const CREDIT_TABLES = { db: ['tProduct', 'tItem', 'tOrder', 'tCustomer'], arrows: ['copy', 'sumitem', 'sumorder'] };
+const message = () => rules('One more rule: tell the shipping company (app_integration.py)', [['When an Order becomes Shipped, send its id to the Kafka topic order_shipped', 'app_integration', 'calling=kafka_producer.send_row_to_kafka']])
+  + `<div class="rule"><b>The message</b><code>order_shipped: {"id": ${S.order}}</code></div><p>${SRC.kafka ? 'Kafka is configured here, so it was sent.' : 'There is no Kafka here, so it was <b>logged, not sent</b>. Set <code>KAFKA_SERVER</code>, and it is sent.'} You can customize the format to carry more than the id.</p>`;
+
+/* the pages: the key ideas, one per page, in about 3 minutes. The detail is in walkthrough.md */
+const BEATS = [
+  { stop: 'Welcome', title: 'From a prompt to a running system', full: true, doc: prompt, next: 'Start', leave: begin,
+    text: () => `<p>On the left is everything the AI was given: one page of <b>Executable Requirements</b>. It wrote <b>rules</b>, and a <b>rules engine</b> guarantees them.</p><p>You will see three kinds:</p>
+      <p>${chip('transaction')} What must be true.</p><p>${chip('process')} Who does what next.</p><p>${chip('integration')} Telling other systems.</p><p>We'll follow one Order. It's a live system: the demo presses the buttons, or you can.</p>` },
+  { stop: 'Step 1 of 5', kind: 'transaction', title: '1. Requirements become rules', ...CREDIT_TABLES, doc: CREDIT, docWhenDone: true,
+    enter: async () => {                             // the Order through the API, as sam (quick); its Item in the app, to watch the rules work
+      S.doing = 'Starting an Order…'; draw();
+      const o = await post('sam', '/api/Order', { data: { type: 'Order', attributes: { customer_id: 1, notes: NOTES } } }); S.order = +o.id; await look(); await go('sam', `#/Order/${S.order}/show`);
+    },
+    text: () => S.done ? '' : `<p><b>sam</b>, in sales, has started an Order for Alice. It's empty: the total is 0.</p><p>Add 10 Gadgets, and watch the diagram. You enter only the product and the quantity.</p><p>To do it yourself: press <b>Add Item</b>, choose <b>Gadget</b>, enter <b>10</b>, then click the <b>checkmark</b> at the right end of the row (scroll right if you don't see it).</p>`,
+    act: 'Add 10 Gadgets', isDone: () => S.total === 1500,
+    do: async () => {
+      if (S.item) { await restore(); await go('sam', `#/Order/${S.order}/show`); return }     // something else was entered by hand
+      await press('Add Item'); await choose('Product', 'Gadget'); await type('Quantity', '10'); await save();
+    },
+    leave: async () => { S.changes = [{ total: S.total, alice: S.bal, bob: await balance(2) }] },
+    see: () => `<b>Rules worked out the price, the total, and Alice's balance.</b></div><p><b>Think of a spreadsheet:</b> change one cell, and everything that depends on it updates. Rules do that for transactions, across tables.</p><p><b>How it works:</b></p><ul><li><b>AI</b> translates the requirements into rules, not code.</li><li><b>At startup,</b> the rules engine finds the rules, and works out what depends on what. Nobody puts them in order.</li><li><b>At each ORM commit,</b> it runs just the rules that the change affects. Nobody calls them.</li></ul><p><b>What you read is what runs.</b> (Architects: this is <a href="https://apilogicserver.github.io/Docs/FAQ-RETE/" target="_blank" rel="noopener">not a RETE engine</a>. It's built for transactions.)</p><div>` },
+  { stop: 'Step 2 of 5', kind: 'transaction', title: '2. Change it. Which rules do we add?', ...CREDIT_TABLES, doc: changes,
+    text: () => S.done ? '' : `<p>People also edit Orders, delete Items, and move an Order to another customer.</p>${COMPARE}`,
+    act: 'Make the changes', isDone: () => S.changes.length === CHANGES.length, do: everyChange,
+    see: () => `<b>None.</b></div>${COMPARE}<p>See the shaded row, <b>Move the Order to Bob</b>: both balances changed. Nobody had to think of it. In one test, we observed AI-written code miss it.</p><p><b>These were real transactions,</b> sent through the MCP-enabled API that was created automatically. AI agents can use it too, under the same rules.</p><div>` },
+  { stop: 'Step 3 of 5', kind: 'process', arrows: ['submit'], title: '3. Rules move the work',
+    text: () => S.done ? '' : `<p><b>Each process you define gives you three things:</b></p><ul><li><b>States:</b> a column, here <b>Order Status</b>. Its values are the boxes on the map.</li><li><b>Actions:</b> buttons on the screen, such as <b>Submit</b>. They're the arrows on the map.</li><li><b>Rules:</b> an action sets the new state, and puts a task in the next team's <b>work queue</b>.</li></ul><p>sam is ready to submit. Watch the orange marker.</p>`,
+    act: 'Press Submit', isDone: () => S.status !== 'Started' && !!S.task, enter: () => go('sam', `#/Order/${S.order}/show`), do: () => press('Submit'),
+    see: () => `<b>One action, and the rules did the rest.</b></div><ul><li><b>Action</b> (arrow, button): sam pressed <b>Submit</b>.</li><li><b>State</b> (box, column): Order Status went from Started to <b>Awaiting Approval</b>.</li><li><b>Rules:</b> it's over 1,000, so they chose Approval, and put ${task()} in the work queue for the sales managers (<b>joe, ann</b>).</li></ul><p>Submit is gone from the screen, because it no longer applies.</p><div>` },
+  { stop: 'Step 4 of 5', kind: 'process', arrows: ['approve'], title: '4. joe approves it',
+    text: () => S.done ? '' : `<p>The demo opened this list, <b>Sys Task Order Approval</b>: the <b>work queue</b> for the sales managers (<b>joe, ann</b>). It's an ordinary table, and the rules added ${task()}.</p><p>To do it yourself: click ${task()} to open it, then press <b>Claim</b>, then <b>Approve</b>.</p><p>What if nobody decides? After 2 days, a <b>timer</b> passes the task to the director (<b>pat</b>). Task 3, for example, is overdue.</p>`,
+    act: 'Open the task, Claim, Approve', isDone: () => S.status === 'Ready to Ship' && !!S.ship, enter: () => go('joe', '#/SysTaskOrderApproval'),
+    do: async () => { await go('joe', taskPage()); if (button('Claim')) await press('Claim'); await press('Approve') },
+    see: () => `joe finished his task, and the rules put a new one in the <b>Warehouse</b> queue (<b>wes, kim</b>). Watch the marker: that's how work moves.` },
+  { stop: 'Step 5 of 5', kind: 'integration', arrows: ['ship', 'notify'], also: 'others', title: '5. wes ships it; a message goes out', doc: message, docWhenDone: true,
+    text: () => S.done ? '' : `<p><b>wes</b>, in the warehouse, has the new task. Shipping is his last step, but not the system's.</p>`,
+    act: 'Press Claim, then Ship', isDone: () => S.status === 'Shipped', enter: () => go('wes', `#/SysTaskOrderFulfillment/${S.ship.id}/show`),
+    do: async () => { if (button('Claim')) await press('Claim'); await press('Ship') },
+    see: () => `<b>Order ${S.order}</b> has shipped, and one more rule sent a <b>message</b> to the shipping company. See it on the left.</div><p>Alice's balance dropped, too: a shipped Order no longer counts. That's still rule 2.</p><div>` },
+  { stop: 'The end', box: null, title: "That's the idea", done: true, next: 'Start again', leave: again,
+    text: () => `<p>It all came from <b>one prompt</b>, a page of <b>Executable Requirements</b>: you say what you need, and AI turns it into rules.</p><div class="see"><b>You read the rules. The engine guarantees them.</b></div><p>${chip('transaction')} Five rules covered every change.</p><p>${chip('process')} Rules moved the work from team to team.</p><p>${chip('integration')} A rule told another system.</p>
+      <p><b>Next: explore it, with your AI partner.</b> This system is still running. In your AI assistant, ask anything:</p><ul><li>"What are rules?"</li><li>"What happens if an Order is over the credit limit?"</li><li>"Guide me through the basic_demo_process walkthrough"</li></ul>
+      <p>Want the proof? See the <a href="https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/basic_demo_process/docs/requirements/Requirements%20Traceability%20Report.md" target="_blank" rel="noopener">Requirements Traceability Report</a>, and <a href="https://github.com/ApiLogicServer/basic_demo/blob/main/logic/procedural/declarative-vs-procedural-comparison.md" target="_blank" rel="noopener">rules compared with AI-written code</a>.</p><p>Want more detail? Read the <a href="https://github.com/ApiLogicServer/ApiLogicServer-src/blob/main/api_logic_server_cli/prototypes/manager/samples/basic_demo_process/docs/requirements/order_to_cash/walkthrough.md" target="_blank" rel="noopener">Walkthrough</a>.</p>` },
+];
+
+/* ---------- the guide ---------- */
+function tables(b) {                                 // the database diagram's live values
+  const put = (id, ...v) => [...$(id).querySelectorAll('text:not(.t)')].forEach((e, i) => { e.textContent = v[i] || ''; e.classList.toggle('new', / → /.test(v[i])) });
+  const i = S.item || {}, moved = b.arrows.includes('sumorder') && S.was !== S.bal;
+  put('tCustomer', S.customer + ': balance ' + (moved ? num(S.was) + ' → ' : '') + num(S.bal), '1 credit limit ' + num(S.limit)); put('tOrder', 'amount total ' + num(S.total), 'status ' + S.status);
+  if (!S.item) { put('tItem'); put('tProduct') } else { put('tItem', 'quantity ' + num(i.quantity), 'unit price ' + num(i.unit_price), '4 amount ' + num(i.amount)); put('tProduct', 'unit price ' + num(i.unit_price)) }
+  put('tApproval', S.task?.attributes.task_status); put('tShip', S.ship?.attributes.task_status);
+}
+function draw() {
+  const b = BEATS[S.beat], at = place(), on = at || b.box;
+  const doc = $('doc'); const show = b.doc && (!b.docWhenDone || S.done); doc.hidden = !show; doc.classList.toggle('full', !!b.full); const page = show ? S.beat + ':' + S.changes.length : ''; if (show && doc.dataset.page !== page) { doc.innerHTML = b.doc(); doc.scrollTop = 0 } doc.dataset.page = page;
+  $('map').hidden = S.beat === BEATS.length - 1;       // the summary needs the room
+  $('flow').toggleAttribute('hidden', !!b.db); $('db').toggleAttribute('hidden', !b.db); if (b.db) tables(b);
+  document.querySelectorAll('.box').forEach(e => e.classList.toggle('on', b.db ? b.db.includes(e.id) : e.id === on || S.done && e.id === b.also));
+  document.querySelectorAll('.arrow').forEach(e => e.classList.toggle('on', !!b.arrows?.includes(e.id)));
+  $('token').style.opacity = at ? 1 : 0; if (at) { $('token').style.transform = `translate(${AT[at][0]}px,${AT[at][1]}px)`; $('token').querySelector('text').textContent = 'Order ' + S.order }
+  const who = login()?.user; const kind = b.kind || (/^Stop/.test(b.stop) ? 'process' : ''); $('where').innerHTML = (kind ? chip(kind) + ' ' : '') + b.stop + (S.beat > 1 && who ? ` · logged in as ${who}` : ''); $('title').textContent = b.title;
+  $('text').innerHTML = b.text() + (S.note ? `<div class="note">${S.note}</div>` : '') + (S.done && b.see ? `<div class="see">${b.see()}</div>` : '');
+  const bar = $('bar'); bar.innerHTML = ''; const add = (t, f, main) => { const e = document.createElement('button'); e.textContent = t; e.disabled = S.busy; e.className = main ? 'main' : ''; e.onclick = f; bar.append(e) };
+  if (b.act && !S.done) { add(S.busy ? S.doing || 'Working…' : b.act, () => run(async () => { await b.do(); await until('the result', async () => { await look(); return b.isDone() }); S.done = true }), true); }
+  else add(S.busy ? S.doing || 'Working…' : b.next || 'Next', next, true);
+  if (S.from) add('Back to the demo', () => { Object.assign(S, S.from, { from: null }); draw() }, true), bar.firstChild.className = '';
+  else if (S.beat > 0 && S.beat < BEATS.length - 1 && !S.busy) { add('Got it, skip to the summary', summary); bar.lastChild.className = 'quiet'; if (S.beat > 1 || S.order) { add('Start over', () => location.reload()); bar.lastChild.className = 'quiet' } }
+}
+function summary() {                                 // jump to the last page; 'Back to the demo' returns to this one, as it was
+  S.from = { beat: S.beat, done: S.done, note: S.note }; Object.assign(S, { beat: BEATS.length - 1, done: true, note: '' }); draw();
+}
+async function run(f) {
+  if (S.busy) return; S.busy = true; draw();
+  try { await f() } catch (e) { S.note = `${e.message}. You can press it yourself in the app, or try again.` }
+  S.busy = false; S.doing = ''; draw();
+}
+const next = () => run(async () => { S.note = ''; const b = BEATS[S.beat]; await b.leave?.(); S.beat++; S.done = !!BEATS[S.beat].done; draw(); await BEATS[S.beat].enter?.() });
+window.tour = S; fetch('/tour/source').then(r => r.json()).then(j => { SRC = j; run(open) });
+</script></body></html>

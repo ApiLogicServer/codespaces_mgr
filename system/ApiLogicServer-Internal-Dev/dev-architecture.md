@@ -4,8 +4,22 @@ Description: Enables AI assistants to be co-designers for GenAI-Logic features
 Source: ApiLogicServer-src/prototypes/manager/system/ApiLogicServer-Internal-Dev/dev-architecture.md
 Propagation: BLT process → Manager workspace
 Usage: AI assistants read this to understand project structure, development workflow, and recent additions
-version: 2.48
+version: 2.53
 changelog:
+  - 2.53 (Dec 25 2026) - GLA (genai-logic-admin) is the default Admin App for new projects (`admin_app: gla` in the Manager's
+    system/style-guide.yaml), and for nw_sample. When no `admin_app` is set (existing projects), it is still SRA.
+  - 2.52 (Dec 24 2026) - "How the Admin App is located" rewritten: the Admin App is configurable (`admin_app` in the Manager's
+    system/style-guide.yaml, for new projects; `APILOGICPROJECT_SRA` in `config/default.env`), to try genai-logic-admin
+    beside SRA. The dev installers clone and build genai-logic-admin, clone codespaces_mgr (dev), and create org_git/org_git.code-workspace.
+  - 2.51 (Dec 21 2026) - New "Diagnosing a modernization run": a pointer to the on-demand Manager command "review the
+    modernization of <project>" (system/modernization/review.md), which checks the build's self-report against the code. From a customs modernization review, where the
+    three missed rules were all listed in ad-libs "Why not rules", each with a plausible reason that did not hold.
+  - 2.50 (Dec 9 2026) - New "How to test an SRA build": build outside the repo, serve from a scratch project with
+    APILOGICPROJECT_SRA, clear the browser's site storage first (the stale-config trap), walk the nw tour, compare
+    with the installed build before blaming the change. Checklist in the new sra-test-plan.md.
+  - 2.49 (Dec 9 2026) - New "How the Admin App (SRA) gets into GenAI-Logic": build by hand in org_git/safrs-react-admin,
+    gold's gitignored safrs-react-admin-npm-build/, seeded on a new dev setup by install-ApiLogicServer-dev.sh (line ~120)
+    from the installed venv, shipped via MANIFEST.in. Written when the March 2025 build was replaced (Dec 2026).
   - 2.48 (Nov 25 2026) - BLT section: the AI never starts BLT (a "do a BLT?" request is a question). BLT rebuilds
     `build_and_test/genai-logic`, where an AI session here is rooted, so starting it ends that session.
   - 2.47 (Nov 15 2026) - **Retired GenAI (prompt engineering) content archived.** Cut the "GenAI Prompt Engineering
@@ -623,6 +637,8 @@ ApiLogicServer-dev/                               # dev root (created by install
     ├── ApiLogicServer-src/                       # Framework source (edit here)
     ├── LogicBank/                                 # Rule engine source (sibling, cloned for dev convenience)
     ├── Docs/                                     # Documentation project
+    ├── genai-logic-admin/                        # GLA: default Admin App for new projects, own CLAUDE.md (say dev-arch there)
+    ├── org_git.code-workspace                    # VSCode: the cloned repos in one window (installer creates it)
     └── codespaces_mgr/                           # Codespaces trial repo (see below)
 ```
 
@@ -645,7 +661,7 @@ that *local* copy's `dockercompose_start_kafka.yml` at
 **`org_git/` convention — sibling clones of related repos:** `org_git/` exists so every
 git repo related to ApiLogicServer dev lives as a sibling, cloned side-by-side, not buried
 inside `ApiLogicServer-src/` or installed only as an opaque pip dependency. `install-ApiLogicServer-dev.sh`
-clones `ApiLogicServer-src`, `Docs`, and `LogicBank` here for a fresh dev setup (see
+clones `ApiLogicServer-src`, `Docs`, `LogicBank`, `genai-logic-admin` (built too, if npm is installed) and `codespaces_mgr` (branch `dev`) here for a fresh dev setup (see
 `system/ApiLogicServer-Internal-Dev/install-ApiLogicServer-dev.sh`). Today the `LogicBank`
 clone is a reference checkout — not wired to `pip install -e` or any venv override — but
 it is not bare source: `org_git/LogicBank/` has its own self-contained CE/internals doc
@@ -672,7 +688,7 @@ together when a bug spans the GL/LB boundary, not independently.
 **`clean/genai-logic` — also produced by BLT.** Sibling of this BLT Manager, at
 `ApiLogicServer-dev/clean/genai-logic`. Same BLT run regenerates both;
 `build_install.sh` empties it, then installs the new build there in its own venv, with no projects.
-**Purpose (Val, Nov 2026): upgrading an older Manager.** Users with projects of their own (e.g. FedEx) want the
+**Purpose (Val, Nov 2026): upgrading an older Manager.** Users with projects of their own want the
 updated system software (venv, CE) without rebuilding; `clean/` is that update, applied to an older Manager install.
 It also serves as a project-free baseline to diff against. Not a git repo, like this one.
 
@@ -1209,15 +1225,70 @@ load_dotenv(path.join(basedir, "default.env"))
 
 This is where `SECURITY_ENABLED`, `SECRET_KEY`, `SQLALCHEMY_DATABASE_URI`, etc. live. The root `.env` is irrelevant to the server.
 
-### How the Admin App (SRA) is located
+### How the Admin App (SRA) gets into GenAI-Logic: build, gold, package
 
-`ui/admin/admin_loader.py` → `get_sra_directory()` resolves in this order:
+SRA is a separate React project (`org_git/safrs-react-admin`, remote thomaxxl/safrs-react-admin; Val has push
+access). GenAI-Logic ships its *minified build*, never its source:
 
-1. **Env override** — `os.environ.get("APILOGICPROJECT_SRA", 'ui/safrs-react-admin')` (unusual; only set in special configs)
-2. **Local project copy** — `ui/safrs-react-admin/robots.txt` exists (project has its own SRA copy)
-3. **Venv — the normal case** — `from api_logic_server_cli.create_from_model import api_logic_server_utils`; the SRA static files are inside the `api_logic_server_cli` package in `site-packages`
+1. **Build (by hand, rarely).** In `org_git/safrs-react-admin`: `npm ci`, then `npm run build` (react-scripts; writes
+   `build/` plus a `build-MMDD.txt` stamp). It still builds on Node 22 (checked Dec 2026), with only lint warnings.
+2. **Gold.** The build lives in `ApiLogicServer-src/api_logic_server_cli/create_from_model/safrs-react-admin-npm-build/`.
+   It is **gitignored** (`.gitignore`: `safrs-react-admin-npm-build*`), so it is not in GitHub. Copy the build there
+   without the `static/js/*.map` files and `_redirects` (the CSS maps stay).
+3. **Dev environment setup.** A new dev environment gets the folder from `install-ApiLogicServer-dev.sh` (line ~120:
+   `cp -r ../../../$sra .../create_from_model/safrs-react-admin-npm-build`), which copies it out of the venv of the
+   GenAI-Logic it has just pip-installed. So without a rebuild, each release carries the previous release's build
+   forward: the March 2025 build (`build-0317.txt`) shipped this way until Dec 2026.
+4. **Package.** `MANIFEST.in` has `recursive-include api_logic_server_cli/create_from_model *.*`, so BLT and the PyPI
+   release ship the folder inside the package. Keep backups of an old build **outside** `create_from_model/`, or they
+   ship too (the Dec 2026 backup is `ApiLogicServer-dev/safrs-react-admin-npm-build_Z_0317`).
+5. **Install and run.** `pip install genai-logic` puts it in `site-packages/.../create_from_model/`; projects do not
+   copy it, they serve it from there (next section).
 
-Step 3 is just a normal Python import — it works because **the venv Python binary is running**, so `api_logic_server_cli` is already on `sys.path`. No `PYTHONPATH` setting, no `APILOGICPROJECT_APILOGICSERVERHOME` needed.
+**To ship an SRA change:** edit `src/`, build, test it ([sra-test-plan.md](sra-test-plan.md)), copy `build/` into
+gold (step 2), BLT, release. **To try a build without
+installing it:** start a project with `APILOGICPROJECT_SRA=<path to build>` (next section, step 1).
+
+### How to test an SRA build (before it goes into gold)
+
+The checklist and expected results are in [sra-test-plan.md](sra-test-plan.md). The method:
+
+1. **Build outside the repo.** Copy `package.json`, `package-lock.json`, `tsconfig.json`, `public/` and `src/` to a
+   scratch folder, then `npm ci` and `npm run build` there. The repo stays clean, and `build-MMDD.txt` names the
+   version ("SRA 0.2.0 ...").
+2. **Serve it from a scratch project, not the venv.** Copy the sample to a scratch folder (`samples/` is read-only
+   reference content), and start it with `APILOGICPROJECT_SRA=<scratch>/build`. Nothing installed changes. Confirm
+   with `curl -s localhost:5656/admin-app/index.html | grep -o 'main\.[a-f0-9]*\.js'`.
+3. **Clear the browser's site storage first** (`localStorage.clear(); sessionStorage.clear()` in the console, then
+   open `http://localhost:5656/`). SRA caches each project's `admin.yaml`, login settings included, by address; a
+   stale copy gives "Missing Authorization Header" after an apparently good login. Stay on port 5656: nw names it
+   in `admin.yaml` (HomeJS), its home page and its data.
+4. **Walk the tour in a browser.** nw's home page, then each page's info text, is the script (Part 1); a project
+   with action methods on Keycloak covers the rest (Part 2). An AI can do the walk with Claude in Chrome: clicks,
+   screenshots, and checks of the page text (row counts, which fields show) and of the database behind it.
+5. **When something looks wrong, run the installed build the same way** (no `APILOGICPROJECT_SRA`, storage cleared)
+   before blaming the change. In the Dec 2026 run, every oddity ("Invalid Date", a stale parent total, a generic
+   home page) was either in the March 2025 build too, or caused by the test setup.
+6. **Add a row to the plan's "Record of runs"**, then copy the build into gold (previous section, step 2).
+
+### How the Admin App (SRA or GLA) is located
+
+There are two Admin Apps: `gla` (`org_git/genai-logic-admin`, the default for new projects) and `sra` (safrs-react-admin, the earlier one).
+`ui/admin/admin_loader.py` → `get_admin_app()` picks one; the first found wins:
+
+1. **Env variable** `APILOGICPROJECT_SRA` (or the project's `config/default.env`): `sra`, `gla`, or the path of a build folder
+2. **Local project copy**: `ui/safrs-react-admin/robots.txt` exists
+3. **The project's `ui/admin/admin.yaml`**: `settings: style_guide: admin_app`, same values. `genai-logic create` copies it from the
+   Manager's `system/style-guide.yaml`, so that file sets the default for new projects
+4. `sra` (so existing projects with no `admin_app` keep SRA)
+
+`get_sra_directory()` then finds it. A name is a folder in the `api_logic_server_cli` package in `site-packages`, under `create_from_model/`:
+`safrs-react-admin-npm-build` or `genai-logic-admin-build`. The GLA build is committed in gold (unlike SRA's); its `build-info.txt` names
+the source commit. To update it: commit and build in `org_git/genai-logic-admin`, delete the gold folder (file names change with each
+build), copy `build/` there, and rewrite `build-info.txt`. If the chosen app is not there, the log warns and SRA is served. The log
+names the folder in use ("Admin App: ..."). Projects created before this (Dec 2026) have the older loader: only a path in the env variable works.
+
+Finding the package is just a normal Python import — it works because **the venv Python binary is running**, so `api_logic_server_cli` is already on `sys.path`. No `PYTHONPATH` setting, no `APILOGICPROJECT_APILOGICSERVERHOME` needed.
 
 The `except` fallback (tries `APILOGICSERVER_HOME` → `args.api_logic_server_home` → `HOME`) handles environments where the CLI is **not** installed in the venv (certain Azure/Docker configs). Not the normal dev case.
 
@@ -1479,11 +1550,11 @@ Three generated report types that together provide full traceability from NL req
 **1. Logic Flow** (`logic_flow_<req>.md`) — "what does this system do?"
 - Audience: developer onboarding, code review, stakeholder communication
 - Content: NL spec (from module docstring) + inline SVG diagram + numbered rule summary
-- Generator: `system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py`
+- Generator: `docs/generators/logic_diagram_gv.py` in each project (gold: `prototypes/base/docs/generators/`; Dec 2026, was a Manager tool)
 - Output: `docs/requirements/<req>/logic_flow_<req>.md` (scoped) or `docs/requirements/logic_flow_<project>.md` (full)
 - SVG artifacts in: `docs/requirements/<req>/logic_diagrams/`
-- Trigger: `python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project> [<req>]`
-  or: `python docs/training/logic_diagrams/generate_logic_diagram.py [<req>]` (from project)
+- Trigger: `python docs/generators/logic_diagram_gv.py [<req> | --each]` (from the project root)
+  The old `python system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py <project> [<req>]` is now a stub that runs it.
 
 **2. Vital Signs** (`health_check.md`) — "is it implemented correctly?"
 - Audience: developer self-check, AI-assisted code review
@@ -1524,6 +1595,14 @@ Three generated report types that together provide full traceability from NL req
     root-cause bug (why BLT's own run reported PASS despite a real failure) was still
     unresolved underneath the stale-log red herring.
 
+### Diagnosing a modernization run (Dec 2026)
+
+On demand, in a new conversation: **"review the modernization of `<project>`"** (Manager CE trigger). The procedure is
+`system/modernization/review.md`: it checks the build's self-report (Modernization Report, `ad-libs.md`) against the
+code, and writes an appendix to `ad-libs.md`. Not part of every build: it takes real reading. Users can run it on their
+own builds too. Each missed rule it finds is a gap in the build guidance: fix the CE file it names, then prefer a
+build-only rerun to hand edits.
+
 ### Key Convention: `calling=` Function Docstrings
 
 Every function wired via `Rule.formula(calling=my_func)` or `Rule.early_row_event(calling=my_func)` **MUST** have a one-line docstring:
@@ -1557,23 +1636,27 @@ After a BLT or on a new machine, these decisions need to be re-established:
 
 ```
 system/ApiLogicServer-Internal-Dev/
-  logic_diagram_gv.py              ← generator (Manager tool — not per-project)
+  logic_diagram_gv.py              ← stub: runs <project>/docs/generators/logic_diagram_gv.py (or the package's, for older projects)
+  ontology_gv.py                   ← stub, likewise
   dev-architecture.md              ← this file
+
+prototypes/base/docs/generators/   ← per project (Dec 2026): each project finds itself from the script's location
+  logic_diagram_gv.py              ← generator
+  ontology_gv.py                   ← generator
+  readme.md
 
 prototypes/base/docs/training/
   logic_diagrams/
-    logic_diagram.md               ← reading guide (v1.4)
-    generate_logic_diagram.py      ← per-project convenience wrapper
+    logic_diagram.md               ← reading guide (v1.6)
+    generate_logic_diagram.py      ← per-project convenience wrapper (runs docs/generators/logic_diagram_gv.py)
   logic_bank_api.md                ← includes calling= docstring CRITICAL rule
   health_check.md                  ← includes missing-docstring vital sign check
 
-prototypes/manager/system/ApiLogicServer-Internal-Dev/
-  logic_diagram_gv.py              ← propagated here by BLT (same as above)
 ```
 
-**Gold source for generator:** `org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/manager/system/ApiLogicServer-Internal-Dev/logic_diagram_gv.py`
+**Gold source for generators:** `org_git/ApiLogicServer-src/api_logic_server_cli/prototypes/base/docs/generators/` (logic_diagram_gv.py, ontology_gv.py). Samples carry copies in their own `docs/generators/`.
 
-**After BLT:** generator is reinstalled to venv automatically. Per-project docs (`logic_diagram.md`, `generate_logic_diagram.py`) are propagated to all created projects via `prototypes/base/docs/training/logic_diagrams/`.
+**After BLT:** created projects get the generators and docs (`logic_diagram.md`, `generate_logic_diagram.py`) from `prototypes/base/`.
 
 ### Dependency Security Scanning
 
