@@ -39,7 +39,10 @@ GenAI-Logic turns your requirements into working database systems: **transaction
 
 AI writes **rules**, and a **rules engine** guarantees them. **What you read is what runs**: on every change, from every source, with ordering and dependencies handled for you. And there's 40x less to read: five rules, where AI alone wrote about 220 lines.
 
-That makes it **governable**: AI flags its assumptions, you read the rules, and a **Requirements Traceability Report** shows each requirement, its rules, and the tests that ran them.
+That makes it [**governable**](#the-ideal). Not with more forms and approvals: it's **built in**.
+
+- **Enforced:** the rules run on every transaction, whatever sent it
+- **Evidence:** AI flags its assumptions, and a **Requirements Traceability Report** shows each requirement, its rules, and the tests that ran them
 
 It **fits what you already use**: your database, your IDE, your AI assistant. Your requirements can be plain English, Gherkin or regulation text, or the AI can **interview** you to draft them.
 
@@ -74,7 +77,7 @@ You're already running in GitHub Codespaces — a cloud VS Code environment in y
 
 About 3 minutes, and nothing to build. In one window: a live system, a map of the work, and a guide.
 
-1. Start the server: **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run", then choose `samples/basic_demo_process`
+1. Press **F5**, and enter the project's folder: `samples/basic_demo_process`
 2. On the page that opens, click **Run the Live Demo**
 
 *No page, or an error? See [Start, stop, restart](#start-stop-restart).*
@@ -137,7 +140,7 @@ You'll see:
 2. [Stop](#start-stop-restart) the sample's server (your build will need the same port)
 3. Paste [that page](samples/requirements/basic_demo_process/create_script.md) into the chat (15 minutes or more, mostly waiting)
 
-> **Tired of "Allow" prompts?** Open the permissions menu below the chat box (it may say **Manual permissions**), and choose **Bypass Approvals**. The AI then runs commands without asking, so use it only in a Codespace you can throw away.
+> **Tired of "Allow" prompts?** In the permissions menu below the chat box, choose **Allow all** (some versions call it **Bypass Approvals**). The AI then runs commands without asking, so use it only in a Codespace you can throw away.
 
 </details>
 
@@ -150,8 +153,8 @@ The same for every project, sample or your own. **One server runs at a time:** t
 
 | To | Do this |
 |---|---|
-| **Start** | **F5**, then type the project's folder, such as `samples/basic_demo_process`. *The first time, use **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run"* |
-| **Open** | The browser opens by itself. If not: [localhost:5656](http://localhost:5656), or in Codespaces, the **Ports** tab, port 5656, click the globe |
+| **Start** | **F5**, then type the project's folder, such as `samples/basic_demo_process`. *Doesn't ask for a folder? Use **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run"* |
+| **Open** | The browser opens by itself. If not: [localhost:5656](http://localhost:5656), or in Codespaces, the **Ports** tab, right-click port 5656, **Preview in Editor** |
 | **Stop** | The red square, or Shift+F5 |
 | **Restart** | Stop, then F5 |
 | **Switch projects** | Click **API Logic Server Run** in the bar at the bottom of the window, choose it again, and type the other project's folder. If asked to start another instance, answer **Yes**: it stops the old server, and starts yours |
