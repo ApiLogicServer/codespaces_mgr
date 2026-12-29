@@ -80,6 +80,8 @@ About 3 minutes, and nothing to build. In one window: a live system, a map of th
 1. Press **F5**, and enter the project's folder: `samples/basic_demo_process`
 2. On the page that opens, click **Run the Live Demo**
 
+**Please be patient the first time.** A new Codespace can take up to a minute to start the server and open the page. After that, it's quick.
+
 *No page, or an error? See [Start, stop, restart](#start-stop-restart).*
 
 You'll see the prompt, the rules it became, and an Order moving from sales, to approval, to the warehouse. When it ships, a message goes to another system.
