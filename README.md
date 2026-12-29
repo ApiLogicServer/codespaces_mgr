@@ -53,7 +53,9 @@ This is the start page for the [GenAI-Logic Manager](https://apilogicserver.gith
 <details markdown>
 <summary><strong>Say "hi" to your coding assistant</strong> — click to see important notes on models</summary>
 
-<br>Using a lighter or auto-selected model? Fine for exploring — for real logic you intend to keep, pick a frontier model (Claude Sonnet 5, Gemini 3 Pro, GPT-5, etc.) if your plan allows it, and review the AI's output either way, the same as you would any other engineer's.
+<br>**To build systems, use a leading model,** such as Claude Sonnet or Opus. It has about 17,000 lines of our guidance (**Context Engineering**) to draw on, and standard models struggle with that. They're fine for exploring and asking questions.
+
+Review the AI's work either way, as you would any engineer's.
 
 *Why this matters: [AI-Enabled Projects](https://apilogicserver.github.io/Docs/Project-AI-Enabled/).*
 
@@ -67,8 +69,6 @@ This is the start page for the [GenAI-Logic Manager](https://apilogicserver.gith
 
 You're already running in GitHub Codespaces — a cloud VS Code environment in your browser. Nothing to install. (Use Chrome or Edge — Safari has known compatibility issues with VS Code in the browser.)
 
-**No Docker or Podman in a Codespace.** The EAI demo script ([samples/requirements/demo_eai/create_script.txt](samples/requirements/demo_eai/create_script.txt)) notices that, tells you so up front, and runs in degraded mode: SQL authentication, and Kafka tested through the debug endpoint. It never needs a container.
-
 
 ### 1. See it: the Live Demo
 
@@ -77,7 +77,7 @@ About 3 minutes, and nothing to build. In one window: a live system, a map of th
 1. Start the server: **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run", then choose `samples/basic_demo_process`
 2. On the page that opens, click **Run the Live Demo**
 
-*No page? Open [localhost:5656](http://localhost:5656). In Codespaces: **Ports** tab, port 5656, click the globe.*
+*No page, or an error? See [Start, stop, restart](#start-stop-restart).*
 
 You'll see the prompt, the rules it became, and an Order moving from sales, to approval, to the warehouse. When it ships, a message goes to another system.
 
@@ -121,111 +121,44 @@ You'll see:
 
 **Here's exactly how it was built:** [one page](samples/requirements/basic_demo_process/create_script.md). It's everything the AI was given.
 
-**Build your own copy** (15 minutes or more, mostly waiting):
+**Building a full system takes a leading AI model,** such as Claude Sonnet or Opus. The AI draws on about 17,000 lines of our guidance, called **[Context Engineering](https://apilogicserver.github.io/Docs/Project-AI-Enabled/)**: how to turn requirements into rules, design the data, build a process, and test it all.
 
-1. Stop the sample's server (your build will need the same port)
-2. Paste that page into your AI assistant
-3. Stay nearby: it may ask to run commands
+- **Leading models** do this well
+- **Standard models,** often the default in Codespaces, struggle with it
 
-You get the running system, its rules, tests already run, your own **Requirements Traceability Report**, and a list of the **assumptions the AI made**, for you to review. Then start the server, choose `basic_demo_process`, and follow the walkthrough your build wrote. (The Live Demo is only in our sample.)
-
-**Or start from your own database:**
-
-```
-Create project my_project from <your database>
-```
-
-Then give it your requirements. None written yet? Ask it to interview you.
-
-**Only have a few minutes?** Build just the credit check: five requirements, five rules.
+**To build your own,** [install GenAI-Logic](https://apilogicserver.github.io/Docs/Install-Express/) on your computer, and use the AI assistant you prefer.
 
 <details markdown>
-<summary>Show me the short build</summary>
+<summary>Can you choose a leading model here? Then you can build in this Codespace</summary>
 
 <br>
 
-Paste these **requirements** into your AI assistant (allow several minutes):
+1. Choose the model, below the chat box
+2. [Stop](#start-stop-restart) the sample's server (your build will need the same port)
+3. Paste [that page](samples/requirements/basic_demo_process/create_script.md) into the chat (15 minutes or more, mostly waiting)
 
-```
-Create basic_demo from samples/dbs/basic_demo.sqlite.
-
-On Placing Orders, Check Credit:    
-    1. The Customer's balance is less than the credit limit
-    2. The Customer's balance is the sum of the unshipped Order amount_total
-    3. The Order's amount_total is the sum of the Item amount
-    4. The Item amount is the quantity * unit_price
-    5. The Item unit_price is copied from the Product unit_price
-
-Use case: App Integration
-    1. Publish the Order to Kafka topic 'order_shipping' when the date_shipped is not None.
-```
-
-<details markdown>
-<summary>The AI turns those <strong>requirements</strong> into five <strong>rules</strong>, one for each — click to see them in your IDE</summary>
-
-<br>
-
-![VS Code showing check_credit.py: the five requirements as intent at the top, and the five matching declarative rules below](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/manager/readme/check_credit.png)
-
-The requirements are the docstring; the rules are the five lines of `declare_logic()`, one per requirement. The file is [check_credit.py](samples/basic_demo_logic_gov/logic/logic_discovery/place_order/check_credit.py).
-
-*Note:* the screenshot words requirement 2 as "…where date_shipped is null"; the prompt above says "…the unshipped Order amount_total". Both produce the same rule: your wording doesn't have to match ours.
+> **Tired of "Allow" prompts?** Open the permissions menu below the chat box (it may say **Manual permissions**), and choose **Bypass Approvals**. The AI then runs commands without asking, so use it only in a Codespace you can throw away.
 
 </details>
+
 
 &nbsp;
 
-<details markdown>
-<summary>Starting from a new database instead?</summary>
+### Start, stop, restart
 
-The prompt above starts from an existing database — the common real-world case, and much faster (no schema design step). You *could* have AI design a new database from scratch instead:
+The same for every project, sample or your own. **One server runs at a time:** they all use port 5656.
 
-<br>Say this to your AI assistant (allow several minutes):
+| To | Do this |
+|---|---|
+| **Start** | **F5**, then type the project's folder, such as `samples/basic_demo_process`. *The first time, use **Cmd/Ctrl+Shift+P**, "Debug: Select and Start Debugging", "API Logic Server Run"* |
+| **Open** | The browser opens by itself. If not: [localhost:5656](http://localhost:5656), or in Codespaces, the **Ports** tab, port 5656, click the globe |
+| **Stop** | The red square, or Shift+F5 |
+| **Restart** | Stop, then F5 |
+| **Switch projects** | Click **API Logic Server Run** in the bar at the bottom of the window, choose it again, and type the other project's folder. If asked to start another instance, answer **Yes**: it stops the old server, and starts yours |
 
-```
-Create basic_demo from samples/prompts/genai_demo.prompt
-```
+**No red square?** Your AI assistant probably started that server. Just press F5: it stops that one, and starts yours. To only stop it: **Cmd/Ctrl+Shift+P**, "Tasks: Run Task", "Stop the server".
 
-</details>
-
-&nbsp;
-
-> **During project creation, a browser tab may auto-open (or offer to)** showing it running — safe to decline or dismiss.
-
-**See it running:** Press F5 using "API Logic Server Run (run project from manager)", and open the **Admin App**. Explore the **API via Swagger**, browse the data, and follow the relationships — all auto-generated from the data model.
-
-What you're running is a service: an API, an Admin App, and the rules engine, over your database. Callers use the API (or messages, or MCP); the rules fire inside the service, at commit, from Python files in your project.
-
-Now trigger it: open an **unshipped** Order for Alice, edit the Widget item:
-
-```
-Change the quantity to a very large number. Save.
-```
-
-<details markdown>
-<summary>&emsp;&emsp;Detail Instructions -- Screen Shots</summary>
-
-<br>Alter the quantity for an *unshipped* item:
-
-1. Show the Customer List
-2. Show the first Customer
-3. Show first Order
-4. Edit the Item
-5. Set the quantity
-
-![credit-check](https://raw.githubusercontent.com/ApiLogicServer/Docs/main/docs/images/basic_demo/credit-check.png)
-
-</details>
-
-<br>
-
-Key take-aways:
-
-* The save fails — note the dialog.  The **dialog is governance in action.**
-* **First thing to check: read the rules.** The API and Admin App are mechanical; open `logic/logic_discovery/place_order/check_credit.py` in your project — that's where "is it right?" is decided.
-* That's 5 rules — not ~220 lines of code — governing this transaction across four tables. **Not what you'd get if you'd asked AI alone.**
-
-</details>
+**"Port 5656 is in use"?** You'll see this if you start a server from a terminal while another is running. The message says which one, and how to stop it.
 
 &nbsp;
 
@@ -247,7 +180,18 @@ Everyone who's had AI build a system hits the same wall afterward: *what have I 
 
 **The missing artifact is spreadsheet-like rules.** *Balance = sum of unshipped orders. Balance must not exceed credit limit.* One line per requirement, readable by anyone who's ever read a spreadsheet. And like a spreadsheet, they *react*: change anything, every dependent value recalculates — automatically, on every path, nothing to forget. That's why they're trustworthy, not just readable.
 
-That's governance by architecture, not process: logic everyone can read, and trust that the engine enforces.
+**What we mean by governance**
+
+You may be thinking of approvals, forms and procedures: people checking that the rules were followed.
+
+We mean something different: **it's built into the system.**
+
+- **Enforced:** the rules run on every transaction, whatever sent it. Nobody has to remember to call them.
+- **Evidence:** a report shows each requirement, its rules, and the tests that ran them.
+
+You still approve. But now you're approving five rules you can read, not 220 lines of code you can't.
+
+We call this **governance by architecture**.
 
 Many assume AI will eventually get good enough that the prompt becomes the system of record, and code is just compiler output nobody reads. We hope so — but even then, **governance still needs something you can read and check.** Spreadsheet-like rules are that thing, regardless of which model wrote them.
 
@@ -1045,6 +989,10 @@ Ready to see it for yourself? The demo catalog below runs the same systems live.
 
 ## 📚 Build It Yourself — Demo Catalog
 
+> **These need a leading AI model.** See [Make it yours](#3-make-it-yours).
+>
+> **Keycloak and Kafka need Docker, which isn't available in a Codespace.** Here, demos use SQL logins instead of Keycloak, and log Kafka messages instead of sending them. To use the real ones, [install locally](https://apilogicserver.github.io/Docs/Install-Express/).
+
 The section above showed you pre-built samples to browse. These are the same use cases, but as commands you run yourself — paste one into your AI assistant and it builds that project for you, live.
 
 > Tip: every project is AI-enabled — once it's built, ask your AI assistant how it works
@@ -1157,7 +1105,7 @@ See [Project-Env](https://apilogicserver.github.io/Docs/Project-Env/) for more i
 
 Both IDEs provide Run Configurations to start programs.  These are pre-built by `genai-logic create`.
 
-For VSCode, start the Server with F5, Stop with Shift-F5 or the red stop button.
+For VSCode, see [Start, stop, restart](#start-stop-restart).
 
 For PyCharm, start the server with CTL-D, Stop with red stop button.
 
