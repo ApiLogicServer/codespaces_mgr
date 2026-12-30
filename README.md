@@ -77,7 +77,7 @@ You're already running in GitHub Codespaces — a cloud VS Code environment in y
 
 About 3 minutes, and nothing to build. In one window: a live system, a map of the work, and a guide.
 
-1. Press **F5**, and enter the project's folder: `samples/basic_demo_process`
+1. Press **F5**, then **Enter**. It suggests the project's folder: `samples/basic_demo_process`
 2. On the page that opens, click **Run the Live Demo**
 
 **Please be patient the first time.** A new Codespace can take up to a minute to start the server and open the page. After that, it's quick.

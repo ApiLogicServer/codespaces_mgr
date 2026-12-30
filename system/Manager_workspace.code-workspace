@@ -7,9 +7,7 @@
 	"settings": {
 		"debug.console.wornw graphsdWrap": false,
 		"workbench.editorAssociations": {
-			"*.md": "markdown-preview-enhanced",
-			"*.copilotmd": "vscode.markdown.preview.editor",
-			"{git}:/**/*.{md}": "default"
+			"*.md": "vscode.markdown.preview.editor"
 		},
     	"debug.console.wordWrap": false,
 		"workbench.colorTheme": "Arduino Light",
