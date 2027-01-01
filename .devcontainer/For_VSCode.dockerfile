@@ -5,6 +5,6 @@
 #
 # https://apilogicserver.github.io/Docs/DevOps-Docker/
 #
-FROM apilogicserver/api_logic_server_x:17.07.15
+FROM apilogicserver/api_logic_server_x:17.07.16
 USER api_logic_server
 CMD ["bash"]
