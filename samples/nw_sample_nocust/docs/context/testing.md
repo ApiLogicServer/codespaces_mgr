@@ -14,7 +14,7 @@
 
 ```
 Step 1a. Read database/models.py → Understand schema (IDs, aggregates, columns)
-Step 1b. Read logic/declare_logic.py → Identify rules to test  
+Step 1b. Read logic/logic_discovery/**/*.py → Identify rules to test (logic/declare_logic.py is a stub)
 Step 1c. Scan api/api_discovery/*.py → Discover custom APIs (PHASE 2!)
 Step 1d. Scan integration/kafka/kafka_subscribe_discovery/*.py → Kafka subscribers: mode-aware scenarios (Step 1d below)
 Step 2.  Decide Phase 1 vs Phase 2 → Based on custom API existence
@@ -63,7 +63,8 @@ and a change to an already-shipped order (no second publish).
 
 **FEATURE NAMES (default):** one Feature per requirement, named exactly as that requirement's `Feature:` line in
 `docs/requirements/<name>/requirements.md` (the Requirements Traceability Report matches tests to requirements on that
-name). A prompt that says "using default names" means exactly this; a list of names in the prompt overrides it.
+name). A requirement with no `Feature:` line (a verbatim excerpt, as From Requirements writes) is matched on its folder
+name made readable: `check_credit` → `Feature: Check Credit`. A prompt that says "using default names" means exactly this; a list of names in the prompt overrides it.
 
 **CRITICAL PRE-TEST CHECKLIST:**
 - [ ] Step 1c completed? (Custom APIs discovered)
@@ -565,6 +566,13 @@ Scenario: Exceed Credit (Constraint FAIL - negative test)
 ### Rule #5: Security Configuration - JWT Authentication
 
 **CRITICAL:** When `SECURITY_ENABLED=True`, tests MUST obtain JWT token and include Authorization header.
+
+**Who logs in.** `test_utils.login()` defaults to `aneu`. Under Keycloak, a user's write access comes only from their own
+role: the Keycloak default roles every user has (`default-roles-kcals`, `uma_authorization`) are read-only (security.md,
+Key rules). So a step that writes logs in as a user whose role may write, usually `login('admin')`; a step that tests a
+role's limits logs in as a user of that role and expects the refusal. REAL CASE (demo_eai level 1, Jan 2027): steps that
+wrote as the default user passed only because those default roles could insert and update, which hid a read-only role
+that was not enforced.
 
 ```python
 from pathlib import Path

@@ -1,4 +1,11 @@
 ---
+version: 3.121 - 1/1/27 - Smoke test on the user's own database: copy db.sqlite first, restore after. Earlier 3.120: Level 1 run: eai_subscribe template reads is_processed before setting it; Load sample data filled in when a later script step seeds. Earlier 3.119: STEP 8 step 5: an absence-of-event gap is blocked (5b wins), and an explicit formula is built as written and flagged. Earlier 3.118: Subtypes rebuild: SysConfig example uses SysConfig.current(), not a copy; show_when by gla vs sra in the STEP 6 checklist; nullable-FK tab group applies to both. Earlier 3.117: Seed after the rules: Phase 1 NEW DOMAIN and SCS step 7 now agree with the build steps. TL;DR marker grep includes <!--. Derived columns: taken when any rule fills a column.
+version: 3.116 - 1/1/27 - Reading cost: implement_requirements.md split into a core (read whole) and implement_requirements_reference.md (Parts 1-5, read by part at their step); CLAUDE.md no longer auto-loads logic_bank_api.md (read at Write the rules, as before). Build steps: Load sample data may be taken with your database; copy columns are derived columns; a self-answered interview counts as Ask. OrderB2B text matches what exists.
+version: 3.115 - 1/1/27 - Build steps: "Load sample data" is its own step after Write the rules (node Seed; the seed runs through the rules), and "Check the rules run" is renamed "Smoke-test the rules", to tell it from the test suite.
+version: 3.114 - 1/1/27 - New build step "Add the derived columns" (node Derived, between Data model and Write the rules): Phase 1 lists every column a sum, count or stored formula fills, with its rule, and the creation report shows them. A model drawn from the nouns alone misses them; this was a hard-won fix, and the chart did not show it.
+version: 3.113 - 1/1/27 - The creation report: a step with nothing done is skipped in the chart (eg Ask under "full speed ahead"); the files-read list gives full paths and versions, and lists every copy of the guidance that was loaded.
+version: 3.112 - 1/1/27 - The creation report: create writes a Build section first (the Create a system chart, a heading per step); a build fills the steps in place and highlights its path in the chart; a change adds a dated section under Changes. Matches Docs "Building from Requirements" (The creation report).
+version: 3.111 - 1/1/27 - "Method 4" is now the Manager's "From Requirements" (creation routes are named, not numbered).
 version: 3.110 - 12/31/26 - New section "Build Steps: the Shared Vocabulary": the step names (Docs, Building from Requirements) that the AI uses to report on a build and diagnose failures: as it works, in the hand-off, ad-libs.md and the creation report.
 version: 3.109 - 12/30/26 - implement reqs: Phase 1 covers a NEW DOMAIN (models.py holds only SysConfig) with System Creation Services 4a-4e, 6 and 7, since Method 4 now builds by "implement reqs" (Manager CE 2.60). HAND-OFF ends by offering to walk the user through the guesses, one 🔴 item at a time, answers written back to requirements.md.
 version: 3.108 - 12/27/26 - Subtypes: in a project served by gla (the default), do not write show_when for subtype fields. The server works it out from the null-exclusion constraints (row.type == 'hourly' or row.union_id is None), so write each constraint in that one-line lambda form. Steps 4d and 8b say how to check. sra projects: as before.
@@ -218,7 +225,7 @@ own reasoning as you write DDL; inheriting an existing schema (create from an ex
 --db_url=) severs that link, since nothing marks a column as "exists because of clause 4" vs.
 "just there" — apply both self-checks more deliberately when the schema predates the session.
 version: 3.37 - 8/15/26 - Added a "Rollup/aggregate columns" bullet to the "Before-you're-done
-scan" (step 8/9 area, Method 4 workflow): scan database/models.py for total_*/*_total/*_count/
+scan" (step 8/9 area, From Requirements workflow): scan database/models.py for total_*/*_total/*_count/
 *_amount-shaped columns on any table the just-written logic touches, and confirm each has a
 matching Rule.sum/Rule.count somewhere in logic/logic_discovery/ — a missing rule leaves the
 column silently stuck at its schema default (usually 0), no error. Confirmed real case: two
@@ -232,7 +239,7 @@ version: 3.36 - 7/15/26 - Live-tested the Tree Views guidance (v3.35) end-to-end
 ---
 
 ## What is this?
-This is Context Engineering for GenAI-Logic Projects (created into each project) - version 3.6. 
+This is Context Engineering for GenAI-Logic Projects (created into each project). Its version is the `version:` line at the top of this file.
 
 It is AI-generated technical documentation for AI assistants, created_by: AI (Claude 4.5) through code inspection, system operation analysis, and Socratic training with Val Huber.
 
@@ -1089,18 +1096,41 @@ STEP 3: If building a full dashboard, do NOT stop after the query + /dashboard r
 These step names are how the user and the AI talk about a build: what happened, and where it went wrong. Users may read
 along (the Docs page "Building from Requirements" shows them as two charts), but the names are first for diagnosis. Use
 them, exactly as written, whenever you report on a build: as you work ("Data model: adding a state table for billing"),
-in the hand-off, in ad-libs.md (each guess under the step that made it), in docs/requirements/project_creation_report.md
-(one heading per step), and when explaining a failure ("it failed in *Check the rules run*: ...").
+in the hand-off, in ad-libs.md (each guess under the step that made it), in docs/requirements/project_creation_report.md,
+and when explaining a failure ("it failed in *Smoke-test the rules*: ...").
 
-**Create a system** (Method 4, or "implement reqs" on a new project):
+**The creation report.** `genai-logic create` writes docs/requirements/project_creation_report.md with a `## Build`
+section first: the Create a system chart (Mermaid), then one `###` heading per step, each saying "not run yet".
+- **A build (Create a system)** replaces each step's text in place, in a few lines: what it did, with counts and file
+  names ("18 tables, 4 lookups"; "53 rules in 6 files"). A step it did not do says why ("Not created: not requested").
+  Never append a second build section elsewhere in the file.
+- **Highlight the path in the chart**, by editing its `class` lines: add each node the build went through to `taken`
+  (node ids: Req, Start, Starter or FromDB, Ask, Model, Design or Add, Derived, Rules, Seed, Check, Guesses, Summary, Tests), and each
+  step it did not run to `skipped`, eg `class Req,Start,FromDB,Ask,Model,Add,Derived,Rules,Check,Guesses,Summary taken` and
+  `class Starter,Design,Seed,Tests skipped`. Create already marked Where you start. A step with nothing done is `skipped`,
+  even when that was the setting (eg *Ask about the decisions that shape it* under "full speed ahead"): the chart and the
+  step's text must agree. *Add the derived columns* is taken when any rule fills a column, even when the database
+  already had them all (its section lists them); skipped only when no rule fills a column. A scoped interview counts as Ask taken, even when no person answered (say so in its text).
+- **The files read:** the report ends with "CE/Context Files Read": each file's full path and `version:` line, in the order
+  read. Two copies of the same guidance (eg a parent folder's CLAUDE.md loading an older one) must both be listed.
+- **A change (Change a system)**, ie "implement reqs" on a project already built, adds one dated `### <date>: <name>`
+  section under `## Changes`, with a line per step: Find the rules the requirement already has, Ask about the decisions
+  that shape it, Data model, Add the derived columns, Write the rules (change only what changed), Smoke-test the rules,
+  List the guesses.
+- A project created before Jan 2027 has the older report (no `## Build` section): add the Build section at the top, in
+  this form, rather than appending at the end.
+
+**Create a system** (the Manager's From Requirements, or "implement reqs" on a new project):
 
 | Step | What it covers |
 |---|---|
 | **Where you start** | an idea, no database (a starter database); or an existing database |
 | **Ask about the decisions that shape it** | the QUESTIONS SETTING: process first, then tables |
-| **Data model** | no database: design every table, then load sample data; your database: add only what the requirements need |
+| **Data model** | no database: design every table; your database: add only what the requirements need |
+| **Add the derived columns** | every column a rule fills (sum, count, stored formula, copy) (balance, amount_total), found by Phase 1 of the global assessment before any rule is written; the report's section is a table of column, rule and requirement, or "None needed: the database had them" |
 | **Write the rules** | one logic file per requirement |
-| **Check the rules run** | start the server, try the requirements through the API |
+| **Load sample data** | the seed, run through the rules after they are written, so derived values are computed (node Seed). No database: always. Your database: skipped, unless the requirements or script ask for data (eg order history), then taken. A script step that seeds after "implement reqs" wrote the report: fill this section in then, not before |
+| **Smoke-test the rules** | start the server, try each requirement through the API once; not the test suite, which is *Tests and traceability*. On the user's own database, copy `database/db.sqlite` first and put it back after (the checks change their rows); say so in the report |
 | **List the guesses** | ad-libs.md: 🔴 to review, 🟡 standard patterns |
 | **Write the summary and walkthrough** | the readme TL;DR; a walkthrough when there is a process |
 | **Offer to walk you through the guesses** | the hand-off's last line |
@@ -1125,6 +1155,9 @@ This is Phase 2 of the two-phase Executable Requirements workflow. Phase 1 (infr
 **This is not only for adding new use cases — editing an EXISTING `docs/requirements/<name>/requirements.md` and re-running "implement reqs `<name>`" is the supported way to change a requirement already in the system.** A user is unlikely to guess this on their own — "implement reqs" reads naturally as a one-time creation step, not an update mechanism, so proactively point it out when relevant (e.g. right after finishing a use case, or whenever the user asks "how do I change this rule later"). Example: editing `check_credit/requirements.md` from "balance is less than the credit limit" to "balance is less than or equal to the credit limit," then saying "implement reqs check_credit," re-derives the affected rule(s) from the updated text — the same STEP 1–7 sequence below runs again, it is not a special "edit mode." Diff the new requirements.md against the current logic file before writing anything, so only the actually-changed rule(s) are touched — do not regenerate the whole file from scratch and risk silently dropping unrelated rules or ad-lib decisions made earlier.
 
 **Find the existing logic file by content, not by name.** Before writing any logic for `<name>`, find the file(s) that already implement it: search `logic/logic_discovery/` (all subfolders) for the requirement's content anchor in module docstrings. The anchor is its `Feature:` line(s) when `requirements.md` is Gherkin; otherwise, its verbatim requirement text (the use-case heading and first clause), which every logic file's docstring carries. Then:
+Search only `*.py` files (a saved copy such as `check_credit_original.txt`, or a readme, is not a logic file). When the
+requirements set has both a whole-set `requirements.md` and per-file excerpts, the file the user edited is the change;
+update the other to match, so the two never disagree.
 - **one file matches:** edit that file, whatever its name or folder. Users rename and move logic files.
 - **none match:** it is a new use case; create it under the conventional name (see logic_bank_api.md, "Directory Structure").
 - **two or more match:** STOP and ask which is current. Never pick one, and never add another.
@@ -1150,7 +1183,8 @@ STEP 1: Record the start time FIRST: run `date -u +%Y-%m-%dT%H:%M:%SZ` and keep 
 STEP 2: Read README.md if present (narrative context — do NOT implement)
 STEP 3: Read requirements.md — ALL steps, completely, before doing anything else
 STEP 4: Read message_formats/* if present — Kafka topic shapes / field mappings
-STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
+STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently): the core, ~30 KB. Its reference parts
+        (implement_requirements_reference.md) are read by part, at the step its "The reference parts" table names.
 
 ⛔ STOP — GLOBAL ASSESSMENT (before writing a single line of code)
          This is the step that separates correct implementations from broken ones.
@@ -1158,7 +1192,8 @@ STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
 
          Phase 1 — Schema Impact Assessment (files read: requirements.md, message_formats/*, database/models.py):
            [ ] EAI / Kafka consume detected? → blob table needed (ShipmentXml, OrderXml, etc.)
-           [ ] Rule.sum or Rule.count needed? → derived columns needed on parent table
+           [ ] Rule.sum, Rule.count, Rule.copy or a stored Rule.formula needed? → derived columns needed (the build step "Add the
+               derived columns"): list each one now, with the rule that fills it, for the creation report
            [ ] row_event side-effects (matching, enrichment)? → no schema change, but note the pattern
            [ ] Request Pattern (a value chosen by AI, or an email / Kafka message / external call whose result the rules use)?
                → a Sys*Req table is needed, so it belongs on the DDL list now, before any logic: input columns, result
@@ -1183,15 +1218,16 @@ STEP 5: Read docs/context/implement_requirements.md COMPLETELY (silently)
                schema is frozen, or there is no evidence the natural key is unique: declare it in
                database/customize_models.py instead.
                SQLite cannot add a foreign key to an existing column: recreate the table (the recipe in
-               implement_requirements.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
+               implement_requirements_reference.md, "Relationships: a Foreign Key for Every Rule Path"). Each added relationship
                is a 🟡 FYI in ad-libs.md, with its evidence. Without this, rules fall back to queries in events.
                A database, DDL or package that declares no foreign keys is NOT a frozen schema: only the user's words
                ("frozen schema", "do not change the schema") freeze it. REAL CASE (Dec 2026): a modernization package
                said "the builder adds no foreign keys"; the build read that as frozen and wrote a service, no rules.
            [ ] NEW DOMAIN? (database/models.py holds only SysConfig: a project just created from starter.sqlite, as
-               Method 4 does) → Phase 1 is System Creation Services steps 4a-4e (constants to SysConfig columns, FK
-               inventory, Request Pattern tables, subtypes, the DDL), then step 6 (rebuild-from-database) and step 7 (seed
-               data, run and checked). Then continue here at Phase 2. Do not read the prompt as a request for less.
+               From Requirements does) → Phase 1 is System Creation Services steps 4a-4e (constants to SysConfig columns, FK
+               inventory, Request Pattern tables, subtypes, the DDL), then step 6 (rebuild-from-database). Step 7 (seed data, run
+               and checked) comes AFTER the rules are written (build step *Load sample data*), so the seed runs through
+               them. Then continue here at Phase 2. Do not read the prompt as a request for less.
            Produce a complete list of ALL DDL changes needed across ALL steps.
            Run DDL + rebuild-from-database ONCE before writing any logic or mapper files.
            Do NOT discover missing columns step-by-step while coding — that causes loops.
@@ -1320,8 +1356,9 @@ STEP 6: Implement all steps in requirements.md in sequence.
                after the test run, which forced a server restart, a full test re-run and a
                regenerated report to get a current result.
          [ ] SUBTYPE TABLE? (a type discriminator, or a classification axis, with columns that apply to one
-             type only) → add `show_when` to those fields in `ui/admin/admin.yaml` (Step 4d, "implement reqs"
-             bullet) and run step 8b of System Creation Services as commands. Do this before STEP 7.
+             type only) → sra projects: add `show_when` to those fields in `ui/admin/admin.yaml`; gla projects (the
+             default): write each null-exclusion constraint as the one-line lambda of Step 4d, and the server generates
+             them (Step 4d, "implement reqs" bullet). Then run step 8b of System Creation Services as commands. Do this before STEP 7.
              REAL CASE (demo_emp_types, Nov 2026): built by "implement reqs", every other 4d item landed, and
              `show_when` shipped as 0 entries (11 in the reference) because the old rule read "existing
              project: only on request".
@@ -1341,9 +1378,12 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
 
         📋 README TL;DR — the `<blockquote>` at the top of readme.md (readme_standard.md for demo-named projects; check
         both). It is the system's summary: the Admin App landing page shows it, and the Requirements Traceability Report
-        opens with it. Touch it ONLY while it contains the comment `TLDR_GENERATED` (written by `genai-logic create`).
+        opens with it. Touch it ONLY while it contains the comment `<!-- TLDR_GENERATED` (written by `genai-logic create`; grep
+        for that, with the `<!--`: readme_standard.md's header mentions the word itself).
         A TL;DR without that marker is a sample's, a Docs-fetched demo readme's, or the user's own text: never edit it.
-        While the marker is there:
+        The landing page reads readme.md first: a demo-named project shows its demo readme's own TL;DR, by design.
+        Write it AFTER the build's last `rebuild-from-database`: a rebuild regenerates a TL;DR that still has the marker,
+        so one written before it is lost. While the marker is there:
         - Replace the "**What it is:**" paragraph with 2-4 plain sentences on what THIS system does, for a business
           reader: its tables and what the rules enforce, grounded in the Rule.* calls built, not the prompt's wording.
           No product pitch, no build mechanics.
@@ -1358,9 +1398,10 @@ STEP 7: Write completed ad-libs report to docs/requirements/<name>/ad-libs.md AN
           `<div style="float: right; width: 400px; margin: 0 0 1em 1.5em" markdown>` ... `</div>` before "What it is",
           and `<div style="clear: both"></div>` before `</blockquote>`. Blank lines around both, so markdown renders.
         - Leave "**How it's created:**" as is, and remove the `<!-- TLDR_GENERATED ... -->` comment: from now on the
-          TL;DR is the user's. A later "implement reqs" does not rewrite it.
+          TL;DR is the user's. A later "implement reqs" does not rewrite it, except a sentence that the change made
+          untrue (eg "the amount is quantity times price" after a discount): correct that sentence, and say so.
         REAL CASE (Dec 2026): projects built with create + "implement reqs" (demo_eai, the modernization projects) never
-        got a summary, because only Method 4 wrote one; the landing page said "no summary yet".
+        got a summary, because only From Requirements wrote one; the landing page said "no summary yet".
 
         🚶 WALKTHROUGH — if this build applied the Task or Deadline pattern (a sys_task_ table, or a timer in timers/):
         write docs/requirements/<process>/walkthrough.md, check it against the running server, and link it from the
@@ -1480,6 +1521,11 @@ STEP 8: ⛔ MANDATORY BEHAVIORAL VERIFICATION PASS — a SEPARATE pass from STEP
            STEP 7 already uses), THEN fix the code, THEN update requirements.md itself if the
            true intent (e.g. streak semantics) existed only in a name/convention and was never
            written down in prose — see the paragraph after next.
+           Two exceptions. A gap that depends on a row that may never be written (step 4) is 5b:
+           block the clause, do not fix it; 5b wins over this step. And an EXPLICIT formula whose
+           column name implies something else (`enrolled_count` defined as a count of attendance
+           rows): build the formula as written and flag the 🔴; never change what an explicit
+           clause does without the user's answer (Manager CE STEP 1b, "merge, never silently overwrite").
         5b. If step 4 finds an absence-of-event gap: do NOT fix it by implementing a trigger
            mechanism, and do NOT leave already-written reactive logic in place unchanged.
            Remove or comment out the rule(s) for this specific clause, replace with a `# FIXME:
@@ -1525,15 +1571,10 @@ STEP 8: ⛔ MANDATORY BEHAVIORAL VERIFICATION PASS — a SEPARATE pass from STEP
 
 ---
 
----
-title: Copilot Instructions for basic_demo GenAI-Logic Project
-Description: Project-level instructions for working with generated projects
-Source: ApiLogicServer-src/prototypes/base/.github/copilot-instructions.md
-Propagation: CLI create command → created projects (non-basic_demo)
-Instrucions: Changes must be merged from api_logic_server_cli/prototypes/basic_demo/.github - see instructions there
-Usage: AI assistants read this when user opens any created project
-version: 3.38
-changelog:
+## Older changelog (basic_demo copy, 3.38 and earlier)
+
+*History only. This was a second front-matter block, left from merging the basic_demo copy; the current version is the `version:` line at the top of this file.*
+
   - 3.38 (Aug 10, 2026) - Two fixes to the "ONE VALUE PER FORMULA" / "LB tokenizer gotcha"
     guidance, both found live building demo_customs_clvs's CLVS eligibility rules (detail
     value = clvs_reason, derived flag = clvs_eligible). (1) The existing "✅ CORRECT" example
@@ -1659,7 +1700,7 @@ changelog:
   - 3.0 (Nov 17, 2025) - Major streamlining: removed duplicate sections, consolidated MCP content, simplified workflows
   - 2.9 (Nov 17, 2025) - MANDATORY context file reading workflow (STOP command)
   - 2.8 (Nov 16, 2025) - Probabilistic Logic support
----
+
 
 # GitHub Copilot Instructions for GenAI-Logic (aka API Logic Server) Projects
 
@@ -2147,9 +2188,7 @@ an ad-lib — do not do it silently.
 
    **LogicBank rules — all on `models.Employee`, branch on `row.type` inside functions:**
    ```python
-   # All rules use models.Employee — no subclass references:
-   Rule.copy(derive=models.Employee.max_hourly_weekly_salary,
-             from_parent=models.SysConfig.max_hourly_weekly_salary)
+   # All rules use models.Employee — no subclass references. The cap is read with SysConfig.current() (no FK, no copy):
 
    def _employee_salary(row, old_row, logic_row):
        """Derive salary: type-branched — hourly=hours*rate, commissioned=base+commission, salaried=entered."""
@@ -2162,8 +2201,9 @@ an ad-lib — do not do it silently.
    Rule.formula(derive=models.Employee.salary, calling=_employee_salary)
 
    Rule.constraint(validate=models.Employee,
-                   as_condition=lambda row: row.type != 'hourly' or row.salary is None or row.salary <= row.max_hourly_weekly_salary,
-                   error_msg="Hourly salary ({row.salary}) exceeds weekly cap ({row.max_hourly_weekly_salary})")
+                   as_condition=lambda row: row.type != 'hourly' or row.salary is None
+                                            or row.salary <= models.SysConfig.current().max_hourly_weekly_salary,
+                   error_msg="Hourly salary ({row.salary}) exceeds the weekly cap")
    ```
 
    **Key rule:** all derived columns (including subtype-specific ones like `weekly_pay`, `union_dues`) must be
@@ -2254,7 +2294,7 @@ an ad-lib — do not do it silently.
 
    **Admin UI `show_when` — hide subtype-specific fields based on context:**
 
-   **Method 4 (new project from prompt):** auto-generate `show_when` entries for every subtype-specific
+   **From Requirements (new project from prompt):** auto-generate `show_when` entries for every subtype-specific
    column immediately after writing the logic files — the type structure is already known from the DDL.
    Log as 🟡 FYI in `ad-libs.md`. No prompt instruction needed.
    ```yaml
@@ -2298,7 +2338,7 @@ an ad-lib — do not do it silently.
 
    **"implement reqs" (new or existing project):** write `show_when` whenever the rules you just wrote create
    subtype-specific columns (a type discriminator plus columns guarded by `row.type ==` / `row.<axis> ==`). Do not wait
-   to be asked: a project built by "implement reqs" from a prompt is the same case as Method 4. Sequence:
+   to be asked: a project built by "implement reqs" from a prompt is the same case as From Requirements. Sequence:
    1. Read `database/models.py` — find the discriminator column(s) and the subtype-specific columns
    2. Read `logic/logic_discovery/` files — map each column to its type by scanning `row.type ==` guards
    3. Edit `ui/admin/admin.yaml`: add a `show_when` to each of those fields' existing entries — do not guess
@@ -2317,7 +2357,7 @@ an ad-lib — do not do it silently.
    - [ ] Null-exclusion constraint added for every subtype-specific column
    - [ ] Non-applicable branch of every type-guarded formula returns 0, not NULL
    - [ ] `show_when` entries written in `admin.yaml` for all subtype-specific fields (sra only; gla: generated from the constraints)
-   - [ ] toone tab_group removed for every **nullable** FK parent — a null FK causes the Admin UI to fetch `<Resource>/-` → 404 → "httpAuthClient httpError NOT FOUND" toast. The `union_id` FK is nullable (hourly-only); remove its toone tab_group entry entirely. The `union_id` attribute with `show_when` already handles UX access.
+   - [ ] (sra and gla) toone tab_group removed for every **nullable** FK parent — a null FK causes the Admin UI to fetch `<Resource>/-` → 404 → "httpAuthClient httpError NOT FOUND" toast. The `union_id` FK is nullable (hourly-only); remove its toone tab_group entry entirely. The `union_id` attribute with `show_when` already handles UX access.
 
    **Step 4e — Write and run the DDL:**
 ```bash
@@ -2341,9 +2381,11 @@ genai-logic rebuild-from-database --db_url=sqlite:///database/db.sqlite
 ```
 This auto-generates correct `models.py` with all boilerplate intact.
 
-7. **Add seed data — only if the source db had no data (new schema from `starter.sqlite`/DDL).** If the project was created from an existing db that already has sample rows (e.g. `samples/dbs/basic_demo.sqlite`), leave it as-is — do not clear/reinsert unless the user asks. Trust the shipped sample data; don't add a seeding step it didn't request.
+7. **Add seed data — only if the source db had no data (new schema from `starter.sqlite`/DDL).** **Run it after the
+   rules exist** (step 8, or in an "implement reqs" build its rules step): the seed runs through them, so derived values
+   are computed. If the project was created from an existing db that already has sample rows (e.g. `samples/dbs/basic_demo.sqlite`), leave it as-is — do not clear/reinsert unless the user asks. Trust the shipped sample data; don't add a seeding step it didn't request.
 
-   When seed data IS needed: use `database/test_data/alp_init.py` (Flask context + LogicBank active → all computed fields auto-populated on insert). See `docs/context/implement_requirements.md` Part 5 for the canonical pattern and common failure/fix pairs. Do **not** run seed scripts outside Flask context (`APILOGICPROJECT_NO_FLASK=1`) — LogicBank is suppressed and all derived fields will be zero.
+   When seed data IS needed: use `database/test_data/alp_init.py` (Flask context + LogicBank active → all computed fields auto-populated on insert). See `docs/context/implement_requirements_reference.md` Part 5 for the canonical pattern and common failure/fix pairs. Do **not** run seed scripts outside Flask context (`APILOGICPROJECT_NO_FLASK=1`) — LogicBank is suppressed and all derived fields will be zero.
 
    ⛔ MANDATORY — ACTUALLY RUN the seed script and confirm it succeeds before moving on;
    writing the file's content is not the deliverable, populated data is:
@@ -2354,7 +2396,7 @@ This auto-generates correct `models.py` with all boilerplate intact.
    file itself looks correct. Do not assume success from having written correct-looking
    code. CONFIRMED REAL FAILURE (Aug 2026, basic_demo_rfi): a freshly-generated
    `alp_init.py` was missing the project-root `sys.path` fix documented in
-   `implement_requirements.md`'s Part 5 failure table (`ModuleNotFoundError: No module
+   `implement_requirements_reference.md`'s Part 5 failure table (`ModuleNotFoundError: No module
    named 'config'`, crashing before Flask context is ever entered) — the script was
    never actually executed this run, so the API came up with zero rows in every table
    and nothing in this run's own output caught or reported it. If the run crashes with
@@ -2380,10 +2422,10 @@ This auto-generates correct `models.py` with all boilerplate intact.
    the anchor for logic diagrams and requirements traceability (`requirements.md` → logic file
    → logic diagram → behave tests). Use the same directory name as the logic discovery file
    (e.g. `logic/logic_discovery/check_credit.py` → `docs/requirements/check_credit/requirements.md`).
-   This applies to System Creation Services (Method 4 / "See It Work") just as much as to
+   This applies to System Creation Services (From Requirements / "See It Work") just as much as to
    logic added later — do not skip it because the project was just created.
 
-8b. **Subtype (STI) closing scan — only if step 4d applied, in Method 4 or in "implement reqs"** (the prompt had "X are Y with Z" subtypes, or a
+8b. **Subtype (STI) closing scan — only if step 4d applied, in From Requirements or in "implement reqs"** (the prompt had "X are Y with Z" subtypes, or a
    classification axis such as military / non-military). **Run it as commands against the finished project;
    do not answer it from memory.** REAL CASE (demo_emp_types, Nov 2026): a build read step 4d and shipped with
    none of the four items below; a reference build of the same prompt had all of them.
@@ -2394,7 +2436,7 @@ This auto-generates correct `models.py` with all boilerplate intact.
    ```
    - [ ] **`show_when` for every subtype-specific column.** gla: in the curl output above; a missing one means its
      null-exclusion constraint is missing, or not in the one-line form (step 4d). sra: `ui/admin/admin.yaml` has a `show_when` for every subtype-specific column in the
-     step 4d list. Method 4 writes them now, right after the logic files. This step is on no numbered list in the
+     step 4d list. From Requirements writes them now, right after the logic files. This step is on no numbered list in the
      prompt, which is why it is the one most often skipped.
    - [ ] **Null-exclusion constraint per subtype-specific column.** Every hourly-only, commissioned-only or
      military-only column in `models.py` is named by a `Rule.constraint` that requires it to be null for the other
@@ -2836,10 +2878,11 @@ STEP 4: Parse the prompt following logic_bank_api.md instructions:
 STEP 4: Create the directory structure and logic files as instructed
 
 STEP 5: ⛔ Create `docs/requirements/<use_case_name>/requirements.md` — MANDATORY, NO EXCEPTIONS
-   `<use_case_name>` is the logic folder's path below logic/logic_discovery/, process included:
-   logic/logic_discovery/order_to_cash/place_order/ → docs/requirements/order_to_cash/place_order/requirements.md.
-   No use case (a requirement file directly in a process folder, or no folders at all): name the folder for the
-   requirement, under its process if there is one (docs/requirements/order_to_cash/order_payment/).
+   Requirement folders are FLAT, named after the logic file, whatever folders the logic is in:
+   logic/logic_discovery/order_to_cash/place_order/check_credit.py → docs/requirements/check_credit/requirements.md
+   (docs/context/logic_bank_api.md, "requirement folders"; the traceability report reads one level down, and takes
+   the process and use case from the logic file's path). Only process-wide files (walkthrough.md) go in a process
+   folder, docs/requirements/<process>/.
    Use YAML front matter for traceability, then copy the user's prompt verbatim. Do NOT paraphrase.
    Format:
    ```
@@ -2868,7 +2911,8 @@ STEP 6: Implement the rules following the patterns in docs/context
    - STEP 5 is mandatory — always create docs/requirements/<use_case_name>/requirements.md
    - These files contain patterns learned from production use
 
-✅ For integration side-effects (AI, email, Kafka, external APIs): use Request Pattern table + early_row_event + thin API wrapper
+✅ For integration side-effects (AI, email, external APIs): use Request Pattern table + early_row_event + thin API wrapper
+✅ For publishing to Kafka: STEP 2.6 (EAI Publish), one line: `Rule.after_flush_row_event(..., calling=send_row_to_kafka, ...)` with deferred send
 ```
 
 **Context File Contents:**
@@ -3684,10 +3728,11 @@ Users can create sophisticated custom API endpoints for B2B integration using na
 1. **Custom API Service** (`api/api_discovery/[service_name].py`) - automatically discovered by `api/api_discovery/auto_discovery.py`
 2. **Row Dict Mapper** (`integration/row_dict_maps/[MapperName].py`)
 
-**Example Implementation**: This project includes a working **OrderB2B API** that demonstrates the complete pattern:
+**Example Implementation**: the Manager's `samples/basic_demo_sample` has a working **OrderB2B API** (a new project does not):
 - **API**: `api/api_discovery/order_b2b_service.py`
 - **Mapper**: `integration/row_dict_maps/OrderB2BMapper.py`
-- **Test Cases**: `test_requests.http` and `test_b2b_order_api.py`
+- It is older than the template below: its class is `OrderB2BEndPoint` with a method `OrderB2B`. For new code, follow the
+  template (class named for the URL).
 
 **Pattern Recognition**: When users describe B2B integration scenarios involving:
 - External partner data formats (✅ Account → Customer lookup)
@@ -3764,8 +3809,8 @@ class OrderB2B(safrs.JABase):  # CRITICAL: name this EXACTLY the desired URL end
             raise safrs.ValidationError(f"Failed to create B2B order: {e}")
 ```
 
-**IMPORTANT**: The project includes a working B2B integration example:
-- **API Endpoint**: `OrderB2BEndPoint.OrderB2B` - Creates orders from external partner format
+**What the example shows** (`samples/basic_demo_sample`):
+- **API Endpoint**: `OrderB2BEndPoint.OrderB2B` there (older naming; new code: the template above) - Creates orders from external partner format
 - **Error Handling**: session rollback, then `raise safrs.ValidationError(...)` so a rejected order answers HTTP 400 (a returned `{...}, 400` tuple reaches the partner as HTTP 200)
 - **Business Logic**: Automatic inheritance of all LogicBank rules (pricing, calculations, validation)
 - **Testing**: Comprehensive test suite demonstrating success and error scenarios
@@ -3887,11 +3932,8 @@ class ItemB2BMapper(RowDictMapper):
 
 **Business Logic Integration**: All generated APIs automatically inherit the full LogicBank rule engine through the discovery systems (`logic/logic_discovery/auto_discovery.py` and `api/api_discovery/auto_discovery.py`), ensuring data integrity, calculations, and constraints without additional code. Rules are automatically loaded from all `*.py` files in `logic/logic_discovery/` and APIs from `api/api_discovery/[service_name].py` at startup.
 
-**Testing B2B APIs**: The project includes comprehensive testing infrastructure:
-- **REST Client Tests**: `test_requests.http` - Test directly in VS Code with REST Client extension
-- **Python Test Suite**: `test_b2b_order_api.py` - Automated testing with requests library
+**Testing B2B APIs**: write Behave scenarios for it (docs/context/testing.md, "Discover Custom APIs"); and try it in:
 - **Swagger UI**: `http://localhost:5656/api` - Interactive API testing and documentation
-- **Sample Requests**: `sample_b2b_request.json` - Copy-paste examples for testing
 
 **Working Example Results**: The OrderB2B API demonstrates:
 - ✅ External format mapping (Account → Customer, Name → Product)
